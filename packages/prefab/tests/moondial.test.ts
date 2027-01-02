@@ -7,7 +7,6 @@ import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import { MOONDIAL_ID, MoondialInstance } from '../src/moondial';
 import { animationLengths } from '../src/animationTimings';
 import { FRAMES } from '../../stategraphs/src/stategraph';
-import { displayLightOverride } from '../../display/src/displaySprites';
 import { smallHash } from '../../animation/src/animationAssets';
 import type { WorldContext } from '../src/worldContext';
 import * as sound from '../src/sound';
@@ -71,7 +70,7 @@ it('keeps phase look and playback through reskin and records only its skin', asy
     const model = workTargets('HAMMER')[0].display.model;
     expect(lookupPrefabInstance(model)?.skinId).toBe('moondial_an');
     expect(prefabInstance(model)!.sprite.currentAnimation).toBe('wane_to_half');
-    expect(displayLightOverride(model)).toBe(0.1);
+    expect(sprite.sprite.value.lightOverride).toBe(0.1);
     // The waning look is the dial's own AnimState, so the new skin's sprite is dressed with it too.
     const declared = sprite.sprite.value.appearance.get('anim-state')!;
     if (declared.kind !== 'anim-state') {

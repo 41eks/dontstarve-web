@@ -11,6 +11,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'OversizedVeggie';
@@ -40,6 +41,24 @@ const burn = { run: ['burnable', 'SetOnBurntFn', 'self'] };
 const profile = {
   file: 'prefabs/veggies.lua',
   requires: ['class', 'util', 'mathutil'],
+  scenes: standardScenes('potato_oversized', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: [
+      'prefabs/veggies.lua',
+      'prefabs/spoiledfood.lua',
+      'prefabs/ash.lua',
+      'prefabs/seeds.lua',
+      'prefabs/underwater_salvageable.lua',
+    ],
+    animations: {
+      farm_plant_potato: ['farm_plant_potato.zip'],
+      farm_plant_seeds: ['farm_plant_seeds.zip'],
+      seeds: ['seeds.zip'],
+      potato: ['potato.zip'],
+      spoiled: ['spoiled_food.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', prefab: OVERSIZED, master: false, seed: 42 },
     master('master', 42),

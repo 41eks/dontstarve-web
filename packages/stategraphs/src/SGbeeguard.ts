@@ -8,7 +8,7 @@ import type { BeeQueenInstance } from '../../prefab/src/beequeen';
 import { BEEGUARD_CONFIG as CONFIG } from '../../prefab/src/generated/beeguard.schema';
 import { LandFlyingCreature, RaiseFlyingCreature } from '../../prefab/src/ocean_util';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
-import { CommonHandlers, CommonStates, oncorpsedeathanimover } from './commonstates';
+import { CommonHandlers, CommonStates, oncorpsedeathanimover, type KnockbackMem } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent, type StateDefinition } from './stategraph';
 import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
@@ -34,6 +34,8 @@ export type BeeGuardStateName =
   | 'thaw'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
   | 'corpse';
 type Name = BeeGuardStateName;
 
@@ -60,7 +62,7 @@ interface BeeGuardSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<KnockbackMem>;
   data: { spawnin: BeeQueenInstance };
   action: import('./bufferedaction').BufferedAction;
 }
@@ -129,7 +131,7 @@ const states: StateDefinition<Inst, Name, BeeGuardSpec>[] = [
   // Lua 71-139
   State<Inst, Name, BeeGuardSpec, 'spawnin'>({
     name: 'spawnin',
-    tags: ['busy', 'nosleep', 'nofreeze', 'noattack', 'noelectrocute'],
+    tags: ['busy', 'nosleep', 'nofreeze', 'noattack', 'noelectrocute', 'noknockback'],
     onenter: (inst, queen) => {
       StopBuzz(inst);
       inst.physics.Stop();
@@ -197,7 +199,7 @@ const states: StateDefinition<Inst, Name, BeeGuardSpec>[] = [
   // Lua 203-232
   State<Inst, Name, BeeGuardSpec>({
     name: 'flyaway',
-    tags: ['busy', 'nosleep', 'nofreeze', 'noelectrocute', 'flight'],
+    tags: ['busy', 'nosleep', 'nofreeze', 'noelectrocute', 'noknockback', 'flight'],
     onenter: inst => {
       inst.components.locomotor.StopMoving();
       inst.components.health.SetInvincible(true);
@@ -342,6 +344,23 @@ CommonStates.AddFrozenStates<Inst, Name, BeeGuardSpec>(
   },
 );
 CommonStates.AddElectrocuteStates<Inst, Name, BeeGuardSpec>(states);
+// Lua 357-373
+CommonStates.AddKnockbackStates<Inst, Name, BeeGuardSpec>(
+  states,
+  {
+    //timelines
+    knockback: [Frame(13, LandFlyingCreature), Frame(25, StartBuzz), Frame(28, RaiseFlyingCreature)],
+  },
+  undefined, //anims
+  {
+    //fns
+    knockback_onenter: StopBuzz,
+    knockback_onexit: inst => {
+      StartBuzz(inst);
+      RaiseFlyingCreature(inst);
+    },
+  },
+);
 CommonStates.AddInitState<Inst, Name, BeeGuardSpec>(states, 'idle');
 CommonStates.AddCorpseStates<Inst, Name, BeeGuardSpec>(states);
 
@@ -353,6 +372,7 @@ export function BeeGuardStateGraph(inst: Inst): BeeGuardStateGraph {
     CommonHandlers.OnDeath<Inst, Name, BeeGuardSpec>(),
     CommonHandlers.OnFreeze<Inst, Name, BeeGuardSpec>(),
     CommonHandlers.OnElectrocute<Inst, Name, BeeGuardSpec>(),
+    CommonHandlers.OnKnockback<Inst, Name, BeeGuardSpec>(),
     CommonHandlers.OnSleepEx<Inst, Name, BeeGuardSpec>(),
     CommonHandlers.OnWakeEx<Inst, Name, BeeGuardSpec>(),
     Event('doattack', inst => {

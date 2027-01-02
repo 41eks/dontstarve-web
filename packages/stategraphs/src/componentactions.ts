@@ -132,6 +132,9 @@ export interface ComponentActionEntity extends WorkInst {
       'CanOccupy' | 'Occupy' | 'IsOccupied' | 'Harvest'
     >;
     machine?: import('../../componets/src/machine').Machine;
+    battery?: import('../../componets/src/batteryuser').ChargeTarget['components']['battery'];
+    batteryuser?: Pick<import('../../componets/src/batteryuser').BatteryUser, 'ChargeFrom'>;
+    portablestructure?: Pick<import('../../componets/src/portablestructure').PortableStructure, 'Dismantle'>;
     oceantrawler?: Pick<import('../../componets/src/oceantrawler').OceanTrawler, 'inst' | 'Lower' | 'Raise' | 'Fix'>;
     shelf?: import('../../componets/src/shelf').Shelf<ItemEntity>;
     inspectable?: import('../../componets/src/inspectable').Inspectable;
@@ -157,6 +160,8 @@ export interface ComponentActionEntity extends WorkInst {
   GetIsWet?(): boolean;
   /** inst.GetActivateVerb, which ACTIVATE's strfn asks for the action string. */
   GetActivateVerb?(doer?: unknown): string;
+  /** inst.candismantle, which DISMANTLE asks besides the tags. */
+  candismantle?(inst: unknown, doer: unknown): boolean;
 }
 
 /** The hand item an equipped action is done with. */
@@ -207,6 +212,8 @@ export type SceneAction =
   | 'TURNON'
   | 'ACTIVATE'
   | 'TURNOFF'
+  | 'DISMANTLE'
+  | 'CHARGE_FROM'
   | 'OCEAN_TRAWLER_LOWER'
   | 'OCEAN_TRAWLER_RAISE'
   | 'OCEAN_TRAWLER_FIX'
@@ -260,7 +267,8 @@ export type EquippedAction =
   | 'DEPLOY_TILEARRIVE'
   | 'FILL'
   | 'POUR_WATER'
-  | 'POUR_WATER_GROUNDTILE';
+  | 'POUR_WATER_GROUNDTILE'
+  | 'CHARGE_FROM';
 export type UseItemAction =
   | 'BAIT'
   | 'GIVE'
@@ -275,6 +283,7 @@ export type UseItemAction =
   | 'PLANTSOIL'
   | 'FERTILIZE'
   | 'BATHBOMB'
+  | 'CHARGE_FROM'
   | 'USEKLAUSSACKKEY'
   | 'USEITEMON'
   | 'CAST_POCKETWATCH'
@@ -497,6 +506,12 @@ export const COMPONENT_ACTIONS: {
         actions.push('BATHBOMB');
       }
     },
+    // Lua 1067-1071.
+    batteryuser: (inst, _doer, target, actions, right) => {
+      if (right && inst.hasTag('batteryuser') && target.hasTag('battery')) {
+        actions.push('CHARGE_FROM');
+      }
+    },
     // Lua 1322-1326.
     furnituredecor: (_inst, _doer, target, actions) => {
       if (target.hasTag('furnituredecortaker')) {
@@ -716,6 +731,12 @@ export const COMPONENT_ACTIONS: {
         actions.push('LOOKAT');
       }
     },
+    // Lua 179-183.
+    battery: (inst, doer, actions) => {
+      if (inst.hasTag('battery') && doer.hasTag('batteryuser')) {
+        actions.push('CHARGE_FROM');
+      }
+    },
     // componentactions.lua 168-173
     attunable: (inst, doer, actions) => {
       const attuner = doer.components?.attuner;
@@ -777,6 +798,24 @@ export const COMPONENT_ACTIONS: {
         return;
       }
       actions.push(inst.hasTag('turnedon') ? 'TURNOFF' : 'TURNON');
+    },
+    // Lua 677-698.
+    portablestructure: (inst, doer, actions, right) => {
+      if (!right) {
+        return;
+      }
+      const iscampfire = inst.hasTag('campfire');
+      if (
+        !(iscampfire && inst.hasTag('portable_campfire') && !doer.hasTag('portable_campfire_user')) &&
+        // Other structures can't be burning.
+        (iscampfire || !inst.hasTag('fire')) &&
+        (!inst.hasTag('mastercookware') || doer.hasTag('masterchef')) &&
+        (!inst.hasTag('engineering') || doer.hasTag('portableengineer')) &&
+        (inst.candismantle === undefined || inst.candismantle(inst, doer))
+      ) {
+        // Not ported (Lua 688-689): container:CanBeOpened and IsOpenedBy; no portable structure has a container.
+        actions.push('DISMANTLE');
+      }
     },
     crop: (inst, doer, actions) => {
       if ((inst.hasTag('readyforharvest') || inst.hasTag('withered')) && doer.components?.inventory !== undefined) {
@@ -891,7 +930,7 @@ export const COMPONENT_ACTIONS: {
       }
     },
     deployable: (inst, doer, pos, actions, right) => {
-      if (right && inst.components.inventoryitem && inst.components.deployable?.CanDeploy(pos, doer.Map)) {
+      if (right && inst.components.inventoryitem && inst.components.deployable?.CanDeploy(pos, doer.Map, doer)) {
         actions.push(inst.hasTag('tile_deploy') ? 'DEPLOY_TILEARRIVE' : 'DEPLOY');
       }
     },
@@ -933,6 +972,12 @@ export const COMPONENT_ACTIONS: {
     },
   },
   EQUIPPED: {
+    // Lua 2250-2254.
+    batteryuser: (inst, _doer, target, actions, right) => {
+      if (right && inst.hasTag('batteryuser') && target.hasTag('battery')) {
+        actions.push('CHARGE_FROM');
+      }
+    },
     /**
      * Lua 2234-2255: so that an entity under the pointer does not block the toss. Not ported: a client controller,
      * CanTossInWorld and ShouldPreventUnequipping.

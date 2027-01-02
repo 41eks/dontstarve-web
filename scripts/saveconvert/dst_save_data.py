@@ -1297,6 +1297,24 @@ CharliearenaSpikeSaveData = with_config(STRICT)(TypedDict("CharliearenaSpikeSave
     "variation": Number | str,
 }))
 
+Chessjunk1SaveData = with_config(STRICT)(TypedDict("Chessjunk1SaveData", {
+    "repaired": NotRequired[StrictBool],
+    "repairerchar": NotRequired[str],
+    "repairerid": NotRequired[str],
+}))
+
+Chessjunk2SaveData = with_config(STRICT)(TypedDict("Chessjunk2SaveData", {
+    "repaired": NotRequired[StrictBool],
+    "repairerchar": NotRequired[str],
+    "repairerid": NotRequired[str],
+}))
+
+Chessjunk3SaveData = with_config(STRICT)(TypedDict("Chessjunk3SaveData", {
+    "repaired": NotRequired[StrictBool],
+    "repairerchar": NotRequired[str],
+    "repairerid": NotRequired[str],
+}))
+
 ChesspieceMalbatrossSaveData = with_config(STRICT)(TypedDict("ChesspieceMalbatrossSaveData", {
     "materialid": Number,
 }))
@@ -3383,7 +3401,7 @@ WinonaRemoteSaveData = with_config(STRICT)(TypedDict("WinonaRemoteSaveData", {
 WinonaSpotlightSaveData = with_config(STRICT)(TypedDict("WinonaSpotlightSaveData", {
     "burnt": NotRequired[StrictBool],
     "destroyed": NotRequired[StrictBool],
-    "engineerid": NotRequired[JsonValue],
+    "engineerid": NotRequired[str],
     "heated": NotRequired[StrictBool],
     "lightdir": NotRequired[Number],
     "lightdist": NotRequired[Number],
@@ -3724,6 +3742,9 @@ PREFAB_SAVE_DATA = {
     "charlie_boss_trial": CharlieBossTrialSaveData,
     "charlie_stage_post": CharlieStagePostSaveData,
     "charliearena_spike": CharliearenaSpikeSaveData,
+    "chessjunk1": Chessjunk1SaveData,
+    "chessjunk2": Chessjunk2SaveData,
+    "chessjunk3": Chessjunk3SaveData,
     "chesspiece_malbatross": ChesspieceMalbatrossSaveData,
     "chest_mimic_ruinsspawn_tracker": ChestMimicRuinsspawnTrackerSaveData,
     "chester": ChesterSaveData,

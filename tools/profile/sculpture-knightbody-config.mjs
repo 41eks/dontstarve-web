@@ -11,6 +11,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SculptureInstance';
 const prefab = 'sculpture_knightbody';
@@ -33,6 +34,12 @@ const loadFixed = [workleft(10), { work: ['SetOnLoadFn'] }];
 
 const profile = {
   file: 'prefabs/sculptures.lua',
+  scenes: standardScenes('sculpture_knightbody', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/sculptures.lua'],
+    animations: { knight: ['sculpture_knight.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   scenarios: [
     { name: 'client', prefab, master: false, seed: 42 },
     master('master', { steps: [workleft(6), status] }),

@@ -9,6 +9,7 @@ import {
   snapshotClips,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'RockInstance';
 const tuning = [
@@ -31,6 +32,12 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/rocks.lua',
+  scenes: standardScenes('rock1', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/rocks.lua'],
+    animations: { rock: ['rock.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

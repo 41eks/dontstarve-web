@@ -69,6 +69,14 @@ export class PlayerSpawner {
       inst.PushEvent('ms_newplayercharacterspawned', { player });
     }
   }
+  /**
+   * Lua 44-48, 302. Not ported (Lua 50-77): the registered points, as no spawnpoint_multiplayer or spawnpoint_master is
+   * imported; without one the Lua gives the world's origin.
+   */
+  GetAnySpawnPoint(): [x: number, y: number, z: number] {
+    console.log('No registered spawn points');
+    return [0, 0, 0];
+  }
   dispose() {
     this.disposed = true;
     this.unlisten();

@@ -16,6 +16,7 @@ import {
 import { inventoryPhysics } from './bundle-config.mjs';
 import { launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/blueprint.lua makes one prefab per learnable recipe with MakeSpecificBlueprint, `bundlewrap_blueprint` (whose
 // recipe is TECH.LOST, so rare) among them, and the random `blueprint` with MakeAnyBlueprint. SetPrefabName names every
@@ -66,6 +67,11 @@ const haunted = {
 
 const profile = {
   file: 'prefabs/blueprint.lua',
+  scenes: standardScenes('bundlewrap_blueprint', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/blueprint.lua'],
+    animations: { blueprint: ['blueprint.zip'], blueprint_rare: ['blueprint_rare.zip'] },
+  }),
   // `pairs` walks AllRecipes in the order of its names, so the random choices of a seed are the same in every run.
   stubs: {
     'blueprint/engine': `local next_pairs = pairs

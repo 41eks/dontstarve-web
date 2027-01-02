@@ -148,6 +148,15 @@
           "components": {
             "container": {
               "items": {
+                "1": {
+                  "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_0",
+                  "prefab": "pumpkin_bomb",
+                  "components": {
+                    "stackable": {
+                      "stack": 2
+                    }
+                  }
+                },
                 "2": {
                   "id": "dst_03741E1B78B29575_A7MO82FN9PR9_equip_body_1",
                   "prefab": "cutgrass",

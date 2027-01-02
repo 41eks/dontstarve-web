@@ -4,7 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
-import { atriumStatuePrefabs, ATRIUM_STATUE_ID, AtriumStatueInstance } from '../src/atrium_statue';
+import {
+  atriumStatuePrefabs,
+  ATRIUM_STATUE_FACING_ID,
+  ATRIUM_STATUE_ID,
+  AtriumStatueInstance,
+} from '../src/atrium_statue';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import initialWorld from '../../../public/saves/initial-world.json' with { type: 'json' };
@@ -41,6 +46,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   prefabs.register(atriumStatuePrefabs());
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.atriumStatues);
+  registry.registerPrefabs(PREFAB_DEFINITIONS.atriumStatuesFacing);
   const spawn = (record = RECORD) => prefabs.restore(ATRIUM_STATUE_ID, record) as AtriumStatueInstance;
   const dispose = () => {
     registry.dispose();
@@ -70,7 +76,7 @@ it('loads a saved statue with the source construction, no tags, and the looping 
     expect(Object.keys(inst.components).sort()).toEqual(['inspectable', 'roseinspectable']);
     expect(inst.minimap.icon).toBe('atrium_statue.png');
     expect(physics.bodies).toHaveLength(1);
-    expect(registry.exportRecords()).toEqual({ [ATRIUM_STATUE_ID]: [RECORD] });
+    expect(registry.exportRecords()).toEqual({ [ATRIUM_STATUE_ID]: [RECORD], [ATRIUM_STATUE_FACING_ID]: [] });
   } finally {
     dispose();
   }
@@ -100,15 +106,19 @@ it('releases the statue art while its tile sleeps and redraws the declared idle_
   }
 });
 
-it('keeps a c_spawn statue through c_save and a reload', async () => {
+it.each([
+  [ATRIUM_STATUE_ID, 0],
+  [ATRIUM_STATUE_FACING_ID, 90],
+] as const)('keeps a c_spawn %s, turned by %i, through c_save and a reload', async (id, rotation) => {
   const first = setup(new THREE.Vector3(3, 0, -6)),
     second = setup(),
     inventory = createPickupInventory();
   try {
-    expect(
-      (await executeDebugCommand('c_spawn("atrium_statue")', inventory, prefab => first.registry.spawn(prefab))).ok,
-    ).toBe(true);
-    expect((await executeDebugCommand('c_give("atrium_statue")', inventory)).ok).toBe(false);
+    expect((await executeDebugCommand(`c_spawn("${id}")`, inventory, prefab => first.registry.spawn(prefab))).ok).toBe(
+      true,
+    );
+    expect((await executeDebugCommand(`c_give("${id}")`, inventory)).ok).toBe(false);
+    [...first.prefabs.instances(id)][0].setRotation(rotation);
     const before = first.registry.exportRecords();
     let json = '';
     expect(
@@ -127,15 +137,20 @@ it('keeps a c_spawn statue through c_save and a reload', async () => {
         })
       ).ok,
     ).toBe(true);
-    const saved = deserializeSave(json, SAVE_CATALOG).world.entities.atrium_statue!;
-    expect(saved).toEqual(before.atrium_statue);
+    const saved = deserializeSave(json, SAVE_CATALOG).world.entities[id]!;
+    expect(saved).toEqual(before[id]);
     expect(saved).toEqual([
-      expect.objectContaining({ transform: { position: [3, 0, -6], rotationY: 0 }, components: {} }),
+      expect.objectContaining({
+        transform: expect.objectContaining({ position: [3, 0, -6] }),
+        components: rotation ? { savedrotation: { rotation } } : {},
+      }),
     ]);
-    await second.registry.restoreAll({ atrium_statue: saved });
+    await second.registry.restoreAll({ [id]: saved });
     const restored = second.prefabs.get(saved[0].id) as AtriumStatueInstance;
     expect(restored.sprite.sprite.value.clip).toMatchObject({ name: 'idle_full', loop: true });
-    expect(second.registry.exportRecords().atrium_statue).toEqual(saved);
+    expect(restored.rotation).toBeCloseTo(rotation);
+    expect(restored.nameoverride ?? restored.prefab).toBe(ATRIUM_STATUE_ID);
+    expect(second.registry.exportRecords()[id]).toEqual(saved);
   } finally {
     first.dispose();
     second.dispose();

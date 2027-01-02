@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { byName, entered, plays, replayOps, returned, sounds } from './spider-profile.mjs';
+import { clockworkScenes } from './nightmare-clockwork-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RookInstance';
@@ -87,6 +88,10 @@ const replay = (name, seed, { declarations, freezable, players = [], hurt = fals
 
 const profile = {
   file: 'prefabs/rook.lua',
+  scenes: clockworkScenes('rook', 'prefabs/rook.lua', {
+    chains: ['combat', 'freeze', 'sinking'],
+    animations: { rook: ['rook.zip', 'rook_attacks.zip'] },
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/follow'],
   brainConstants: {
     'brains/rookbrain.lua': [
@@ -665,4 +670,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'rook', profile, config, signatures };
+export default { prefab: 'rook', profile, config, signatures, clips };

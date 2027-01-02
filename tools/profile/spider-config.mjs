@@ -30,7 +30,26 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { spiderScenes } from './spider-scenes.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
+/** What the scenes load. */
+const sceneFiles = {
+  prefabFiles: [
+    'prefabs/spider.lua',
+    'prefabs/meats.lua',
+    'prefabs/silk.lua',
+    'prefabs/spidergland.lua',
+    'prefabs/hats.lua',
+  ],
+  animations: {
+    spider: ['ds_spider_basic.zip'],
+    monstermeat: ['meat_monster.zip'],
+    silk: ['silk.zip'],
+    spiderhat: ['hat_spider.zip'],
+    spider_gland: ['spider_gland.zip'],
+  },
+};
 const instance = 'SpiderInstance';
 /**
  * create_common's TUNING and what spiderbrain.lua reads: the food delay, the chase time and the follow distances
@@ -59,6 +78,24 @@ const { master, replay } = spiderScenarios('spider', archives);
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: [
+    ...standardScenes('spider', {
+      chains: ['combat', 'freeze', 'hiredCombat', 'hiredByHat', 'ignite', 'setOnFire', 'sinking'],
+      // Until it has been washed ashore.
+      sinkFor: 400,
+      // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+      gift: 'monstermeat',
+      leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+      nearAt: [-16, 0, 0],
+      // Three bites of 20, 3 s apart.
+      fight: 360,
+      hat: 'spiderhat',
+      ...sceneFiles,
+      // Its brain uses behaviours that other brains load.
+      extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+    }),
+    ...spiderScenes('spider', sceneFiles),
+  ],
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

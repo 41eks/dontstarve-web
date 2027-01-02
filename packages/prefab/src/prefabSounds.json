@@ -1,5 +1,11 @@
 {
  "global": [
+  "meta4/winona_battery/battery_level_1_f19",
+  "meta4/winona_battery/battery_level_2_f19",
+  "meta4/winona_battery/battery_level_3_f19",
+  "meta4/winona_battery/battery_level_4_f19",
+  "meta4/winona_battery/battery_level_5_f19",
+  "meta4/winona_battery/battery_level_6_f19",
   "dontstarve_DLC001/common/iceboulder_hit",
   "dontstarve/beefalo/chew",
   "dontstarve/creatures/monkey/throw",
@@ -616,6 +622,9 @@
    "rifts4/beefalo_revive/player_debuff"
   ],
   "beefalo": [
+   "dontstarve/beefalo/yell",
+   "dontstarve/beefalo/angry",
+   "dontstarve/beefalo/tail_swish",
    "dontstarve/beefalo/curious",
    "dontstarve/beefalo/sleep",
    "dontstarve/beefalo/hairgrow_vocal",
@@ -624,6 +633,9 @@
    "turnoftides/creatures/together/carrat/reaction"
   ],
   "beefalo_carry": [
+   "dontstarve/beefalo/yell",
+   "dontstarve/beefalo/angry",
+   "dontstarve/beefalo/tail_swish",
    "dontstarve/beefalo/curious",
    "dontstarve/beefalo/sleep",
    "dontstarve/beefalo/hairgrow_vocal",
@@ -747,6 +759,37 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
+   "dontstarve/creatures/bishop_nightmare/rattle",
    "dontstarve/creatures/bishop/idle",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
@@ -781,6 +824,36 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -815,6 +888,37 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
+   "dontstarve/creatures/bishop_nightmare/rattle",
    "dontstarve/creatures/bishop/idle",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
@@ -837,12 +941,15 @@
    "dontstarve/creatures/knight/death"
   ],
   "bishop_nightmare_ruinsrespawner_inst": [
+   "dontstarve/creatures/bishop_nightmare/rattle",
    "dontstarve/creatures/bishop/idle"
   ],
   "bishop_nightmare_spawner": [
+   "dontstarve/creatures/bishop_nightmare/rattle",
    "dontstarve/creatures/bishop/idle"
   ],
   "bishop_targeting_fx": [
+   "dontstarve/creatures/bishop_nightmare/rattle",
    "dontstarve/creatures/bishop/idle"
   ],
   "blue_cap": [
@@ -2764,12 +2871,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_blue": [
    "dontstarve/creatures/together/klaus/lock_break",
@@ -2778,26 +2888,45 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_fire_burst": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_fire_charge": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_fire_circle": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_fire_flakes": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
@@ -2808,30 +2937,53 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_ice_burst": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_ice_charge": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_ice_circle": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_ice_flakes": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
   "deer_ice_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
+   "dontstarve/creatures/together/deer/fx/fire_circle_LP",
+   "dontstarve/creatures/together/deer/fx/charge_LP",
+   "dontstarve/creatures/together/deer/fx/steam_LP",
    "dontstarve/common/together/moonbase/beam_stop",
    "dontstarve/common/together/moonbase/beam_stop_fail"
   ],
@@ -2842,12 +2994,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deer_unshackle_fx": [
    "dontstarve/creatures/together/klaus/lock_break",
@@ -2856,12 +3011,15 @@
    "dontstarve/creatures/together/deer/curious",
    "dontstarve/creatures/together/deer/eat",
    "dontstarve/creatures/together/deer/hit",
+   "dontstarve/creatures/together/deer/grrr",
+   "dontstarve/creatures/together/deer/scratch",
    "dontstarve/creatures/together/deer/huff",
    "dontstarve/creatures/together/deer/swish",
    "dontstarve/creatures/together/deer/taunt",
    "dontstarve/creatures/together/deer/bodyfall",
    "dontstarve/creatures/together/deer/bodyfall_2",
-   "dontstarve/creatures/together/deer/chain"
+   "dontstarve/creatures/together/deer/chain",
+   "dontstarve/creatures/together/deer/chain_idle"
   ],
   "deerclops": [
    "dontstarve/wilson/equip_item_gold",
@@ -2870,16 +3028,32 @@
    "dontstarve_DLC001/common/iceboulder_smash"
   ],
   "deerclops_aura_circle_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/common/break_iceblock"
   ],
   "deerclops_icelance_ping_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/common/break_iceblock"
   ],
   "deerclops_impact_circle_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/common/break_iceblock"
   ],
   "deerclops_spikefire_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP",
    "dontstarve/common/break_iceblock"
+  ],
+  "deerclopseyeball_sentryward": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP"
+  ],
+  "deerclopseyeball_sentryward_fx": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP"
+  ],
+  "deerclopseyeball_sentryward_kit": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP"
+  ],
+  "deerclopseyeball_sentryward_kit_placer": [
+   "dontstarve/creatures/together/deer/fx/ice_circle_LP"
   ],
   "depleted_grass": [
    "dontstarve/wilson/pickup_reeds"
@@ -3319,6 +3493,15 @@
   "fence": [
    "dontstarve/common/place_structure_wood"
   ],
+  "fence_electric": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
+  "fence_electric_item": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
+  "fence_electric_item_placer": [
+   "dontstarve_DLC001/common/firesupressor_on"
+  ],
   "fence_gate": [
    "dontstarve/common/place_structure_wood"
   ],
@@ -3384,6 +3567,39 @@
   ],
   "firepit_placer": [
    "dontstarve/common/fireAddFuel"
+  ],
+  "firesuppressor": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
+  ],
+  "firesuppressor_glow": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
+  ],
+  "firesuppressor_placer": [
+   "dontstarve_DLC001/common/machine_fuel",
+   "dontstarve_DLC001/common/firesupressor_on",
+   "dontstarve_DLC001/common/firesupressor_off",
+   "dontstarve_DLC001/common/firesupressor_idle",
+   "dontstarve_DLC001/common/firesupressor_chuff",
+   "dontstarve_DLC001/common/firesupressor_warningbell",
+   "dontstarve_DLC001/common/firesupressor_spin",
+   "dontstarve_DLC001/common/firesupressor_shoot",
+   "dontstarve_DLC001/common/firesupressor_craft"
   ],
   "fissure": [
    "dontstarve/sanity/shadowrock_up",
@@ -4168,6 +4384,36 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -4198,6 +4444,36 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -4228,6 +4504,36 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -4350,6 +4656,7 @@
    "dontstarve_DLC001/creatures/lightninggoat/jump",
    "dontstarve_DLC001/creatures/lightninggoat/chew",
    "dontstarve_DLC001/creatures/lightninggoat/death",
+   "dontstarve_DLC001/creatures/lightninggoat/headbutt",
    "dontstarve_DLC001/creatures/lightninggoat/hoof",
    "dontstarve_DLC001/creatures/lightninggoat/hurt",
    "dontstarve_DLC001/creatures/lightninggoat/jacobshorn",
@@ -4649,6 +4956,36 @@
    "dontstarve/creatures/rook/hurt",
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -5153,6 +5490,9 @@
    "dontstarve/cave/nightmare_spawner_open_LP",
    "dontstarve/cave/nightmare_spawner_open"
   ],
+  "nightstick": [
+   "dontstarve_DLC001/common/morningstar"
+  ],
   "ocean_trawler": [
    "monkeyisland/trawlingpole/open",
    "monkeyisland/trawlingpole/close",
@@ -5182,6 +5522,114 @@
    "monkeyisland/trawlingpole/raise",
    "monkeyisland/trawlingpole/shake",
    "monkeyisland/trawlingpole/overload"
+  ],
+  "oceanfish_medium_1": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_1_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_2": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_2_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_3": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_3_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_4": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_4_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_5": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_5_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_6": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_6_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_7": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_7_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_8": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_8_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_9": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_medium_9_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_1": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_1_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_2": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_2_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_3": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_3_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_4": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_4_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_5": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_5_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_6": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_6_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_7": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_7_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_8": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_8_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_9": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
+  ],
+  "oceanfish_small_9_inv": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
   ],
   "oceanhorror": [
    "dontstarve/sanity/creature1/appear",
@@ -6114,6 +6562,37 @@
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
    "dontstarve/creatures/rook/steam",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/rook_nightmare/rattle",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -6146,6 +6625,37 @@
    "dontstarve/creatures/rook/liedown",
    "dontstarve/creatures/rook/sleep",
    "dontstarve/creatures/rook/steam",
+   "dontstarve/creatures/knight_nightmare/idle",
+   "dontstarve/creatures/knight_nightmare/voice",
+   "dontstarve/creatures/knight_nightmare/pawground",
+   "dontstarve/creatures/knight_nightmare/hurt",
+   "dontstarve/creatures/knight_nightmare/attack",
+   "dontstarve/creatures/knight_nightmare/land",
+   "dontstarve/creatures/knight_nightmare/bounce",
+   "dontstarve/creatures/knight_nightmare/liedown",
+   "dontstarve/creatures/knight_nightmare/sleep",
+   "dontstarve/creatures/knight_nightmare/death",
+   "dontstarve/creatures/rook_nightmare/idle",
+   "dontstarve/creatures/rook_nightmare/pawground",
+   "dontstarve/creatures/rook_nightmare/charge_LP",
+   "dontstarve/creatures/rook_nightmare/explo",
+   "dontstarve/creatures/rook_nightmare/voice",
+   "dontstarve/creatures/rook_nightmare/bounce",
+   "dontstarve/creatures/rook_nightmare/land",
+   "dontstarve/creatures/rook_nightmare/hurt",
+   "dontstarve/creatures/rook_nightmare/liedown",
+   "dontstarve/creatures/rook_nightmare/sleep",
+   "dontstarve/creatures/rook_nightmare/rattle",
+   "dontstarve/creatures/bishop_nightmare/idle",
+   "dontstarve/creatures/bishop_nightmare/voice",
+   "dontstarve/creatures/bishop_nightmare/hurt",
+   "dontstarve/creatures/bishop_nightmare/charge",
+   "dontstarve/creatures/bishop_nightmare/shoot",
+   "dontstarve/creatures/bishop_nightmare/land",
+   "dontstarve/creatures/bishop_nightmare/liedown",
+   "dontstarve/creatures/bishop_nightmare/bounce",
+   "dontstarve/creatures/bishop_nightmare/sleep",
+   "dontstarve/creatures/bishop_nightmare/death",
    "dontstarve/creatures/bishop/voice",
    "dontstarve/creatures/bishop/hurt",
    "dontstarve/creatures/bishop/charge",
@@ -6169,10 +6679,12 @@
   ],
   "rook_nightmare_ruinsrespawner_inst": [
    "dontstarve/creatures/rook/steam",
+   "dontstarve/creatures/rook_nightmare/rattle",
    "dontstarve/common/stone_drop"
   ],
   "rook_nightmare_spawner": [
    "dontstarve/creatures/rook/steam",
+   "dontstarve/creatures/rook_nightmare/rattle",
    "dontstarve/common/stone_drop"
   ],
   "round_puff_fx_lg": [
@@ -6203,40 +6715,52 @@
    "dontstarve/common/repair_stonefurniture"
   ],
   "ruins_statue_head": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_nogem_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_head_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_nogem_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_ruinsrespawner_inst": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_statue_mage_spawner": [
-   "dontstarve/common/ghost_spawn"
+   "dontstarve/common/ghost_spawn",
+   "dontstarve/common/floating_statue_hum"
   ],
   "ruins_table": [
    "dontstarve/common/repair_stonefurniture"
@@ -6638,6 +7162,9 @@
   ],
   "smoke_plant": [
    "dontstarve_DLC001/summer/smolder"
+  ],
+  "snowball_item": [
+   "dontstarve_DLC001/common/firesupressor_shoot"
   ],
   "snurtle": [
    "dontstarve/creatures/slurtle/idle",
@@ -7622,6 +8149,143 @@
   ],
   "wetpouch": [
    "dontstarve/common/together/packaged"
+  ],
+  "winona_battery_high": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_shatterfx": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_low": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_battery_low_item": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_battery_low_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_catapult": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_catapult_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_catapult_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_remote": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_spotlight": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_head": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_storage_robot": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_storage_robot_placer": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_telebrella": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_telebrella_swap_fx": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
   ],
   "winter_deciduoustree": [
    "dontstarve/creatures/together/deer/chain",

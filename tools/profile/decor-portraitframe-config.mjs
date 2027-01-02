@@ -16,12 +16,18 @@ import {
 import { inventoryPhysics, itemSkins } from './bundle-config.mjs';
 import { floatingEffects } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/furniture_decor_items.lua line 95: MakeDecorItem("decor_portraitframe", "decor_portraitframe", nil,
 // PORTRAITFRAME_DATA), whose data holds only `float`. The build defaults to the bank, and the common_postinit,
 // put_on_furniture, onburnt, onsave, onload and master_postinit hooks are all nil. No stategraph or brain.
 const profile = {
   file: 'prefabs/furniture_decor_items.lua',
+  scenes: standardScenes('decor_portraitframe', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/furniture_decor_items.lua', 'prefabs/ash.lua'],
+    animations: { decor_portraitframe: ['decor_portraitframe.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

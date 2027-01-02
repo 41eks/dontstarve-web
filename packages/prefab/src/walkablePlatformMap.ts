@@ -167,7 +167,7 @@ export function DestroyObjectsOnPlatform(inst: PlatformEntity, excluding?: Reado
     };
     if (
       v !== inst &&
-      (v.parent === undefined || v.hasTag('childdeployblocker')) &&
+      (v.entityParent === undefined || v.hasTag('childdeployblocker')) &&
       components.amphibiouscreature === undefined &&
       components.drownable === undefined &&
       !excluding?.has(v)

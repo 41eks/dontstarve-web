@@ -9,6 +9,7 @@ import {
   snapshotClips,
   tags,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'MoondialInstance';
@@ -17,6 +18,25 @@ const state = moonphase => ({ moonphase, iswaxingmoon: moonphase !== 'half', isa
 
 const profile = {
   file: 'prefabs/moondial.lua',
+  scenes: standardScenes('moondial', {
+    chains: ['blast', 'sinking'],
+    clock: { phase: 'day' },
+    prefabFiles: [
+      'prefabs/moondial.lua',
+      'prefabs/globalmapicon.lua',
+      'prefabs/gem.lua',
+      'prefabs/mooneye.lua',
+      'prefabs/moonrocknugget.lua',
+      'prefabs/inv_rocks_ice.lua',
+      'prefabs/rock_break_fx.lua',
+    ],
+    animations: {
+      moondial: ['moondial.zip'],
+      mooneyes: ['mooneyes.zip'],
+      moonrocknugget: ['moonrock_nugget.zip'],
+      ice: ['ice.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42, state: state('new') },
     ...phases.map(phase => ({ name: `master-${phase}`, master: true, seed: 42, state: state(phase) })),

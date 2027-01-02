@@ -784,10 +784,12 @@ function fn(
 /** The world fx prefab the lavae state removes itself, so it is an instance here. */
 export const DRAGONFLY_VOMIT_FX_ID = 'vomitfire_fx';
 
-/** fx.lua vomitfire_fx: twofaced art of the fire it spits, gone with its clip. Not ported: bloom. */
+/** fx.lua vomitfire_fx: twofaced art of the fire it spits, gone with its clip. */
 function vomitFx(): PrefabInstance {
   const inst = new PrefabInstance(DRAGONFLY_VOMIT_FX_ID, new SpriteState({ name: 'vomit', billboard: true }));
   inst.SetTwoFaced();
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   inst.addTag('FX');
   inst.persists = false;
   inst.sprite.playOnce('vomit', () => inst.remove());

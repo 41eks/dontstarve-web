@@ -12,6 +12,7 @@ import {
   tags,
   workableRegistrations,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'magician_chest';
@@ -36,6 +37,22 @@ const master = (name, seed, steps, extra = {}) => ({
 const profile = {
   file: 'prefabs/magician_chest.lua',
   requires: ['util'],
+  scenes: standardScenes('magician_chest', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: [
+      'prefabs/magician_chest.lua',
+      'prefabs/silk.lua',
+      'prefabs/nightmarefuel.lua',
+      'prefabs/ash.lua',
+      'prefabs/pocketdimensioncontainers.lua',
+    ],
+    animations: {
+      magician_chest: ['magician_chest.zip'],
+      silk: ['silk.zip'],
+      nightmarefuel: ['nightmarefuel.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', seed: 42, master: false },
     master('master', 42, [save, { event: ['onbuilt'] }, open, close, open, hit, hammer], { skins: true }),

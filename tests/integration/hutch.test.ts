@@ -158,9 +158,9 @@ it('restores skinned MUSIC with child glows and reloads a real debug save', asyn
     expect(inst.sprite.sprite.value).toMatchObject({
       clip: { name: CONFIG.initialClip, loop: false },
       skinId: saved.skinname,
-      facingMode: CONFIG.facings,
       source: { bank: CONFIG.bank, buildArchive: CONFIG.forms.MUSIC.build },
     });
+    expect(inst.transform.facing.peek()).toMatchObject({ faces: CONFIG.facings });
     await prefabDisplay(inst.transform.model)!.artLoaded();
     expect(ctx.fetch.mock.calls.flat()).toEqual(
       expect.arrayContaining([

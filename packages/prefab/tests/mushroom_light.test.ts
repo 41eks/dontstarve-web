@@ -167,6 +167,19 @@ type Trace = unknown[][];
 const round = (value: unknown): unknown =>
   typeof value === 'number' ? Math.round(value * 1e6) / 1e6 : Array.isArray(value) ? value.map(round) : value;
 
+/** The bloom where it changes: the recorder leaves out a handle set again. */
+function bloomChanges(trace: Trace): Trace {
+  let bloom: unknown = false;
+  return trace.filter(([kind, value]) => {
+    if (kind !== 'bloom') {
+      return true;
+    }
+    const changed = value !== bloom;
+    bloom = value;
+    return changed;
+  });
+}
+
 /** The operations of a Lua recording that follow construction, with the Light's settings as each clip starts. */
 function luaTrace(recording: (typeof coloured.recordings)[number]): Trace {
   const trace: Trace = [];
@@ -191,6 +204,10 @@ function luaTrace(recording: (typeof coloured.recordings)[number]): Trace {
         break;
       case 'AnimState.SetMultColour':
         trace.push(['mult', args]);
+        break;
+      case 'AnimState.SetBloomEffectHandle':
+      case 'AnimState.ClearBloomEffectHandle':
+        trace.push(['bloom', op.name === 'SetBloomEffectHandle']);
         break;
       case 'AnimState.PlayAnimation': {
         const { on, radius, falloff, intensity, colour } = light;
@@ -229,7 +246,7 @@ function luaTrace(recording: (typeof coloured.recordings)[number]): Trace {
         break;
     }
   }
-  return trace.map(entry => entry.map(round));
+  return bloomChanges(trace).map(entry => entry.map(round));
 }
 
 /** Runs the scenario's steps on the real prefab, whose container finds the recorded items. */
@@ -253,6 +270,8 @@ function tsTrace(id: MushroomLightId, scenario: (typeof coloured.recordings)[num
   };
   spy(inst.components.preserver, 'SetPerishRateMultiplier', (rate: number) => ['perish', rate]);
   spy(inst.AnimState, 'SetMultColour', (...rgba: number[]) => ['mult', rgba]);
+  spy(inst.AnimState, 'SetBloomEffectHandle', () => ['bloom', true]);
+  spy(inst.AnimState, 'ClearBloomEffectHandle', () => ['bloom', false]);
   spy(inst.AnimState, 'PlayAnimation', (clip: string) => {
     const light = inst.light.peek();
     const lit = light && [light.radius, light.falloff, light.intensity, light.colour];
@@ -308,7 +327,7 @@ function tsTrace(id: MushroomLightId, scenario: (typeof coloured.recordings)[num
       inst.OnLoad!(inst, { building: burnt ? { burnt } : {} });
     }
   }
-  return trace.map(entry => entry.map(round));
+  return bloomChanges(trace).map(entry => entry.map(round));
 }
 
 const REPLAYED = ['batteries', 'fulllight', 'colours', 'tints', 'work', 'burnt'];

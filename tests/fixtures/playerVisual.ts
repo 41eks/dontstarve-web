@@ -4,7 +4,7 @@ import * as CANNON from 'cannon-es';
 import { playerInst, type PlayerInstance, type PlayerPrefabOptions } from '../../packages/prefab/src/player_common';
 import { wortox } from '../../packages/prefab/src/wortox';
 import type { PlayerFacing } from '../../packages/animation/src/facing';
-import { PLAYER_FACING_VALUES } from '../../packages/animation/src/facing';
+import { FACING, PLAYER_FACING_VALUES } from '../../packages/animation/src/facing';
 import { prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import type { PrefabDisplay } from '../../packages/display/src';
 import { worldEnts } from './entsFixture';
@@ -44,5 +44,7 @@ export function advancePlayer(player: PlayerInstance, dt: number): void {
   displays.get(player)!.update(dt);
 }
 export function facePlayer(player: PlayerInstance, facing: PlayerFacing, mirrored = false): void {
-  player.sprite.setFacing(PLAYER_FACING_VALUES[facing], mirrored);
+  player.transform.facing.declare({
+    facing: mirrored && facing === 'side' ? FACING.LEFT : PLAYER_FACING_VALUES[facing],
+  });
 }

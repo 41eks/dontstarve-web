@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Animation, ResolvedSprite } from './animationAssets';
+import { setBloomBatch } from './bloomedSprites';
 import { compileSceneAsync } from './compileScene';
 import { InstancedSpriteAtlases, appearanceLocation, type Appearance } from './instancedSpriteAtlases';
 import { InstancedSpriteBatches, type BatchPage, type BatchedSegment, type SegmentKey } from './instancedSpriteBatches';
@@ -12,7 +13,7 @@ import {
 } from './instancedSpriteOrder';
 import { createSpritePlacement, placeAtRoot, placeSprite } from './instancedSpritePlacement';
 import { watchWorldMatrixChanges } from './matrixUpdates';
-import { NO_OCEAN_SHADING, type SpriteOceanShading } from './oceanShading';
+import { SpriteStyle } from './spriteStyle';
 import type { InstancedPartFrame } from './instancedPartTable';
 import type { RgbaSpriteAtlasFrame } from './rgbaSpriteAtlas';
 import { registerSceneRenderPass, type SceneRenderPass } from './sceneRenderPass';
@@ -30,16 +31,12 @@ export interface InstancedSprite {
   readonly pass: InstancedArchiveSprites;
   show(key: string, animation: Animation, resolve: () => (frameIndex: number) => ResolvedSprite[], frame: number): void;
   hide(): void;
-  setOpacity(value: number): void;
-  setColour(value: readonly [number, number, number]): void;
-  /** AnimState:SetAddColour's rgb, independent for each entity in a shared batch. */
-  setAddColour(value: readonly number[]): void;
-  /** AnimState:SetErosionParams's amount, independent for each entity in a shared batch. */
-  setErosion(value: number): void;
-  /** AnimState:SetFloatParams and SetOceanBlendParams, independent for each entity in a shared batch. */
-  setOceanShading(value: SpriteOceanShading): void;
+  /** The entity's colouring, which its own mesh reads too while no batch draws it. */
+  readonly style: SpriteStyle;
   /** AnimState:SetScale(x, y) of a sprite retained at a root, which has no node of its own to scale. */
   setArtScale(x: number, y: number): void;
+  /** AnimState:SetBloomEffectHandle: also drawn into the bloom buffer. */
+  setBloom(enabled: boolean): void;
   /**
    * Drawn after the others on its foot (a positive SetFinalOffset, as fire.lua's effect after its owner): its foot key
    * takes sort layer 2, as an ordinary billboard's does.
@@ -52,10 +49,9 @@ export interface InstancedSprite {
   setFacesCamera(enabled: boolean): void;
   dispose(): void;
 }
-/** A drawn sprite as the display layer lists it: its instance and its entity's AnimState light override. */
+/** A drawn sprite as the display layer lists it: its instance, while it has one. */
 export interface InstancedSpriteMember {
   readonly sprite: InstancedSprite | undefined;
-  readonly lightOverride: number;
 }
 interface Entry extends InstancedSprite {
   /** Unique to this entry, whose `model` an effect drawn at its owner's root shares. */
@@ -63,14 +59,9 @@ interface Entry extends InstancedSprite {
   model: THREE.Object3D;
   foot: THREE.Object3D;
   visual: THREE.Group;
-  colour: THREE.Color;
-  addColour: THREE.Color;
-  opacity: number;
-  erosion: number;
-  ocean: SpriteOceanShading;
   depthOffset: boolean;
+  bloom: boolean;
   facesCamera: boolean;
-  styleVersion: number;
   transformVersion: number;
   /** Where the batch draws it, placed again when `transformVersion` moves past `placedVersion`. */
   placement: ReturnType<typeof createSpritePlacement>;
@@ -107,6 +98,8 @@ interface DrawPage extends PainterPage {
   /** The current members in draw order: by foot key, then entity. */
   entries: DrawEntry[];
   count: number;
+  /** The current members with bloom. */
+  bloomed: DrawEntry[];
   sortDirty: boolean;
   version: number;
   boundsVersion: number;
@@ -132,6 +125,10 @@ const nextFrame = (): Promise<void> => new Promise(resolve => requestAnimationFr
 export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
   private readonly atlases = new InstancedSpriteAtlases();
   private readonly batches = new InstancedSpriteBatches(this);
+  /** The bloomed instances alone, a batch a page, for the bloom buffer: the same sprites `batches` draws in their order. */
+  private readonly bloomBatches = new InstancedSpriteBatches(this);
+  /** Made once something blooms. */
+  private bloomScene?: THREE.Scene;
   private readonly view = new SpriteCameraView();
   /** Every retained instance, for atlas invalidation, prewarming and disposal; drawing walks the display's members. */
   private readonly retained = new Set<Entry>();
@@ -173,6 +170,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
   /** Only rendering resources are invalidated; entities retain their current clip, frame, tint and component state. */
   private invalidateAtlases(): void {
     this.batches.invalidate();
+    this.bloomBatches.invalidate();
     this.atlases.invalidate();
     this.draws.clear();
     for (const entry of this.retained) {
@@ -190,14 +188,13 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
   retainAtRoot(root: THREE.Object3D, scale: number, foot = root): InstancedSprite {
     const visual = new THREE.Group();
     visual.scale.set(scale, -scale, scale);
-    return this.retain(root, visual, [1, 1, 1], 1, foot, true);
+    return this.retain(root, visual, new SpriteStyle(), foot, true);
   }
 
   retain(
     model: THREE.Object3D,
     visual: THREE.Group,
-    colour: readonly [number, number, number] = [1, 1, 1],
-    opacity = 1,
+    style: SpriteStyle = new SpriteStyle(),
     foot: THREE.Object3D = model,
     atRoot = false,
   ): InstancedSprite {
@@ -209,14 +206,10 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       model,
       foot,
       visual,
-      colour: new THREE.Color().setRGB(...colour),
-      addColour: new THREE.Color(0, 0, 0),
-      opacity,
-      erosion: 0,
-      ocean: NO_OCEAN_SHADING,
+      style,
       depthOffset: false,
+      bloom: false,
       facesCamera: false,
-      styleVersion: 0,
       transformVersion: 0,
       placement: createSpritePlacement(),
       placedVersion: -1,
@@ -230,37 +223,8 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       hide: () => {
         entry.appearance = entry.ready = undefined;
       },
-      setOpacity: value => {
-        if (entry.opacity !== value) {
-          entry.opacity = value;
-          entry.styleVersion++;
-        }
-      },
-      setColour: value => {
-        if (entry.colour.r !== value[0] || entry.colour.g !== value[1] || entry.colour.b !== value[2]) {
-          entry.colour.setRGB(...value);
-          entry.styleVersion++;
-        }
-      },
-      setAddColour: value => {
-        const add = entry.addColour;
-        if (add.r !== value[0] || add.g !== value[1] || add.b !== value[2]) {
-          add.setRGB(value[0], value[1], value[2]);
-          entry.styleVersion++;
-        }
-      },
-      setErosion: value => {
-        const amount = Math.max(0, Math.min(1, value));
-        if (entry.erosion !== amount) {
-          entry.erosion = amount;
-          entry.styleVersion++;
-        }
-      },
-      setOceanShading: value => {
-        if (entry.ocean !== value) {
-          entry.ocean = value;
-          entry.styleVersion++;
-        }
+      setBloom: enabled => {
+        entry.bloom = enabled;
       },
       setDepthOffset: enabled => {
         entry.depthOffset = enabled;
@@ -367,10 +331,12 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
     view.update(camera);
     // Every batched billboard turns to this in its vertex shader.
     this.batches.cameraRotation.value.setFromMatrix4(camera.matrixWorld);
+    this.bloomBatches.cameraRotation.value.copy(this.batches.cameraRotation.value);
     const draws = this.draws;
     for (const pages of draws.values()) {
       for (const page of pages.values()) {
         page.count = 0;
+        page.bloomed.length = 0;
         page.sortDirty = false;
       }
     }
@@ -424,6 +390,7 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
             members: [],
             entries: [],
             count: 0,
+            bloomed: [],
             sortDirty: false,
             version: 0,
             boundsVersion: 0,
@@ -465,6 +432,9 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
         page.sortDirty = true;
       }
       page.count++;
+      if (entry.bloom) {
+        page.bloomed.push(draw);
+      }
     }
     for (const [drawn, pages] of draws) {
       const current: DrawPage[] = [];
@@ -490,6 +460,29 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       // Drawn once the scene's painter has every pass's pages and cuts them into its key order.
       scenePainter(drawn).collect(this, current);
     }
+    this.submitBloom(scene, draws.get(scene));
+  }
+
+  /** What `scene`'s bloom buffer takes from this pass this frame; nothing in it needs the painter's order. */
+  private submitBloom(scene: THREE.Scene, pages: ReadonlyMap<BatchPage, DrawPage> | undefined): void {
+    const batched = new Map<SegmentKey, BatchedSegment>();
+    for (const page of pages?.values() ?? []) {
+      if (page.bloomed.length > 0) {
+        batched.set(this.bloomBatches.segmentKey(page.page, 0), {
+          source: page.source,
+          entries: page.bloomed,
+          start: 0,
+          end: page.bloomed.length,
+          order: 0,
+        });
+      }
+    }
+    if (!this.bloomScene && batched.size === 0) {
+      return;
+    }
+    this.bloomScene ??= new THREE.Scene();
+    this.bloomBatches.submit(this.bloomScene, batched);
+    setBloomBatch(this.bloomScene, batched.size > 0 ? scene : undefined);
   }
 
   /** The painter's runs of this pass's pages in `scene`: each run is one batch, at its first sprite's key. */
@@ -557,6 +550,10 @@ export class InstancedArchiveSprites implements SceneRenderPass, PainterPass {
       entry.dispose();
     }
     this.batches.dispose();
+    this.bloomBatches.dispose();
+    if (this.bloomScene) {
+      setBloomBatch(this.bloomScene, undefined);
+    }
     this.draws.clear();
     this.atlases.dispose();
   }

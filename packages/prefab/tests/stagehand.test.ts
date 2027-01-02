@@ -96,7 +96,8 @@ it('restores the imported stagehand and requests its declared bank, snow and ski
     const inst = context.stagehand();
     expect(inst.status.value).toBe('active');
     expect(inst.sg.stateName).toBe('idle_hiding');
-    expect(inst.sprite.sprite.value).toMatchObject({ clip: HIDING, facingMode: CONFIG.facings, skinId: skinname });
+    expect(inst.sprite.sprite.value).toMatchObject({ clip: HIDING, skinId: skinname });
+    expect(inst.transform.facing.peek()).toMatchObject({ faces: CONFIG.facings });
     expect(inst.sprite.sprite.value.appearance.get(`layer:${CONFIG.snow.layer}`)).toMatchObject({ hidden: true });
     expect(inst.sprite.sprite.value.appearance.get('skin')).toMatchObject({
       skin: { baseSymbols: CONFIG.skinSymbolOverrides },

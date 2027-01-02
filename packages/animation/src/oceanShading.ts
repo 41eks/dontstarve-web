@@ -75,12 +75,11 @@ export function oceanShadingMaterialUniforms(
 }
 
 /** Per-instance values: FLOAT_PARAMS in xyz and the ocean blend in w. */
-export function oceanShadingInstanceValues(shading: SpriteOceanShading, target: number[]): number[] {
+export function oceanShadingInstanceValues(shading: SpriteOceanShading, target: Float32Array): void {
   target[0] = shading.float[0];
   target[1] = shading.float[1];
   target[2] = shading.float[2];
   target[3] = shading.blend;
-  return target;
 }
 
 const SCALE = WORLD_SCALE.toFixed(6);
@@ -109,7 +108,7 @@ export function injectOceanShading(shader: THREE.WebGLProgramParametersWithUnifo
       uniform float dstShaderTime;
       varying vec3 vDstOceanWorld;
       varying vec4 vDstOceanParams;
-      ${attributes ? 'attribute vec4 spriteOcean;\n      attribute vec2 spriteOceanOrigin;' : 'uniform vec3 dstFloatParams;\n      uniform float dstOceanBlend;'}
+      ${attributes ? 'attribute vec4 spriteOcean;' : 'uniform vec3 dstFloatParams;\n      uniform float dstOceanBlend;'}
     `,
     )
     .replace(
@@ -123,8 +122,8 @@ export function injectOceanShading(shader: THREE.WebGLProgramParametersWithUnifo
           dstLocal = instanceMatrix * dstLocal;
         #endif
         vec4 dstWorld = modelMatrix * dstLocal;
-        // MatrixW's translation: the batch carries each entity's, a sprite's own mesh sits at its visual's origin.
-        vec2 dstOrigin = ${attributes ? 'spriteOceanOrigin' : '(modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz'};
+        // MatrixW's translation: each instance's in a batch, a sprite's own mesh sits at its visual's origin.
+        vec2 dstOrigin = ${attributes ? 'instanceMatrix[3].xz' : '(modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz'};
         if (dstParams.z > 0.0) {
           dstWorld.y += sin((dstOrigin.x + dstOrigin.y) / ${SCALE} + dstShaderTime * 3.0) * 0.025 * ${SCALE};
           gl_Position = projectionMatrix * viewMatrix * dstWorld;

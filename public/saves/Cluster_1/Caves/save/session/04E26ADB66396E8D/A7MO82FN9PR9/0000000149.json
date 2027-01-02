@@ -40,6 +40,15 @@
             }
           }
         },
+        "5": {
+          "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_4",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 9
+            }
+          }
+        },
         "6": {
           "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_5",
           "prefab": "heatrock",
@@ -81,6 +90,15 @@
           "components": {
             "finiteuses": {
               "uses": 49
+            }
+          }
+        },
+        "13": {
+          "id": "dst_04E26ADB66396E8D_A7MO82FN9PR9_items_12",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 18
             }
           }
         },

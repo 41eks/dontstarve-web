@@ -42,6 +42,12 @@ export type SlurtleStateName =
   | 'thaw'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop'
   | 'corpse';
 type Name = SlurtleStateName;
 type Inst = SlurtleInstance;
@@ -111,7 +117,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 118-141
   State<Inst, Name>({
     name: 'shield',
-    tags: ['busy', 'hiding'],
+    tags: ['busy', 'hiding', 'shield', 'noknockback'],
     onenter: inst => {
       //If taking fire damage, spawn fire effect.
       inst.components.health.SetAbsorptionAmount(tuning.SLURTLE_SHELL_ABSORB);
@@ -268,6 +274,24 @@ CommonStates.AddElectrocuteStates(
   },
 );
 
+// Lua 399-424. Not ported (Lua 400-416): the timelines, which only act while sg.mem.dissolving.
+CommonStates.AddKnockbackStates(
+  states,
+  undefined, //timelines
+  {
+    //anims
+    knockbacklanded: clips.hit_out.name,
+  },
+  {
+    //fns
+    knockback_onanimover: idleWhenDone,
+    knockbacklanded_onanimover: idleWhenDone,
+  },
+);
+// Lua 426-427
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
+
 CommonStates.AddInitState(states, 'idle');
 CommonStates.AddCorpseStates(states);
 
@@ -278,8 +302,11 @@ export function SlurtleStateGraph(inst: Inst): SlurtleGraph {
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(false, true),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
     CommonHandlers.OnAttack<Inst, Name>(),
     CommonHandlers.OnAttacked<Inst, Name>(),
+    CommonHandlers.OnSink<Inst, Name>(),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

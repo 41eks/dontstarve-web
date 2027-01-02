@@ -96,8 +96,9 @@ export function fn(): PrefabInstance {
   // Lua 67
   inst.setScale(2, 2, 2);
 
-  // Not ported (Lua 69): bloom is not rendered.
-  //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+  // Lua 69
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 70
   inst.sprite.setLightOverride(1);
   // Lua 75

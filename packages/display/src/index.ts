@@ -5,7 +5,6 @@ export { SpriteResources, prewarmCachedBuilds } from './spriteResources';
 export {
   SpriteState,
   type ArchiveSpriteCommands,
-  type FacingMode,
   type PrefabStatus,
   type SpriteDeclaration,
   type SpriteJson,
@@ -28,8 +27,8 @@ export {
   type SharedFxJson,
 } from './fxAttachments';
 export { type DisplayEngine, type ArchiveSpriteSource } from './displayEngine';
-export { DisplaySprite, displayLightOverride } from './displaySprites';
 export { displayLights, type DisplayLight } from './displaySprites';
+export { FacingState, type FacingJson, type FacingMode } from './facingState';
 export { LightState, type LightJson } from './lightState';
 export { DynamicShadows, type DynamicShadowJson } from './dynamicShadow';
 export { type VfxJson, type VfxEmitterJson } from './vfx';

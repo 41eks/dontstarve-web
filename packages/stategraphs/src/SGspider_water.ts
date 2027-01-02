@@ -53,6 +53,8 @@ export type SpiderWaterStateName =
   | 'thaw'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
   | 'hop_pre'
   | 'hop_pst'
   | 'hop_antic'
@@ -111,7 +113,7 @@ const onattacked = luaFunction('SGspider_water.attacked', (inst: Inst, data: unk
   if (inst.components.health && !inst.components.health.IsDead()) {
     if (CommonHandlers.TryElectrocuteOnAttacked(inst, data as never)) {
       return;
-    } else if (!inst.sg.hasStateTag('electrocute')) {
+    } else if (!inst.sg.hasAnyStateTag('electrocute', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
       inst.sg.goToState('hit'); // can still attack
     }
   }
@@ -484,7 +486,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 467-484
   State<Inst, Name>({
     name: 'trapped',
-    tags: ['busy', 'trapped', 'noelectrocute'],
+    tags: ['busy', 'trapped', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.ClearBufferedAction();
@@ -497,7 +499,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 485-507
   State<Inst, Name>({
     name: 'mutate',
-    tags: ['busy', 'mutating', 'noelectrocute'],
+    tags: ['busy', 'mutating', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.AnimState.PlayAnimation(clips.mutate_pre.name);
@@ -513,7 +515,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 508-522
   State<Inst, Name>({
     name: 'mutate_pst',
-    tags: ['busy', 'mutating', 'noelectrocute'],
+    tags: ['busy', 'mutating', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.AnimState.PlayAnimation(clips.mutate_pst.name);
@@ -530,6 +532,7 @@ CommonStates.AddSleepExStates(states, {
 });
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+CommonStates.AddKnockbackStates(states);
 // Lua 539-567
 CommonStates.AddAmphibiousCreatureHopStates(
   states,
@@ -583,6 +586,7 @@ export function SpiderWaterStateGraph(inst: SpiderInstance): SpiderWaterGraph {
     CommonHandlers.OnElectrocute<Inst, Name>(),
     CommonHandlers.OnHop<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

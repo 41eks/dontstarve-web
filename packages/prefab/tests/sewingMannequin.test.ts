@@ -136,11 +136,11 @@ it('loads the imported mannequins with the Lua clip, tags, layers, rotation, wor
     // fn: PlayAnimation("idle") without looping, SetFourFaced, Hide("ARM_carry") / Hide("LANTERN_OVERLAY").
     expect(json.clip).toMatchObject({ name: SEWING_MANNEQUIN_CONFIG.clips.idle.name, loop: false });
     expect(json.queue).toEqual([]);
-    expect(json).toMatchObject({ facingMode: 4, facingRotation: 0 });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 4, rotation: 0 });
     const [own, hat] = animStates(inst);
     expect([...own.hiddenLayers]).toEqual(SEWING_MANNEQUIN_CONFIG.hiddenLayers.map(layer => smallHash(layer)));
     // savedrotation:LoadPostPass restores the saved heading to the four-faced transform.
-    expect(rotated.sprite.sprite.value.facingRotation).toBeCloseTo(-77.5, 9);
+    expect(rotated.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(-77.5, 9) });
     expect(rotated.transform.rotation).toBeCloseTo(-77.5, 9);
     // Constructor tags in Lua order, then the components': inspectable, trader / alltrader, activatable's inactive and
     // quickactivation, the burnable's canlight and HAMMER_workable.
@@ -334,8 +334,8 @@ it(`gives, swaps and keeps a c_spawn ${ID} through c_save and a reload, and refu
 
     await second.registry.restoreAll({ [ID]: records });
     const [restored] = second.mannequins();
-    expect(restored.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false }, facingMode: 4 });
-    expect(restored.sprite.sprite.value.facingRotation).toBeCloseTo(90, 9);
+    expect(restored.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false } });
+    expect(restored.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(90, 9) });
     expect(restored.components.inventory.GetEquippedItem('head')!.prefab).toBe('flowerhat');
     // ApplyPostPassRotation's DoTaskInTime(0) sets the same heading again.
     scheduler.advance(0);

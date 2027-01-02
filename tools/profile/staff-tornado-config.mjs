@@ -3,6 +3,7 @@ import { floatingConfig, heldItemArt, heldItemGround, launchHaunt } from './held
 import { assertChecks } from './hound-profile.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const file = 'prefabs/staff_tornado.lua';
 const skin = 'tornado_stick_crow';
@@ -31,6 +32,11 @@ const SKIN_ID = 7;
 
 const profile = {
   file,
+  scenes: standardScenes('staff_tornado', {
+    chains: ['sinking'],
+    prefabFiles: [file],
+    animations: { tornado_stick: ['tornado_stick.zip'] },
+  }),
   // actions.lua 455: the staff copies CASTSPELL's distance for controllers.
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'castspell'],
   stubs: {

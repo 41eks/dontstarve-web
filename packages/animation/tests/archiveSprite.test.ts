@@ -1,3 +1,4 @@
+import { bloomDraws, bloomedSprites } from '../src/bloomedSprites';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -246,6 +247,26 @@ it('draws override builds and AnimState declarations as its own frame, then retu
     expect(mesh(second.model).geometry.getAttribute('color')).toBeUndefined();
     first.setAnimState(state(['crow_beak']));
     expect(first.getResolvedFrame().some(part => part.element.imageHash === smallHash('crow_beak'))).toBe(false);
+    // Bloom alone leaves a sprite in its batch, which draws it into the bloom buffer too.
+    const scene = new THREE.Scene();
+    scene.add(first.model, second.model);
+    second.setAnimState({ ...state([]), bloom: true });
+    expect(mesh(second.model).visible).toBe(false);
+    expect(bloomedSprites(scene)).toHaveLength(1);
+    expect(bloomDraws(scene)).toEqual([]);
+    second.setAnimState(state([]));
+    // A dressed one draws its own mesh there, while it is in the scene.
+    first.setAnimState({ ...state([]), bloom: true });
+    expect(mesh(first.model).visible).toBe(true);
+    const [visual, ...others] = bloomedSprites(scene);
+    expect(others).toEqual([]);
+    expect(mesh(visual)).toBe(mesh(first.model));
+    expect(bloomDraws(scene)).toEqual([visual]);
+    first.model.visible = false;
+    expect(bloomedSprites(scene)).toEqual([]);
+    first.model.visible = true;
+    first.setAnimState(state(['crow_beak']));
+    expect(bloomedSprites(scene)).toEqual([]);
     // A paused sprite still shows the frame it is set to.
     first.setPaused(true);
     first.setFrame(9);
@@ -316,6 +337,115 @@ it('keeps base symbols that a partial skin does not replace', async () => {
     expect(base.materials).toContain(keptPart.materials[0]);
   } finally {
     sprite.dispose();
+    assets.dispose();
+  }
+});
+
+it('erodes a sprite the batches do not draw through its own materials, in place, and not its siblings', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'moonglass_bigwaterfall.zip',
+    buildArchives: ['moonglass_bigwaterfall.zip'],
+    bank: 'moonglass_bigwaterfall',
+    animation: 'moonglass_1',
+    loop: true,
+  };
+  const eroded = await createSharedArchiveSprite(assets, definition);
+  const sibling = await createSharedArchiveSprite(assets, definition);
+  const materials = (sprite: typeof eroded) =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material;
+  const compile = (material: THREE.MeshBasicMaterial) => {
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.basic;
+    const shader = { uniforms: {}, vertexShader, fragmentShader } as THREE.WebGLProgramParametersWithUniforms;
+    material.onBeforeCompile(shader, undefined as never);
+    return shader;
+  };
+  try {
+    const shared = materials(sibling)[0];
+    eroded.setErosion(0);
+    expect(materials(eroded)[0]).toBe(shared);
+    eroded.setErosion(0.25);
+    const [own] = materials(eroded);
+    expect(own).not.toBe(shared);
+    expect(own.customProgramCacheKey()).not.toBe(shared.customProgramCacheKey());
+    const shader = compile(own);
+    expect(shader.fragmentShader).toContain('if (erosionNoise < spriteErosion) discard;');
+    expect(compile(shared).fragmentShader).not.toContain('erosionNoise');
+    // A further amount only moves the uniform; a tinted sprite's private materials keep it.
+    eroded.setErosion(0.5);
+    expect(materials(eroded)[0]).toBe(own);
+    expect(shader.uniforms.spriteErosion.value).toBe(0.5);
+    eroded.setTint({ colour: [1, 0, 0], amount: 0.5 });
+    expect(eroded.drawing).toEqual({ by: 'mesh' });
+    const tinted = compile(materials(eroded)[0]);
+    expect(tinted.fragmentShader).toContain('spriteTintAmount');
+    expect(tinted.uniforms.spriteErosion.value).toBe(0.5);
+    eroded.setTint({ colour: [1, 1, 1], amount: 0 });
+    eroded.setErosion(0);
+    expect(materials(eroded)[0]).toBe(shared);
+    expect(materials(sibling)[0]).toBe(shared);
+  } finally {
+    eroded.dispose();
+    sibling.dispose();
+    assets.dispose();
+  }
+});
+
+it('keeps its colour and opacity on the art of another build, whose shared materials stay as they were', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'hound_basic.zip',
+    buildArchives: ['hound_ocean.zip'],
+    bank: 'hound',
+    animation: 'idle',
+    loop: true,
+  };
+  const sprite = await createSharedArchiveSprite(assets, definition, { colour: [1, 1, 1], opacity: 1 });
+  const materials = () =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material;
+  try {
+    sprite.setColour([0.5, 0.25, 1]);
+    sprite.setOpacity(0.4);
+    const [animations, build] = await Promise.all([
+      assets.loadAnimation('hound_basic.zip'),
+      assets.loadBuild('hound_red_ocean.zip'),
+    ]);
+    sprite.setArtSource({ animations, bank: smallHash('hound'), build } as never);
+    expect(materials()[0].map).toBe(build.materials[0].map);
+    expect(materials()[0]).toMatchObject({ opacity: 0.4, color: { r: 0.5, g: 0.25, b: 1 } });
+    expect(build.materials[0]).toMatchObject({ opacity: 1, color: { r: 1, g: 1, b: 1 } });
+  } finally {
+    sprite.dispose();
+    assets.dispose();
+  }
+});
+
+it('lights one of two sprites of shared art without lighting the other', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'hound_basic.zip',
+    buildArchives: ['hound_ocean.zip'],
+    bank: 'hound',
+    animation: 'idle',
+    loop: true,
+  };
+  const [lit, dark] = [
+    await createSharedArchiveSprite(assets, definition),
+    await createSharedArchiveSprite(assets, definition),
+  ];
+  const material = (sprite: typeof lit) =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material[0];
+  try {
+    const shared = material(dark);
+    expect(material(lit)).toBe(shared);
+    lit.setLightOverride(1);
+    expect(material(lit)).not.toBe(shared);
+    expect(material(dark)).toBe(shared);
+    lit.setLightOverride(0);
+    expect(material(lit)).toBe(shared);
+  } finally {
+    lit.dispose();
+    dark.dispose();
     assets.dispose();
   }
 });

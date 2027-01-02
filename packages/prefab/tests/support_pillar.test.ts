@@ -133,7 +133,8 @@ it('loads a saved pillar with the clip, tags, bank and component values MakePill
     // 40 rocks: level 0, suffix "", so OnLoad plays idle once; UpdateLevel disables the full construction site.
     expect([inst._level, inst.suffix, inst.reinforced]).toEqual([0, '', 9]);
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: false });
-    expect(inst.sprite.sprite.value).toMatchObject({ billboard: true, facingRotation: 0, facingMode: 8 });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 8, rotation: 0 });
+    expect(inst.sprite.sprite.value.billboard).toBe(true);
     expect(definitions.support_pillar).toMatchObject({
       assets: { animationArchive: 'support_pillar.zip', buildArchives: ['support_pillar.zip'], bank: 'support_pillar' },
       physics: { radius: 1.45, height: 6 },
@@ -227,7 +228,8 @@ it('rebuilds the declared clip and appearance after tile sleep', async () => {
     expect(model.parent).toBe(scene);
     expect(inst.sprite.currentAnimation).toBe('idle');
     expect(clip(inst)).toMatchObject({ name: 'idle', loop: false });
-    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 8, billboard: true });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 8, rotation: 0 });
+    expect(inst.sprite.sprite.value.billboard).toBe(true);
     expect(inst.sprite.sprite.value.appearance).toEqual(before.appearance);
     expect(records()).toEqual([saved]);
   } finally {

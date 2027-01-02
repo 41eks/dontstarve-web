@@ -1,4 +1,5 @@
 import { tentacleBookScenes } from './book-tentacles-scenes.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * prefabs/books.lua, for `book_tentacles` (On Tentacles) and the tentacles of prefabs/tentacle.lua it calls, which
@@ -7,7 +8,14 @@ import { tentacleBookScenes } from './book-tentacles-scenes.mjs';
  */
 const profile = {
   file: 'prefabs/books.lua',
-  scenes: tentacleBookScenes,
+  scenes: [
+    ...tentacleBookScenes,
+    ...standardScenes('book_tentacles', {
+      chains: ['fire', 'sinking'],
+      prefabFiles: ['prefabs/books.lua', 'prefabs/ash.lua'],
+      animations: { books: ['books.zip'], ashes: ['ash.zip'] },
+    }),
+  ],
   scenarios: [],
 };
 

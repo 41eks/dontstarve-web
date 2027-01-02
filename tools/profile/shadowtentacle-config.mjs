@@ -15,6 +15,7 @@ import {
 import { assertChecks, reader } from './hound-profile.mjs';
 import { entered, plays, replayOps } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'ShadowtentacleInstance';
 const BANK = 'tentacle_arm';
@@ -49,6 +50,14 @@ const retract = [{ animationDone: 'animqueueover' }, { advance: 1 }, { animation
 
 const profile = {
   file: 'prefabs/shadowtentacle.lua',
+  scenes: standardScenes('shadowtentacle', {
+    chains: ['combat', 'freeze'],
+    // `invisible` until it has a target, as the ruins bat gives it one.
+    prepare: [{ target: ['subject', 'attacker'] }, { target: ['struck', 'attacker'] }],
+    prefabFiles: ['prefabs/shadowtentacle.lua'],
+    animations: { tentacle_arm: ['tentacle_arm.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   requires: ['class', 'util'],
   scenarios: [
     { name: 'client', master: false, seed: 42 },

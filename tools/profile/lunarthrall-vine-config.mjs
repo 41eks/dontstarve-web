@@ -16,6 +16,7 @@ import {
 import { assertChecks } from './hound-profile.mjs';
 import { byName, entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const PREFAB = 'lunarthrall_plant_vine_end';
 const VINE = 'lunarthrall_plant_vine';
@@ -109,11 +110,61 @@ const attackedBy = (attacker, extra = {}) => ({
 });
 
 /**
+ * A vine without a plant withdraws at once, so these are of one that a plant sent out at the player next to it: `name`,
+ * with `steps` from when it is out.
+ */
+const SENT = 'lunarthrall_plant_vine_end#1';
+const [plantFight] = standardScenes('lunarthrall_plant', {
+  chains: ['combat'],
+  prefabFiles: [
+    'prefabs/character_fire.lua',
+    'prefabs/fire.lua',
+    'prefabs/firefx_light.lua',
+    'prefabs/smoke_plant.lua',
+    'prefabs/fx.lua',
+    'prefabs/lunarthrall_plant.lua',
+    'prefabs/lunarplant_husk.lua',
+    'prefabs/meats.lua',
+  ],
+  animations: {
+    fire_large_character: ['fire_large_character.zip'],
+    planar_resist_fx: ['planar_resist_fx.zip'],
+    lunarplant_husk: ['lunarplant_husk.zip'],
+    lunarthrall_plant: ['lunarthrall_plant_front.zip'],
+    lunarthrall_plant_back: ['lunarthrall_plant_back.zip'],
+    lunarthrall_plant_vine: ['lunarthrall_plant_vine.zip'],
+    lunarthrall_plant_vine_big: ['lunarthrall_plant_vine_big.zip'],
+    plant_meat: ['plant_meat.zip'],
+  },
+  extraModules: ['components/lootdropper'],
+});
+const withVine = (name, steps) => ({
+  ...plantFight,
+  name,
+  entities: plantFight.entities.filter(({ id }) => id === 'subject' || id === 'attacker'),
+  steps: [{ advance: 60 }, ...steps],
+});
+const vineScenes = [
+  // Struck, it strikes back; once it is dead, the plant is tired, rests and wakes.
+  withVine('vine-combat', [
+    { attack: ['attacker', SENT] },
+    { advance: 60 },
+    { health: [SENT, 1] },
+    { hit: [SENT, 'attacker', 34] },
+    { advance: 360 },
+  ]),
+  withVine('vine-ignite', [{ ignite: [SENT, 'attacker'] }, { advance: 480 }]),
+];
+
+/**
  * prefabs/lunarthrall_plant.lua vineendfn, the vine a deadly brightshade fights with, and vinefn, the nubs it leaves on
  * its way, both on SGlunarthrall_plant_vine. Neither has a brain, a skin or a save record.
  */
 const profile = {
   file: 'prefabs/lunarthrall_plant.lua',
+  scenes: vineScenes,
+  // Its freezable hands the cold to the plant, which freezes for it.
+  standardSceneReferences: { freeze: 'lunarthrall_plant' },
   requires: ['class', 'util', 'mathutil', 'simutil'],
   replayAnimationSeconds: () => clipSeconds(thinClips(), PREFAB),
   scenarios: [

@@ -13,12 +13,18 @@ import {
   workableRegistrations,
 } from './config-helpers.mjs';
 import { clipCatalog } from './clip-scan.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PineconeSaplingInstance';
 const profile = {
   file: 'prefabs/planted_tree.lua',
   requires: ['util'],
+  scenes: standardScenes('pinecone_sapling', {
+    chains: ['blast', 'fire'],
+    prefabFiles: ['prefabs/planted_tree.lua', 'prefabs/twigs.lua', 'prefabs/ash.lua'],
+    animations: { pinecone: ['pinecone.zip'], twigs: ['twigs.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     { name: 'master', master: true, seed: 42, tuning: ['PINECONE_GROWTIME'], instanceCalls: [['StartGrowing']] },

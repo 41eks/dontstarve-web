@@ -4,8 +4,24 @@
   "file": "prefabs/tentacle_pillar.lua",
   "inputs": [
     {
+      "path": "actions.lua",
+      "sha256": "5181e8eba602f91863b12feb761764809ce3b21a08a03c87e5b8bd4fb9afcdcc"
+    },
+    {
       "path": "beefalo_clothing.lua",
       "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "behaviourtree.lua",
+      "sha256": "897c12764d6ff976c27018b0ae5f1e6a28c7bea48fb4ed0f2740f3e04a332903"
+    },
+    {
+      "path": "brain.lua",
+      "sha256": "c656c25bbb66c9a4cd9c6982fe6d866fd2f799687843be20a0857d4d5da97ede"
+    },
+    {
+      "path": "bufferedaction.lua",
+      "sha256": "82514b46f1fd771094ca41c17645dc98c871a5de998df6b83251db7be67e9f34"
     },
     {
       "path": "class.lua",
@@ -16,8 +32,176 @@
       "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
     },
     {
+      "path": "componentactions.lua",
+      "sha256": "2d0067e0d8f395fbd23b22bcdbd0791ba633355c53e34b46be8b9ee4cd4c700d"
+    },
+    {
+      "path": "components/acidinfusible.lua",
+      "sha256": "80b695f5e7e2ffce361bfe02a00ee8e8c7bc9d07ed594b7a093d97e757e79c5b"
+    },
+    {
+      "path": "components/armor.lua",
+      "sha256": "81eafcf7328af8e15cdd9332846da0586b8d6b3775927afa36bc3823d9081dde"
+    },
+    {
+      "path": "components/bait.lua",
+      "sha256": "652801fd7640ad63aa54870205044e3a72205660251f702a3514de57f123986b"
+    },
+    {
+      "path": "components/burnable.lua",
+      "sha256": "2053b970e62a74f538b6514d92ee0d1f99b9246c01b70adebe9c860eaf6661ae"
+    },
+    {
+      "path": "components/combat.lua",
+      "sha256": "7bc335a50ac083cb4bc0596696004bed3d34b0ca4d2e7df8c96df9bb6684b733"
+    },
+    {
+      "path": "components/combat_replica.lua",
+      "sha256": "c73a867402892cf085e73e1b30534f5741e2992537fef7ea42f01f8086b63dc6"
+    },
+    {
+      "path": "components/container.lua",
+      "sha256": "53b6d2e69e217287d36487935e215fb6bac4dd8ab9bba83663308cc16d7624fc"
+    },
+    {
+      "path": "components/drawingtool.lua",
+      "sha256": "e48ce47a14d2e28c775012e38aa43c82bf3fb42341c659ef94d14fa4662e0b7b"
+    },
+    {
+      "path": "components/edible.lua",
+      "sha256": "37e8a6ef067cbd35cbd131eca55d4e9bfe962778f9cee06f3316d34ea6d07aa6"
+    },
+    {
+      "path": "components/embarker.lua",
+      "sha256": "c1b8f6beaf9edfa4203eedeb8cda4e2e1af6eb8cc8596e0e673b7474beb6c32d"
+    },
+    {
+      "path": "components/freezable.lua",
+      "sha256": "21d04672822d9e6609c218175dbba386f24b25ea61f89a4a6108c0b568f47288"
+    },
+    {
+      "path": "components/hauntable.lua",
+      "sha256": "84a8878f81e496894fdf195bff3f3a7f5c0d1987bf6350fce4bcee9517420a9f"
+    },
+    {
+      "path": "components/health.lua",
+      "sha256": "1ffcacbac544eb38d2b01331e4cf134090639423b51e48dde33ee0ada77f48de"
+    },
+    {
+      "path": "components/health_replica.lua",
+      "sha256": "bbc1943ca318bdcb7b10505235251a777b71e745803fe215180b2f5b71d61d3b"
+    },
+    {
+      "path": "components/inspectable.lua",
+      "sha256": "d93f259d5a9b14401cceb084a1727711ac4d06085e30f72e3d0af0c97066f696"
+    },
+    {
+      "path": "components/inventory.lua",
+      "sha256": "07a7396c3cd9b008d89f98e8e7f746b2cb1a7f310f73fc9c792994d2c1dffe9c"
+    },
+    {
+      "path": "components/inventory_replica.lua",
+      "sha256": "8ea7bf4b057b24cb1dbeacaf655c389027c2048e4c482ca50c5708b6d1b1fe48"
+    },
+    {
+      "path": "components/inventoryitem.lua",
+      "sha256": "1f92787f49f4fdeac53f48e5bbba9002d2050d4585025bb8ad8d1638fc79a6a5"
+    },
+    {
+      "path": "components/inventoryitem_replica.lua",
+      "sha256": "ec930cca232eaab16525fc1eb57f1ee597269f89024086766784dbd6f080f22d"
+    },
+    {
+      "path": "components/inventoryitemmoisture.lua",
+      "sha256": "ecf88c1d8240dff1dc12bf55a0422202b763c72e4d9fc437c6aa729d425b7182"
+    },
+    {
+      "path": "components/lootdropper.lua",
+      "sha256": "96fc79e21ac17401cf54bdd1db2dc92a8b603b8eb1cfecf8a4ce9a9a2194883c"
+    },
+    {
+      "path": "components/playerprox.lua",
+      "sha256": "696ba091ab56526d3f8034b4ffc320c8f08abddff4809859fc179b8ba04fb5d3"
+    },
+    {
+      "path": "components/raindome.lua",
+      "sha256": "3acc87333544e222229b5ad78d904267b3db2f2ecd4a66c8fbe9325c6775a451"
+    },
+    {
+      "path": "components/repairer.lua",
+      "sha256": "ab821139a99128c2b9d1c09cd0d65ea1c6093ea69431ccc32086000aa34fc9f1"
+    },
+    {
+      "path": "components/roseinspectable.lua",
+      "sha256": "590f3a3e46759adfbe0d9d60b62ab5b311c0fd95c5d7d3ee849800d66e7fb3b1"
+    },
+    {
+      "path": "components/sanityaura.lua",
+      "sha256": "018cfeead591144db8ca8db3d28bd2d534f572c4e3deb6e9d398807b4fd75b0a"
+    },
+    {
+      "path": "components/snowmandecor.lua",
+      "sha256": "2ce33cc33d748750ad7ba32b6fcc29afe81f23abef76f901a731621a079a8999"
+    },
+    {
+      "path": "components/spdamageutil.lua",
+      "sha256": "e4f07769309562b8ee9ca775674ee7cd079a5dbcb772c305f9eaf1b86d641a3c"
+    },
+    {
+      "path": "components/stackable.lua",
+      "sha256": "bdadd8741422b9d82ae60b23b0126c5729621d5acf8f3aafcfb6e5a513d265c1"
+    },
+    {
+      "path": "components/stackable_replica.lua",
+      "sha256": "6ad4c63c07955aa4be30d3d144705fbf12915a6842981b1e66e8f666349ccfa5"
+    },
+    {
+      "path": "components/teleporter.lua",
+      "sha256": "fec8be3bcd9b9216e9a2df12abee06d92bee8dad29bbdd91a51bf501a97101ef"
+    },
+    {
+      "path": "components/temperatureoverrider.lua",
+      "sha256": "271c286a7c08b787e0e2ceffd6ff2f213d2b37f448d17986e7056655d91a2ca8"
+    },
+    {
+      "path": "components/tradable.lua",
+      "sha256": "a9382bfee6f17b5c90bb555c765c5e443bf44fbe721a377946a5bd985676b150"
+    },
+    {
+      "path": "components/trader.lua",
+      "sha256": "6fdd1de548f9defcdced42b3fd58b24ec077c2dcaad3028c75a7c2e72defde3e"
+    },
+    {
+      "path": "components/updatelooper.lua",
+      "sha256": "7c6957c2fc7f4740abd1dee94f82f40124da8ea771dd190a9e94e34a03778ed4"
+    },
+    {
+      "path": "components/workable.lua",
+      "sha256": "407f9073a498ed678ab4bf7ef028555816399e6f633ea4ca198b646bcfbe5733"
+    },
+    {
+      "path": "componentutil.lua",
+      "sha256": "108e950f5e92a05bc9d71daccbcfbe853cfd1fe90c8b385be7b8635c9f61ba0c"
+    },
+    {
       "path": "constants.lua",
       "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "containers.lua",
+      "sha256": "e63db33701c73f2c1c56067d80d474a2f40597f8704ec9b310b39e1b10c91feb"
+    },
+    {
+      "path": "cooking.lua",
+      "sha256": "40d5710ff004973841fa482637a55b10cd9ee81d72d1fe771cbe0767a74d7063"
+    },
+    {
+      "path": "debugtools.lua",
+      "sha256": "37006f1885c4ed26de555d9c2afa7be77d3b10676371631afc03085a5548d2e4"
+    },
+    {
+      "path": "dlcsupport.lua",
+      "sha256": "273084ef1d5bb3a7753a87d59eadb4feb7c2d08c58b86f796e46309400f0fc2b"
     },
     {
       "path": "easing.lua",
@@ -32,56 +216,1716 @@
       "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
     },
     {
+      "path": "entityreplica.lua",
+      "sha256": "c53ab2da6e1d10d4e8dae834337418aacea5e6656975141ab8278167d4e6ae5c"
+    },
+    {
+      "path": "entityscript.lua",
+      "sha256": "5b5d34252dcb7730b0295c85738463c2f18d6526cc3838654a2dab55ac583d5e"
+    },
+    {
+      "path": "entityscriptproxy.lua",
+      "sha256": "8380a1269a211dbe3bbef044a79850cf4e7a4a54b58c85792b983a0ddd47bcdd"
+    },
+    {
+      "path": "equipslotutil.lua",
+      "sha256": "321f08598f2d3b79a6b5272078c81e1e7380404d153add83c8ebc93ae514a14a"
+    },
+    {
+      "path": "fonts.lua",
+      "sha256": "1f43a7139092d4fe005fb636b5fd98dff2d01834d4f3ae20bd196564f29e3f53"
+    },
+    {
+      "path": "gamemodes.lua",
+      "sha256": "0a92f633ad9a04538d2b56d5445e6ab7dda930dc94dd026d89854360958699db"
+    },
+    {
       "path": "idleanimations_items.lua",
       "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "inspect.lua",
+      "sha256": "2da276b7ccd483791fd58ca118b809f610e1ef0d8c2eacba40b5dfff30bed3e5"
     },
     {
       "path": "item_blacklist.lua",
       "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
     },
     {
+      "path": "mainfunctions.lua",
+      "sha256": "00fc0cd4b558e79fe7100609679a175ce1804a723c2855c8abb84de21de7bb59"
+    },
+    {
+      "path": "map/boons.lua",
+      "sha256": "d7ad678a3af7c8ef5e501eac57a10bbe55e2bb4fcfe34cec4151ae86305e5c86"
+    },
+    {
+      "path": "map/layouts.lua",
+      "sha256": "84c144ead485ad42107d07fb742b5c833bb13ac0b512ee4c6f710062b75cedbc"
+    },
+    {
+      "path": "map/maze_layouts.lua",
+      "sha256": "b4a11d30079f46e97ea84b5f7e8a97e2ee2f0e5d30588ad645f88e5f6216ada1"
+    },
+    {
+      "path": "map/object_layout.lua",
+      "sha256": "cc67c02530ce2216ce57d92982e84c86b80afafdfe09a2813406befae3e4d136"
+    },
+    {
+      "path": "map/placement.lua",
+      "sha256": "f79fb7cddcb8e61fde3b7abad964973881f60b7efd029ad069d081e7d6e204a7"
+    },
+    {
+      "path": "map/pointsofinterest.lua",
+      "sha256": "71942adde500531fc7e0f6555fcd28eafc9545f48299e6710bf12750e3a26c5f"
+    },
+    {
+      "path": "map/protected_resources.lua",
+      "sha256": "c0a5805566bd982b3ba95994df58ff72ffbef1cceb688d1605786a8b41b181e0"
+    },
+    {
+      "path": "map/static_layout.lua",
+      "sha256": "d6b8e88899929d90123862831ccbb603cbbe9a8d4764757aa209c06bef40b872"
+    },
+    {
+      "path": "map/static_layouts/MAX_puzzle1.lua",
+      "sha256": "420bb2b8718a143893b24ec1c115ee1b23436587114885d0e9fc118c042b6b93"
+    },
+    {
+      "path": "map/static_layouts/MAX_puzzle2.lua",
+      "sha256": "84a944709d1f106d6f1cbb8c7a76d8766e5fd73b9c1680a943d4f56e993f19fa"
+    },
+    {
+      "path": "map/static_layouts/MAX_puzzle3.lua",
+      "sha256": "6bc43b605ef45d80215b8fd8a9fdb3e2cf754844d95750ef521657a3463ab224"
+    },
+    {
+      "path": "map/static_layouts/abandonedboat.lua",
+      "sha256": "0061c2eb8fb467e513111d8195e48859e61d8760113f30e33acb2c807f9a0847"
+    },
+    {
+      "path": "map/static_layouts/abandonedwarf.lua",
+      "sha256": "cdc037e7f01b7fec0e1235b1f41097839afc2184decdf80613890fc6bc90b6d2"
+    },
+    {
+      "path": "map/static_layouts/abandonedwarf2.lua",
+      "sha256": "a35c185ab7bb249e0f3b245614490a1704592d57fea101b889ac150933c077e2"
+    },
+    {
+      "path": "map/static_layouts/abandonedwarf3.lua",
+      "sha256": "41019b788eecb7f03d0c2c9e1a3791608493659db23a5fef72131071eb7d8e08"
+    },
+    {
+      "path": "map/static_layouts/adventure_portal_layout.lua",
+      "sha256": "082bf39479de4ec58172ab3ee051e6a5717b18fdedd908da1a08fd971efd00bf"
+    },
+    {
+      "path": "map/static_layouts/altar.lua",
+      "sha256": "538f489a92907d505fcf237349d6888553e16ce61b25c194827c85d61fc8adfe"
+    },
+    {
+      "path": "map/static_layouts/archivedoor.lua",
+      "sha256": "e0e8e0e5c41cbf397aea9c10bbf3417316f69a65d572de4f6b6cb70f09fd8b52"
+    },
+    {
+      "path": "map/static_layouts/balatro.lua",
+      "sha256": "f6d6fe00fb8099399adedee20729a570115c85ccbc065d19b0c48a44f87efda4"
+    },
+    {
+      "path": "map/static_layouts/bargain_start.lua",
+      "sha256": "962cf7ac722f726dd8ea2537c5b4d4498a6f9d569c7c2e7b03caeffdca172924"
+    },
+    {
+      "path": "map/static_layouts/barracks.lua",
+      "sha256": "cd850d222fd2775bcc6db9a9abed2a2f06e5aefaeb6ee9f57dd7bb113b98d078"
+    },
+    {
+      "path": "map/static_layouts/barracks_two.lua",
+      "sha256": "34a0e83298df0e833b96c31033530e1434816ddf85629f35d0fa6a47a4b5b98e"
+    },
+    {
+      "path": "map/static_layouts/batbosscave1.lua",
+      "sha256": "4877449069842dbbb6e2fe0c622456895a4e946b9f0108baa374e341c5527a2b"
+    },
+    {
+      "path": "map/static_layouts/batbosscave2.lua",
+      "sha256": "1322e286fa4603589d4798bf15763fba34c38d171b17db167dfc84fc0a5257ca"
+    },
+    {
+      "path": "map/static_layouts/batbosscave3.lua",
+      "sha256": "7cc0084a4a5f80ac5caf9c5ec5cede753fb1a0ea3e265edb51792c736ea3cccf"
+    },
+    {
+      "path": "map/static_layouts/bathbombedhotspring.lua",
+      "sha256": "9843713c96237ee83c58e1cc41b2abb0e64284f8c65ca77e682735e26987c695"
+    },
+    {
+      "path": "map/static_layouts/beefalo_farm.lua",
+      "sha256": "9e3670e84cf6e53c4501496f2e92ea920d488a7bab623cf85b5d7956c3572e99"
+    },
+    {
+      "path": "map/static_layouts/blue_mushy_entrance.lua",
+      "sha256": "ccc753bb94087ec028dc0a2aefbd1471d6c4635e1e737d4732439dda6eeef8de"
+    },
+    {
+      "path": "map/static_layouts/brinepool1.lua",
+      "sha256": "f3e9e95b3d6c645689896c5965a14a19d466575d0ff597ea455211e2bfd76fe8"
+    },
+    {
+      "path": "map/static_layouts/brinepool2.lua",
+      "sha256": "f685c93cf00f31bbb1a5549c85bc1340c77be71627cfa6d5edd5111092caf541"
+    },
+    {
+      "path": "map/static_layouts/brinepool3.lua",
+      "sha256": "92ae87f07a3089ace151e5f15c9ba767646f31cea12403c84d4bfd98090808f0"
+    },
+    {
+      "path": "map/static_layouts/brokenaltar.lua",
+      "sha256": "cb2e4790738ec04fd01f6b3873d65c34e727c8888f989b09b175db625123c91e"
+    },
+    {
+      "path": "map/static_layouts/bullkelpfarmmedium.lua",
+      "sha256": "8aaf69aa38ae2a16b28abb7ec0c0823449233fae5a1416db4c399a8cf6d4342e"
+    },
+    {
+      "path": "map/static_layouts/bullkelpfarmsmall.lua",
+      "sha256": "da8552c7876e9d78f080369667ddc3cc7181b1617a386d023a94c7b88fa3a0e2"
+    },
+    {
+      "path": "map/static_layouts/cave_art_test_start.lua",
+      "sha256": "3c67dab63f74f76dc05560d83f2251ded2150b49c2833c7b55f621bb8890ff5f"
+    },
+    {
+      "path": "map/static_layouts/cave_base_1.lua",
+      "sha256": "4a8a8749c3102b31b0932fa93f20c1f5c92a9f5c4bd1deb6e43531281508a1b0"
+    },
+    {
+      "path": "map/static_layouts/cave_base_2.lua",
+      "sha256": "d5e3111633d78e4e02e47ac386c4affcfa4a92f0d7fc1e3d068aa38aa12d55a3"
+    },
+    {
+      "path": "map/static_layouts/cave_base_3.lua",
+      "sha256": "b9561342889816557bc6e048e169de85ab0325e3e6c1610440dfc9d05b45a17c"
+    },
+    {
+      "path": "map/static_layouts/cave_entrance.lua",
+      "sha256": "d821001f60cb836632efed7982047cc79bf1c76327ce8dd5ff39386aa6289b60"
+    },
+    {
+      "path": "map/static_layouts/cave_exit.lua",
+      "sha256": "9d089c62b2905c558b1ec2088546324cbd24f4726e888fd7633f6fa0459075fc"
+    },
+    {
+      "path": "map/static_layouts/cave_start.lua",
+      "sha256": "7ab0bb285085344f88b05ff11b16b3d12773660c4e5e0f7629b92f8d01805078"
+    },
+    {
+      "path": "map/static_layouts/cave_test_start.lua",
+      "sha256": "28754fe5b82cb0d00256c2fa780dc763ac4c3d04f8984dc7e4fc6a12094a192b"
+    },
+    {
+      "path": "map/static_layouts/charlie_1.lua",
+      "sha256": "f996d15c5d9e6b51f64d3d5d0c8b16f9f7e217247ff84ff991623b48996994ef"
+    },
+    {
+      "path": "map/static_layouts/charlie_2.lua",
+      "sha256": "ece40ef09474499edc94e5018eec29123d20e67390fe8abe50778f1d376d6c97"
+    },
+    {
+      "path": "map/static_layouts/chess_blocker.lua",
+      "sha256": "87dbab879aa82bd33d7085af9dbcd942fb0f211b429c12a8225d2e5f419ac048"
+    },
+    {
+      "path": "map/static_layouts/chess_blocker_b.lua",
+      "sha256": "df50abc3296c54fa3228d112aafc72d2dc8d2b072a8dc0d22ac800979c0d89ea"
+    },
+    {
+      "path": "map/static_layouts/chess_blocker_c.lua",
+      "sha256": "0f4f260897da52f42bc8179daa188e60e61330730c019e2cbe1aa8c564534f4d"
+    },
+    {
+      "path": "map/static_layouts/chess_spot.lua",
+      "sha256": "e8f46c89c76c089762f1b5b6abba54fc23cdfbca82bdebab2bcdffda934d335e"
+    },
+    {
+      "path": "map/static_layouts/chess_spot2.lua",
+      "sha256": "88aaa200bccc0a96af998e5402d3e724b40082a31a6840c89bb152a4bdb1831b"
+    },
+    {
+      "path": "map/static_layouts/chess_spot3.lua",
+      "sha256": "5300be3dc65742af37f99effb563da15faefebbf55559315bce7bee514c5a2dc"
+    },
+    {
+      "path": "map/static_layouts/chessy_1.lua",
+      "sha256": "24bb23b41e11aeca39aba69d3c127566ced5876089d760974871f7f5a0e3c4e5"
+    },
+    {
+      "path": "map/static_layouts/chessy_2.lua",
+      "sha256": "682cece27b98d29d235624541b4844b16495c07861b7dbf6ecbdaee115919cf3"
+    },
+    {
+      "path": "map/static_layouts/chessy_3.lua",
+      "sha256": "32e56baf9a132e9c3d680b1294c6b867136423500c2fa7d426aad4ef344caadf"
+    },
+    {
+      "path": "map/static_layouts/chessy_4.lua",
+      "sha256": "e9a927bd1846577ef4560f3735d21ef802c389d98d449dd663e3556086cd8bb9"
+    },
+    {
+      "path": "map/static_layouts/chessy_5.lua",
+      "sha256": "937330c3d6d1701a0da55737f637a782978cce74dce1794cfe9f910437af83ab"
+    },
+    {
+      "path": "map/static_layouts/chessy_6.lua",
+      "sha256": "5ffd1262854402cc6b8769a1979dc8515423207c748f8ff4ff15625a0d2f8c46"
+    },
+    {
+      "path": "map/static_layouts/crabking.lua",
+      "sha256": "6f4135f02cfdee0c7a6f4a5174e6ecab3f40e28209874b70523f88a778052e33"
+    },
+    {
+      "path": "map/static_layouts/deciduous_pond.lua",
+      "sha256": "dff0346928250f35e3c18b3307366266d4625b93ed6c335ef981032df3f9c8ea"
+    },
+    {
+      "path": "map/static_layouts/default_pigking.lua",
+      "sha256": "9900f1653e5275065d5d6b81f3d24818ec8268089e58df6cae33cc1a5c41d1a5"
+    },
+    {
+      "path": "map/static_layouts/default_plus_start.lua",
+      "sha256": "5c3443345c4191218fdb72702ae56a931a44feeff352839b61ae1d8495cda6e6"
+    },
+    {
+      "path": "map/static_layouts/default_start.lua",
+      "sha256": "9668da42bd23bb1a31a6b479b406e71a64c66cd32a6f37ae685541c1b828737f"
+    },
+    {
+      "path": "map/static_layouts/dev_graveyard.lua",
+      "sha256": "d5892256234c06a6de34c54ea8f2bd91db2f0f16bb6794ee9b405989aec20dd7"
+    },
+    {
+      "path": "map/static_layouts/dragonfly_arena.lua",
+      "sha256": "5fb13cb1ac5edaa94f035d570300291a59cdb9bf5da04083d6788a826b765f8f"
+    },
+    {
+      "path": "map/static_layouts/events/lava_arena.lua",
+      "sha256": "c154bd29faea8f0596201fbbe139a69544be4883056ea406b7eef7a14d1fab82"
+    },
+    {
+      "path": "map/static_layouts/events/quagmire_kitchen.lua",
+      "sha256": "ffb925dbc46ced76783f4a6fad8991a6d47f28a714660ea01ecc308770d5a6e9"
+    },
+    {
+      "path": "map/static_layouts/evergreensinkhole.lua",
+      "sha256": "c1952d7d789e38b4fcf20694b11590edccfd6c3cea9f07005f5120c0105fcd00"
+    },
+    {
+      "path": "map/static_layouts/fissures_1.lua",
+      "sha256": "eef5fcb4214593b9eb83e4ae00df25701e0293ace21e80b1772d9cb3fd08afb4"
+    },
+    {
+      "path": "map/static_layouts/grass_spots.lua",
+      "sha256": "89d9e20afca19d9bd4715f325cd4f9af1eb35044153cea1557e0403304104fd3"
+    },
+    {
+      "path": "map/static_layouts/grasssinkhole.lua",
+      "sha256": "923d1b980d1fadf747ce443882f0c80dc9566de3ca75ff540fdb694f3d1924d9"
+    },
+    {
+      "path": "map/static_layouts/grotto_pool_large.lua",
+      "sha256": "e72a6df61042159a0faf7adca37bc249e7a53fab027e30ea2f0a73573f91f47b"
+    },
+    {
+      "path": "map/static_layouts/grotto_pool_small.lua",
+      "sha256": "2383bafc725d3bd77e1bb531d03efecc917891e03a3da7f4c98f3b20fa997b24"
+    },
+    {
+      "path": "map/static_layouts/hermitcrab_01.lua",
+      "sha256": "8b7bea2eb98ea71bcedc9de81a83428da86d0d6336bdae65fed2afae773504d4"
+    },
+    {
+      "path": "map/static_layouts/hound_rocks.lua",
+      "sha256": "5d69b574317bfa081bbd67ca165faa2009e873f3d66f1ea1a4237e2d0b8fad56"
+    },
+    {
+      "path": "map/static_layouts/insane_eyebone.lua",
+      "sha256": "ebd69e79267ee8a34c850f5d42e5db1e31d3d63bfef27f74eb6567795ad77772"
+    },
+    {
+      "path": "map/static_layouts/insane_flint.lua",
+      "sha256": "d0550625d0e5a3a91f49a11721699fe313fcd0bf0b9b44dc96bcfb040d54bf1a"
+    },
+    {
+      "path": "map/static_layouts/insane_pig.lua",
+      "sha256": "85f5f12cd93282a57048f2edf282f9f9850786492650f69f5b86b7c7aba9d0c5"
+    },
+    {
+      "path": "map/static_layouts/insane_wormhole.lua",
+      "sha256": "81296ad351943abb7743693934edca2c7fd04078ae070e0f7074dd9e9f7ea4d7"
+    },
+    {
+      "path": "map/static_layouts/insanity_wormhole_1.lua",
+      "sha256": "7050d8a59ec1c7cfd01aac98f599e7eb6ee6d0cf3f13b07b98d2ccf28992a314"
+    },
+    {
+      "path": "map/static_layouts/junk_yard1.lua",
+      "sha256": "8ecbf612bce96832028f1715df3eb607b750227f3cb95399959045c3015f6da7"
+    },
+    {
+      "path": "map/static_layouts/leif_forest.lua",
+      "sha256": "dd2896e32a8f4961209de625f9c2f9fd6c917935ccfd970f5ae0376974cb9691"
+    },
+    {
+      "path": "map/static_layouts/livingtree.lua",
+      "sha256": "b695926896eb7f7e06afb6e93fb9477cb79a67f60d93eebeae58d752aa03e2e5"
+    },
+    {
+      "path": "map/static_layouts/lures_and_worms.lua",
+      "sha256": "bba24eb68d4a799716c216a91174065c1bf4001d956c2f159eb5eff33153945d"
+    },
+    {
+      "path": "map/static_layouts/mactusk_city.lua",
+      "sha256": "98ecf13d38f74d5bf06500df93e265ba729c8073bdf282f6b8c437b5f0bd69bc"
+    },
+    {
+      "path": "map/static_layouts/mactusk_village.lua",
+      "sha256": "70cbc449730711c37cad755fcb46f3a7fe6b91bd6727b018fb77a3572701ac91"
+    },
+    {
+      "path": "map/static_layouts/maxwell_1.lua",
+      "sha256": "a1b5e5cad4e6f0a3ef52d8c8c022b4fa18912c79a4a51dbeb94337ba9bfca2b2"
+    },
+    {
+      "path": "map/static_layouts/maxwell_2.lua",
+      "sha256": "9d85d7a373097cdadc764f74deaad13364a10a9ea554f5de6ac7f53d90e62753"
+    },
+    {
+      "path": "map/static_layouts/maxwell_3.lua",
+      "sha256": "c582adfcfb3a83ef7235c43ae0e50fc47248e042b01aaf988792c5ff5d37373e"
+    },
+    {
+      "path": "map/static_layouts/maxwell_4.lua",
+      "sha256": "21cb1d9235fa56243c76e95119e342c9797292ba5c16203cfb217586a31e1dd8"
+    },
+    {
+      "path": "map/static_layouts/maxwell_5.lua",
+      "sha256": "c8b93f3b8f41c9b58a6555a239ebd0a53ca8319f143d5e5509ea4d98950edf1a"
+    },
+    {
+      "path": "map/static_layouts/maxwell_6.lua",
+      "sha256": "80e0e96d6fb2f8f81c6bc1f1a94506a7d34d4e9b63adc0d632d3f64b14833961"
+    },
+    {
+      "path": "map/static_layouts/maxwell_7.lua",
+      "sha256": "26f497ab044e70183bee99667f3eb6df605dfb29635f73c2d9a6aa6fd77476db"
+    },
+    {
+      "path": "map/static_layouts/maxwell_merm_shrine.lua",
+      "sha256": "9e1ce28ca8c7f3a1ccf29e2c693a2d36495ebc8448cffc4b8a99e7b39c879612"
+    },
+    {
+      "path": "map/static_layouts/maxwell_pig_shrine.lua",
+      "sha256": "2f9a74b4283a6049a36a25247326179dd9bbb8ee59e832f4957201f71ee635ba"
+    },
+    {
+      "path": "map/static_layouts/maxwellhome.lua",
+      "sha256": "ea4da04aa42c2dba77d294a1bf766f33249020d4c2c10086be25901661f481c1"
+    },
+    {
+      "path": "map/static_layouts/military_entrance.lua",
+      "sha256": "81b96da97149e44e44db2d36937c2f52e992789d4fcffb3f935d8759393df479"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_01.lua",
+      "sha256": "40dcb77d3c0026c8d39c81a30cede9cdfbd68e57f2983cfa8ba5eec916eacc7c"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_01_small.lua",
+      "sha256": "2e1155b1f8bfbe5ae9c8a25a6e1036bd9bc614558e605807b8fc6b5151acde78"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_retrofitlarge_01.lua",
+      "sha256": "9bae643999dc80116ba15e8743eb9781eb1d56c31188099bde4e4608f3f9258a"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_retrofitlarge_02.lua",
+      "sha256": "1751a687a29ff5409ceeb687bacc04f33a6f61b4ea1f77f21e67f4c43ee94961"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_retrofitsmall_01.lua",
+      "sha256": "6f60291fab8aa95a8c1495b4ca02f343c8add72c52770dd5e32b0937e1d2bd41"
+    },
+    {
+      "path": "map/static_layouts/monkeyisland_retrofitsmall_02.lua",
+      "sha256": "889d108b827078da77af322d35d7134b569659bb81fa907ce335ebc83a56b0b0"
+    },
+    {
+      "path": "map/static_layouts/moonaltarrockglass.lua",
+      "sha256": "250562bd29f7692fef252a3f082b618f0d9529d4dab445a3a7e81064c186123a"
+    },
+    {
+      "path": "map/static_layouts/moonaltarrockidol.lua",
+      "sha256": "4ff0b72815f8c3ea98e3b4fdcbbe40af7f7cdf759839fbabac9e5799b4eb00db"
+    },
+    {
+      "path": "map/static_layouts/moonaltarrockseed.lua",
+      "sha256": "bcfbd4ce53e36687ebe9260ebecbed7f613c6f3e95f3f5dc46dda2c5ff4010ec"
+    },
+    {
+      "path": "map/static_layouts/moonbaseone.lua",
+      "sha256": "0a37a4321d7017000c0a6f418bc5c679296c47f0ad7ddb1f194979c6bcf9572b"
+    },
+    {
+      "path": "map/static_layouts/moontreehiddenaxe.lua",
+      "sha256": "22e15d2b4e036f19884c5edf73e27755bcbe34f5172e206788d593e8f4f29587"
+    },
+    {
+      "path": "map/static_layouts/moontrees_2.lua",
+      "sha256": "a9b5e2980fc2d612762f00641f0bfab8e729dc04af3dad89bb49f503fea78504"
+    },
+    {
+      "path": "map/static_layouts/moose_nest.lua",
+      "sha256": "4e2d9890c1068f133cba032d3dcb10c49f4f9916c96a89f8f2682cbe5970e170"
+    },
+    {
+      "path": "map/static_layouts/mudlights.lua",
+      "sha256": "49c718736285446a8cd9f7af7a01cfc7cb93524e8fbcc326ad349606bb82df4d"
+    },
+    {
+      "path": "map/static_layouts/nightmare.lua",
+      "sha256": "0fd768011d24e07cae56b0fdcb065a8acb6893ba879ce4556696af8d8a75f045"
+    },
+    {
+      "path": "map/static_layouts/nightmare_begin_blocker.lua",
+      "sha256": "b7e309babc323aa9e16ee19d7f466cfdbeb8f6de67c3fa7d6eaf2588edbd725c"
+    },
+    {
+      "path": "map/static_layouts/oasis.lua",
+      "sha256": "4f0a36d1e3504a04a1f91b45b6facda38c12247cabea650a253b1e73cbdcda57"
+    },
+    {
+      "path": "map/static_layouts/oceanmonument.lua",
+      "sha256": "f3310e1273f18110b11199ad5761c99db732ce7b81e8965290f8586362bf1ec4"
+    },
+    {
+      "path": "map/static_layouts/oceanwhirlbigportal.lua",
+      "sha256": "0547fe968c1bce3a07f7b43e2246933c4b3f006f9c1a726205b5a8862cd38866"
+    },
+    {
+      "path": "map/static_layouts/pigguard_berries.lua",
+      "sha256": "4fb8656aadbf870311dc4d95d6bbcfaaa9bb2554b227ce1de4a9f0e2de14fc63"
+    },
+    {
+      "path": "map/static_layouts/pigguard_berries_easy.lua",
+      "sha256": "29042fc61f0d9ce3e0569022b803e2dcc150079c2b6cb3fc71cc7007407e1f63"
+    },
+    {
+      "path": "map/static_layouts/pigguard_grass.lua",
+      "sha256": "abdceadfed853170c68c227c3e6f8fc2e27ef87bfc415be9c424a028503c52c0"
+    },
+    {
+      "path": "map/static_layouts/pigguard_grass_easy.lua",
+      "sha256": "ac2d59ff61a2a79604318cf2511894e938d18877f32eeffd8714064dc47905f2"
+    },
+    {
+      "path": "map/static_layouts/pigguards.lua",
+      "sha256": "88503860a0cd02489534ca38ea18c68a9677f8c2cbfba420fb29ab7e3dfaa6e0"
+    },
+    {
+      "path": "map/static_layouts/pigguards_b.lua",
+      "sha256": "4ef17bc15925e5b67231137f77254d05e84a1a104e13148a7a66d9ded29783c2"
+    },
+    {
+      "path": "map/static_layouts/pigguards_easy.lua",
+      "sha256": "acc22d4609950c540c0ac7f28d58cb77afbe3790dff2aa483eaeb4b5bd4056d1"
+    },
+    {
+      "path": "map/static_layouts/pigtown.lua",
+      "sha256": "93acf2550bec2ef3ae7b92cf2a29a84147d789cbf6e0f698879390816afc0c73"
+    },
+    {
+      "path": "map/static_layouts/pondsinkhole.lua",
+      "sha256": "ecde86845f56d3a0c0f53d15ff597b78007e6ef71a19ca7f20a47f784422e6ca"
+    },
+    {
+      "path": "map/static_layouts/presummer_start.lua",
+      "sha256": "e0aecaaad0a27b09fb8a4278dd329dbbeeb3ee3183073c2bd33a19db103e07f6"
+    },
+    {
+      "path": "map/static_layouts/pumpkin_carving.lua",
+      "sha256": "a1c2c5cd460fdba4b3d1f80567b9093b6e570ad5a4a76edf97eaa40300ab5db9"
+    },
+    {
+      "path": "map/static_layouts/rabbitcity.lua",
+      "sha256": "b6f5dc644facbb8388ad2a96a7320764beb427f01449f70c4ebe26f4bfd0ab30"
+    },
+    {
+      "path": "map/static_layouts/rabbithermit.lua",
+      "sha256": "a481562f5a099b01db3bd8adfa8e850d0ce3917fb87ac9cc0895c36ff9d2302d"
+    },
+    {
+      "path": "map/static_layouts/rabbittown.lua",
+      "sha256": "4d7c4534f191a5368679d7066218c415b3f69fc5e91ec262fae7fd64a526c1d3"
+    },
+    {
+      "path": "map/static_layouts/resurrectionstone.lua",
+      "sha256": "655bccfa9753b282a10f382c707f7daf79675e61b93024f66414ee66f6256cc8"
+    },
+    {
+      "path": "map/static_layouts/resurrectionstone_winter.lua",
+      "sha256": "5cb1902ceabad59188261e7f70f2a3e7e8a02cdfbf76c955f6f999810982c8a0"
+    },
+    {
+      "path": "map/static_layouts/resurrectionstonelit.lua",
+      "sha256": "e5c0811f024880685dac4ff568630a8ec2f227e38390d078d6ca4942234f3a9d"
+    },
+    {
+      "path": "map/static_layouts/retrofit_brinepool_tiny.lua",
+      "sha256": "30208c5087617456d6d3e9565b16263afe5653794db48cba3d04102b54304cbf"
+    },
+    {
+      "path": "map/static_layouts/retrofit_fumarole.lua",
+      "sha256": "f1441bc0876da63ec13211f7e0f83d81430021650afa58871d20eaf535d1fee6"
+    },
+    {
+      "path": "map/static_layouts/retrofit_moonisland_large.lua",
+      "sha256": "186df3e92f897db0caa824ba5229b58171682ee7c31bbe9f580ef04920914420"
+    },
+    {
+      "path": "map/static_layouts/retrofit_moonisland_medium.lua",
+      "sha256": "d71aae2c77ed92fc497d7632785e2a1117cb91f812414a2b1a3999b682bca3e1"
+    },
+    {
+      "path": "map/static_layouts/retrofit_moonisland_small.lua",
+      "sha256": "b6a63b3e2964d9a64f66dabc700440c2b2c2b382582a16bb4905e3b7f3b4dfc9"
+    },
+    {
+      "path": "map/static_layouts/retrofit_moonmush.lua",
+      "sha256": "bfff33ca3efaea6c1bf0480acf70e697b077b4daa67aabd3deaaba08555e5dc2"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_end/archive_end.lua",
+      "sha256": "a85e089c45a7ed36e57716ff1bd137777bdf366e73e1ed99b5ecceb596dee126"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway/four.lua",
+      "sha256": "249ab46248632fb430a67331ac96efb2a492d814c380476d34ad5d1a5a2518d3"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway/long.lua",
+      "sha256": "308c30c88b4ba32b3cfd087e124f59e8a531c0be161003a73285bbae4ce90105"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway/one.lua",
+      "sha256": "cbb656809dcd2de9552c7ce43f6cd1ad79b64b9942e3d1f420124b245955feab"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway/three.lua",
+      "sha256": "06e09cb7d0d1b6114cd0e0ed628636a559d7e12e6e98ac344943a5a1106746af"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway/two.lua",
+      "sha256": "732f5b097903ebca7e6b1d86a74b26e4433631e49497adf3c2c1579243abf107"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway_two/four.lua",
+      "sha256": "78f61c08bc73904159b0cb1a9a0676e10ff696cfebce23ee52fae21cdd7b298b"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway_two/long.lua",
+      "sha256": "22f8c70570b6fd546e1f496805bafc160a16b72af23e5ca6a3326d4cbc3a092e"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway_two/one.lua",
+      "sha256": "7036877b88988c40347ed7112e84cfc40c91a3d2c3a7c91144125bab4356bbac"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway_two/three.lua",
+      "sha256": "9b91803bc20975cb910a841bc1f02d99c051572767068f74a8ae62f3890035a3"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_hallway_two/two.lua",
+      "sha256": "1de7f882e0bb8060c91c119c101f8eba9b1a0b492e95d5917fbb57a79fcea1e6"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_keyroom/keyroom_1.lua",
+      "sha256": "d0cc08bb43650254209289eb0e07c6a82ff49397ddcdad5a07b75389032c78ba"
+    },
+    {
+      "path": "map/static_layouts/rooms/archive_start/archive_start.lua",
+      "sha256": "2ad0b508166df3e935ab0beb5fb2229b8c0d2fe980218847d2df82fb63a48414"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_end/atrium_end.lua",
+      "sha256": "1f38a2054a57c3d7394ae6dbef7ffa32568a205034e900a1dedd205f4f08101c"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway/four.lua",
+      "sha256": "04aac9473fdbc7fb57b2e8319693bda8aa4771a886dbdaab8cf3eace32e1d46a"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway/long.lua",
+      "sha256": "b3587a22d987b790ba08eca759aff49c944085ca8d51c2b730941891efae9dd7"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway/one.lua",
+      "sha256": "9fc75b4b965cdbcf5f2e99f89b845c5376e3e2d43595406394882224128de1d6"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway/three.lua",
+      "sha256": "6a025b49074ceb97346214550586f3327be8c213cfd49fa64363d47a0a981606"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway/two.lua",
+      "sha256": "736d660ded827b3d837a3b9395d184082bc9890268296c98e752ecb16a7491e5"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_three/four.lua",
+      "sha256": "54102d684ea83acd193e00bc2bcf8875f435200686c4ff9895862025bb8b484e"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_three/long.lua",
+      "sha256": "8232c5759486775669206ce257aa82b4d0f1dea6aa775bbde053e453468ce730"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_three/one.lua",
+      "sha256": "8feef92c7ac940eb33f54570ca0c0ed8eb4354d3988998c35042ad66ce3a8035"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_three/three.lua",
+      "sha256": "6a6b331c51b8d023857c51bceac023e5c3398461ac80ca53ec8c72c3c648a01e"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_three/two.lua",
+      "sha256": "e15f539817941c6dee5344a896219e315cb27f6ae3523c725b047805c71d34fa"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_two/four.lua",
+      "sha256": "5994f25b88a54561650dd40daed648d4dfc76a2acfff427811fff4fc8658bb21"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_two/long.lua",
+      "sha256": "5a7597537470a0449cc320d6da84963a00a11f5f99f700f95b414729626e50a5"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_two/one.lua",
+      "sha256": "08fe447b3db463526b96ad87493052cd2dced8ac50ba85af0eab1f670e41347a"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_two/three.lua",
+      "sha256": "f4e833dea8c43499ffeb7e4a3bce0ba5ed9248770bf503ecfc11e605d62bdde3"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_hallway_two/two.lua",
+      "sha256": "2cee5ca7371c29c4d63decbdc20837d23986d409e49f92b72bbc5562ae237fc6"
+    },
+    {
+      "path": "map/static_layouts/rooms/atrium_start/atrium_start.lua",
+      "sha256": "2595387ee6bbacd9a0de64da7bea3bf2c909dfc4c73d2d3cf242a64ea1dd2808"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway/four.lua",
+      "sha256": "bcffdcd294fc15ff8640dcaf8b686904ead05443bf8549d1aabce59184deacba"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway/long.lua",
+      "sha256": "43b7501a5521ccb04a2722677b4a2d566cfbf6394553816b3c5abd8f898569cb"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway/one.lua",
+      "sha256": "6de7a03fe241fd53c310ba36e6ca708bc0c89f01c7632977f9150f8c1c62e796"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway/three.lua",
+      "sha256": "e9ecb50436578f2b7d51a106d6d9a0fcf4698fe1d055046e1b40924e58f3b098"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway/two.lua",
+      "sha256": "2ab38e04465263931931094cda4c9fcf388ff113663de0c7bb75f180a3fedb1a"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_armoury/four.lua",
+      "sha256": "bc909fed82217a347032e824ef1cb5d691aedfcaee1dabab354e9fef8e2ec6d1"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_armoury/long.lua",
+      "sha256": "fd1eed493bc2b21abdc22cd45f2ea0734abed5b5c96e4329c96f88c2c8565f90"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_armoury/one.lua",
+      "sha256": "c89eecbebd253102385c472e8d981e7102d4325d96f220bc420b4b93234cfe68"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_armoury/three.lua",
+      "sha256": "972acef8de75265bab7a238af585b61e80e5ff7eebd831611cbd94b1e251e643"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_armoury/two.lua",
+      "sha256": "d03673191536e72b32b75bbef8930ca43fbb3f2fb67fb42cc527ffa023d9fd7f"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential/four.lua",
+      "sha256": "9fa4673468e519607b4e1544c1907b51890a8b8ecc245503bd480532ade1b7b4"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential/long.lua",
+      "sha256": "56a86bc897ac48b136683ba99cc59c5e5ad3fa669ef7dae842215063a0fc5799"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential/one.lua",
+      "sha256": "eceda5217ba1abb22882a6a9960133b6f5f959b0d93a465686552bd05f129675"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential/three.lua",
+      "sha256": "04d35d222c1eb5afd969993bfa52e6f64ddbb3cf20905d6624ae7a1a2d6df03a"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential/two.lua",
+      "sha256": "26f6975378dd73180f6c2abb369d1fa3831faafbaa5e6b7cdd4c547822bcacb0"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential_two/four.lua",
+      "sha256": "0376f79bc52a273fa25e9dae4417d66b1d7de5c08ad8d12db36cced6ee00879c"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential_two/long.lua",
+      "sha256": "ed8f35ce493c3bc1771534d935ccdd8d74252af79f4d6f90421dded410754385"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential_two/one.lua",
+      "sha256": "d653f82c5bf36a1963608c1fa88ff01218f09b6d4ca43c15d8b94adf07e584a4"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential_two/three.lua",
+      "sha256": "f8e5e2cf0332ef6974355a6350b78204c1c764eebef52c5f12ccf920bf2796b6"
+    },
+    {
+      "path": "map/static_layouts/rooms/hallway_residential_two/two.lua",
+      "sha256": "af0ce6fa7a1c08621b925c4d56f888c215cf9559b77b57a8117d4be187ee01c0"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_hallway_armoury/four.lua",
+      "sha256": "b8d4d4e070fac6a20427a1787b4b6d94b692a563853a6308c804db33e37f3dcc"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_hallway_armoury/long.lua",
+      "sha256": "301f52cb1276b685ff9977b5a7938952885e1844698658615f5b0f7c3c1268a6"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_hallway_armoury/one.lua",
+      "sha256": "8f5001118de5c7e9ede0807c3d209dfc47be26a40cfdd4a4ff396f5dd368a16a"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_hallway_armoury/three.lua",
+      "sha256": "66ecb73b5cf4717c4bd9e7aa4ce9a622effe020fe07494d4df2fe71b95e4bba8"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_hallway_armoury/two.lua",
+      "sha256": "9b4949ad3d35d75431adf3314ee307630f09a450a074ed328003bff58508f194"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury/four.lua",
+      "sha256": "a69977cb9dcc52a30e0496f9af700c4b2e6b6506e5943042b912ad3ab534a30f"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury/long.lua",
+      "sha256": "b1ab81389155f20daa3948bddd9bcd894b3c696b5a110d8e9e1ef0d6bdaea552"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury/one.lua",
+      "sha256": "abf3e9a8bd28d346a875960ff022ea7fe0c66f5789ccbbf470fda349798f6ce0"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury/three.lua",
+      "sha256": "9b0d12a7bd5eba3b83a1be109690d90d987e5a005a9352d83375f09316c6635a"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury/two.lua",
+      "sha256": "a4ca35bf0feac037b7926afbde37fa962de49fbd07c378efaa7e24c17fb6a6e6"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury_two/four.lua",
+      "sha256": "548a05842517196af1481e5b3a9fb3f794472e6a2aa23fde003712d7bf40c5be"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury_two/long.lua",
+      "sha256": "473d23b7d24573ede8afe5bea6735b78023b2e2d1dfd9053d56f7457653374d2"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury_two/one.lua",
+      "sha256": "13297baa00cbc09d964e4788b0688ddd1657a419b13a631944add20cc809902c"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury_two/three.lua",
+      "sha256": "4bc16f578041f58d2d1825bf1fa311cd039c4b1a16c22354ee6118d8d6004f4b"
+    },
+    {
+      "path": "map/static_layouts/rooms/pit_room_armoury_two/two.lua",
+      "sha256": "ea854aa383f64bd2f4c10682bf6f5be21c0d3232eb11889763f89ca49c8c9376"
+    },
+    {
+      "path": "map/static_layouts/rooms/room/four.lua",
+      "sha256": "e21f7dfc5400309641af80a7b1969c6156a0586548f8bb7cfaf1bd5965f8c890"
+    },
+    {
+      "path": "map/static_layouts/rooms/room/long.lua",
+      "sha256": "1ef1500143a63fc9131fa92b011752309db59c48a58bbc9b2d1ca0c5830f3c62"
+    },
+    {
+      "path": "map/static_layouts/rooms/room/one.lua",
+      "sha256": "a5c7a6bab6e75082feeae7404d22c293922533155c91857f67e8bc38feabeee5"
+    },
+    {
+      "path": "map/static_layouts/rooms/room/three.lua",
+      "sha256": "b1b8044938f37fd4e3613e22d16813c6e9b228e2268bb7d5646f710855246028"
+    },
+    {
+      "path": "map/static_layouts/rooms/room/two.lua",
+      "sha256": "bec586fe200e798e83610ed9336c1c8ba94591b75edaeb9b3dbcaf63b45d6776"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury/four.lua",
+      "sha256": "c573c70d24b2b0b495538b36e45b76c76287457caf1677826d5e84d61c4e6163"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury/long.lua",
+      "sha256": "90c644ea4ff886e4c90b9ca6a57470c1a997533ff31fdc2a9b21f490c394cae6"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury/one.lua",
+      "sha256": "47e63ce42f87696e368403668c2cb5bbf7037846fa68c017dad9df24c9067bf0"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury/three.lua",
+      "sha256": "bbd5ec911d0707dbc1ff76f4dd07e752ce3dcca1a0bdbe1c424a6055a77ba29c"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury/two.lua",
+      "sha256": "e804db2be26595b04b6c47f7063e1230d7fb569ab02b3d798664c8ce03c309d6"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury_two/four.lua",
+      "sha256": "1ec26e54ec1af1d888f963aeae12c3fd7c62a585d5b6ab72b75de528e425ba5a"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury_two/long.lua",
+      "sha256": "e6ca41bdeb930342e9c8d0a4a843730d9c840babfb2aa8dd4783d54fd115afdd"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury_two/one.lua",
+      "sha256": "47e63ce42f87696e368403668c2cb5bbf7037846fa68c017dad9df24c9067bf0"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury_two/three.lua",
+      "sha256": "bbd5ec911d0707dbc1ff76f4dd07e752ce3dcca1a0bdbe1c424a6055a77ba29c"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_armoury_two/two.lua",
+      "sha256": "e804db2be26595b04b6c47f7063e1230d7fb569ab02b3d798664c8ce03c309d6"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_open/four.lua",
+      "sha256": "f5f6d6f883266addc3d807103e58eddfad697c688079d4516ed205886ee34f27"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_open/long.lua",
+      "sha256": "6e9b57c58cd2404bd669104bec2e51455fb9fec82249d4d431278c377588c9be"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_open/one.lua",
+      "sha256": "616c2113ef05bc2972fb6bda9af4aaf01446ceaaacb98036ebad3b19df128a1e"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_open/three.lua",
+      "sha256": "19c0b9905ef99355cf284f42b2ae0c56b353fc683f04d0c2a5dc03bf035615f5"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_open/two.lua",
+      "sha256": "089535284666c6b3a630e0285cc0b431ac776c3d67ac91a3fd5039d1a1fe4127"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential/four.lua",
+      "sha256": "cc4b62b92127e74f8bfd70fe3ff20c39b5374f906a2655a2263812e060fdcff9"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential/long.lua",
+      "sha256": "354d86cfb7c506d9d17d10769207a9be16a4c0d9522d4ef2f7e2b09184b6af15"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential/one.lua",
+      "sha256": "ed97ce9370eeb8decb73fe469efefc5c383d3127c168122c8554d6a94e14d278"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential/three.lua",
+      "sha256": "abea8a93617d79f5d9e97ed4cfcd3b8820cf69e6fffab59e41d6b33c1576da59"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential/two.lua",
+      "sha256": "b663fa70d80e2970a5642e2e51646e805c2d2749e6ba05bdeb28c152fb1f12b2"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential_two/four.lua",
+      "sha256": "75acab61cea1e7a590464aea293d5e9cadaed106dc667b018dc62c43452a9396"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential_two/long.lua",
+      "sha256": "25dd05d214ee7e28eef74a24ed8e3dd6a256c6b1131e4c18cd14a0fb9b93b4da"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential_two/one.lua",
+      "sha256": "0e99ff9a72e7a1dc1475ca225d38dd2aac864f1f573dca3531962e740bc6b46e"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential_two/three.lua",
+      "sha256": "494b149fb57737a01d7ad2d3c083e276725b6757b3de5467f9adad7d0f268d23"
+    },
+    {
+      "path": "map/static_layouts/rooms/room_residential_two/two.lua",
+      "sha256": "50c0acaa664f58e4df0298557bf1578de4e488e5a49717fbd92390368ea9116e"
+    },
+    {
+      "path": "map/static_layouts/ruined_base.lua",
+      "sha256": "f755a41157f449f04dd4a9e007cb4dbfcd726ace172979e7b156740cfda17f90"
+    },
+    {
+      "path": "map/static_layouts/ruins_camp.lua",
+      "sha256": "00026b600a2c30c74a4e794f1aeef62380c6a2f83c5789f2e4d92965b94f8718"
+    },
+    {
+      "path": "map/static_layouts/ruins_start.lua",
+      "sha256": "1fb7e1f1a17f5bd82a7e66280c8080ee375a1ba6e1a7f4c7d2a577b7fe5f88c3"
+    },
+    {
+      "path": "map/static_layouts/ruins_start2.lua",
+      "sha256": "f91fd24706f3455100150bf59358f43c2748a8df761419144fd0d3d18dcb2782"
+    },
+    {
+      "path": "map/static_layouts/sacred_barracks.lua",
+      "sha256": "e78b2a2ee80328620488c3ce316ef868d55d1b15576da1de491b56f1123bd08b"
+    },
+    {
+      "path": "map/static_layouts/sanity_wormhole_1.lua",
+      "sha256": "cee1304d3d086e2cfee15144677a085b1e4fa5713c7a4276f11c656bf9e854f3"
+    },
+    {
+      "path": "map/static_layouts/sanity_wormhole_oneshot.lua",
+      "sha256": "7a2e1734b81cef4b4d6197ad42c572d067af0574892bdcdfef8d769a5553894e"
+    },
+    {
+      "path": "map/static_layouts/sculptures_1.lua",
+      "sha256": "4edf496441162ca4f14727cbfc77e23b872e27ecc578070475022527b5c9eb5c"
+    },
+    {
+      "path": "map/static_layouts/sculptures_2.lua",
+      "sha256": "08ff606794aeddaf978ac5dfb7951975d7c71338043372405639344479424034"
+    },
+    {
+      "path": "map/static_layouts/sculptures_3.lua",
+      "sha256": "2840a87a6d990cb3b19c1dbde5fac4d9d6d742d4d757c2a1e93eab4cc5a3d706"
+    },
+    {
+      "path": "map/static_layouts/sculptures_4.lua",
+      "sha256": "acc674ef92626ef6f5c19f9b3d1183a99ff8a44ebe51c5b3c15dfc0a34367b5e"
+    },
+    {
+      "path": "map/static_layouts/sculptures_5.lua",
+      "sha256": "75beec3b7b96f358278a20515b4f34aa50328d044df8b34039cccb7a3a90c203"
+    },
+    {
+      "path": "map/static_layouts/simple_base.lua",
+      "sha256": "75cf86bdd4327b38c93fc8a1cb441655973eb8d5dbdd6e34ded2c0f088b4b32c"
+    },
+    {
+      "path": "map/static_layouts/skeleton_batfight.lua",
+      "sha256": "780a724f68ffb23827c0def9265c03e78d007e7b281c061ff286f0e29250512c"
+    },
+    {
+      "path": "map/static_layouts/skeleton_camper.lua",
+      "sha256": "775f9914276fb5596d064fd79eac2064324336298d1dbee200f457ec5c166848"
+    },
+    {
+      "path": "map/static_layouts/skeleton_construction.lua",
+      "sha256": "547c4c9860dfa1ea665e7e3644eceab12e6efd932d0f07c48059adbfabad8cca"
+    },
+    {
+      "path": "map/static_layouts/skeleton_dapper.lua",
+      "sha256": "e922fe0fa0daf5c98c0a1f11b4ce05c139e2e9da359f6ca2f5c775edd9941fd5"
+    },
+    {
+      "path": "map/static_layouts/skeleton_entomologist.lua",
+      "sha256": "e68f051cd3337d4b7f1afaea9d39b4dc1b5b3df166757b5d78950cd4975e12ba"
+    },
+    {
+      "path": "map/static_layouts/skeleton_farmer.lua",
+      "sha256": "e13465ee7a5eb98e3da4a2a82dec392d165db53c39e93e3dab6b6d6bd88eb18a"
+    },
+    {
+      "path": "map/static_layouts/skeleton_fisher.lua",
+      "sha256": "2d79174adf18f8bf3add027353f44f497e264c988f5a78dfb4850b5e183fa42b"
+    },
+    {
+      "path": "map/static_layouts/skeleton_graverobber.lua",
+      "sha256": "f61b6289da02362a94ee363960a3d0b184bc0dcd3aca491d2118b155c8b64079"
+    },
+    {
+      "path": "map/static_layouts/skeleton_hunter.lua",
+      "sha256": "8cb1fa460d3e4bd5f17ecd3907e1276f86e09b388cad972f3bd5c8f0efe16ea4"
+    },
+    {
+      "path": "map/static_layouts/skeleton_hunter_swamp.lua",
+      "sha256": "b21e4c0ae4a4710bf73ed31cec99181dba1adfd0136d7b469fbb637b155a113b"
+    },
+    {
+      "path": "map/static_layouts/skeleton_lightfarmer.lua",
+      "sha256": "7c9c250816dc25f5de685bb983359f9ad0a7e0ed40a0cf2b3622be39231b8e82"
+    },
+    {
+      "path": "map/static_layouts/skeleton_lumberjack.lua",
+      "sha256": "97dffe18bae5e97a03b81397de9fa8bd09cb366c4003bb23456ddbf05616ac20"
+    },
+    {
+      "path": "map/static_layouts/skeleton_miner.lua",
+      "sha256": "83ed70dc6efb282240aa590aeb9a6b85a1b3bc88cdafce6bebeee17e0c6a5d96"
+    },
+    {
+      "path": "map/static_layouts/skeleton_miner_dirt.lua",
+      "sha256": "f7e9909dfb03118231702311b760ea18cde9704ac2e50ba001e09caa8b85a47a"
+    },
+    {
+      "path": "map/static_layouts/skeleton_mushjack.lua",
+      "sha256": "5ba9b5686f93aca3f4eaa970d37d03111cc1387ca854e28648da9186247a50da"
+    },
+    {
+      "path": "map/static_layouts/skeleton_night_hunter.lua",
+      "sha256": "2fefa1016ebc4e1267f820406bdc6822b7487d0492d9d3cc1beb2b2afd0fdeb1"
+    },
+    {
+      "path": "map/static_layouts/skeleton_notplayer.lua",
+      "sha256": "7775251d6eeec9175de34cf4e063c848b110efd5967264e99bfc70e8a8e29a64"
+    },
+    {
+      "path": "map/static_layouts/skeleton_rain_coat.lua",
+      "sha256": "814b9bddda1d5fb7da7a8431d7b13d3d5522b5f0645c2593dfc897c4f45554fa"
+    },
+    {
+      "path": "map/static_layouts/skeleton_researchlab1.lua",
+      "sha256": "dd3649f3f9fdce50a0d6346ec7fe4e43706ce2e94c32c22cbb8a89cf2a2691a4"
+    },
+    {
+      "path": "map/static_layouts/skeleton_researchlab2.lua",
+      "sha256": "87062bea8ec1ebb9cca71aa42c3a53260fec86d8827f46f5adc04432f953d4bb"
+    },
+    {
+      "path": "map/static_layouts/skeleton_researchlab3.lua",
+      "sha256": "66080fcc1880007b51b190a72d97fcbfd3bf6ad907025d4d6c45ff6bcc5be19a"
+    },
+    {
+      "path": "map/static_layouts/skeleton_summer.lua",
+      "sha256": "44cce11f4d05cf5d1c7b1a3739839dd581858266ec801396defdb3665a4cd428"
+    },
+    {
+      "path": "map/static_layouts/skeleton_trapper.lua",
+      "sha256": "f0a5269c60d8f65037991d787b3c44991583cce3783f28348f6cfb77aef5a8ff"
+    },
+    {
+      "path": "map/static_layouts/skeleton_warrior.lua",
+      "sha256": "732f07c081a1998fd89403403df8a0a6a84227d83abdae2146c7270b756a2672"
+    },
+    {
+      "path": "map/static_layouts/skeleton_winter_easy.lua",
+      "sha256": "c42f38cfeac88e06e009fd07e4cc967b2169954711e64071a866b0afd6e1470b"
+    },
+    {
+      "path": "map/static_layouts/skeleton_winter_hard.lua",
+      "sha256": "eefc25050aa22962c15e71119c26827e2a902965c5e9e417719c07fbcdc3f8e1"
+    },
+    {
+      "path": "map/static_layouts/skeleton_winter_medium.lua",
+      "sha256": "61f7a8dd1a903da0186442f1657ddced0fd47d0e1d5a58e77c1b7201235fa384"
+    },
+    {
+      "path": "map/static_layouts/skeleton_wizard_fire.lua",
+      "sha256": "ccd7815a10180cef6e4cd85c536d583e4711936b6dae05634376dc03835f52df"
+    },
+    {
+      "path": "map/static_layouts/skeleton_wizard_ice.lua",
+      "sha256": "21cef5e17070de014c13e31f6de0d0cacdf8147d74435f73e3b6993a73a9f581"
+    },
+    {
+      "path": "map/static_layouts/small_boon.lua",
+      "sha256": "881c7d2e6542baf81254690177b6a04b68ef2bacc8704dca8d26591a9b8c3426"
+    },
+    {
+      "path": "map/static_layouts/spider_blocker.lua",
+      "sha256": "387d39df94cdb71302a4909272236d38e49b5e49353a7beae18110be0edb0872"
+    },
+    {
+      "path": "map/static_layouts/spider_blocker_b.lua",
+      "sha256": "220a1abe3ff460a0ae4aa12c50fa01e76ad70c3f421a0806a84c3b9acd9f0059"
+    },
+    {
+      "path": "map/static_layouts/spider_blocker_c.lua",
+      "sha256": "1eb99be4c83f1a51a1c7d6154ff541cd688603a3f3c1564acb5ca26037210aee"
+    },
+    {
+      "path": "map/static_layouts/spider_blocker_easy.lua",
+      "sha256": "4a99e2eb936c8ce7ae8abce45e707aef2d0ce77a7c17b5cd8cb642e987556780"
+    },
+    {
+      "path": "map/static_layouts/spider_blocker_easy_b.lua",
+      "sha256": "96db6205c5deee2f07c3e95b9e529c8199fa962791f95d5450f31f31cc73d687"
+    },
+    {
+      "path": "map/static_layouts/spider_forest.lua",
+      "sha256": "066c36bfcd0a92c7a98e593b9463450c07af5f05a31dff688287f3bfe6af397c"
+    },
+    {
+      "path": "map/static_layouts/spiral.lua",
+      "sha256": "f79f689fa35ccdee9769200a0dc98edc553ecbb94073085fa39aa72d7c3c3623"
+    },
+    {
+      "path": "map/static_layouts/stagehandgarden.lua",
+      "sha256": "a8c650f5ed98bedd8bfbe9b4a507d6d4e57b7a904e2c3577aab17a7bbd2f0113"
+    },
+    {
+      "path": "map/static_layouts/tallbird_blocker.lua",
+      "sha256": "0095966d13ec5b57c446e11cf7fdc702a933f47b728fbab86e330ef4aa8aea17"
+    },
+    {
+      "path": "map/static_layouts/tallbird_blocker_b.lua",
+      "sha256": "865ea554d716cb072015f077d9d835be26d7d1d29974e2421cc08aca66a5f351"
+    },
+    {
+      "path": "map/static_layouts/tallbird_blocker_small.lua",
+      "sha256": "c4e423963c3e9c8a061c7cd3189db72b77ba890b901aead8e53ed073670120f8"
+    },
+    {
+      "path": "map/static_layouts/tallbird_rocks.lua",
+      "sha256": "699004f191ffe96a3af82f72a161bd7e005cb527a46cf5c9b303c56d672f612c"
+    },
+    {
+      "path": "map/static_layouts/teleportato_base_layout.lua",
+      "sha256": "d45062cdadd42cb44bdd6e593eb60a28370726871c8bf153eef802672f9adfac"
+    },
+    {
+      "path": "map/static_layouts/teleportato_base_layout_adv.lua",
+      "sha256": "7c48404bbce749bd097f32a67068e6cf5f6839ae7f64a5dec32727c74fdfed8f"
+    },
+    {
+      "path": "map/static_layouts/teleportato_box_layout.lua",
+      "sha256": "074f49c28548a7dad97dbd44c84c69dab1e9137295e41edcc33f95ba964f2a67"
+    },
+    {
+      "path": "map/static_layouts/teleportato_crank_layout.lua",
+      "sha256": "5673ec76504c2e765995d311358b5b8739880a90097ff1ca54b06e6517fb66a3"
+    },
+    {
+      "path": "map/static_layouts/teleportato_potato_layout.lua",
+      "sha256": "0cb1da514b19e066e85c6fe3bc93646fbaaa12b730a0876ca7c15d7e4ed18545"
+    },
+    {
+      "path": "map/static_layouts/tentacle_pillar.lua",
+      "sha256": "a1a3ce132e245ccd71f4be34cfe69c3ff293a24748f8630f7769b5e2b98c77b0"
+    },
+    {
+      "path": "map/static_layouts/tentacle_pillar_atrium.lua",
+      "sha256": "d26de54295f8752d76536b44b0eb376aba62f3fa10e6580505c4f8b6ff3178dc"
+    },
+    {
+      "path": "map/static_layouts/tentacle_pillar_atrium_outer.lua",
+      "sha256": "1bffe0526c5876f22ac985d3098f3f5449e44c0694c8418df7e7f62a27353a33"
+    },
+    {
+      "path": "map/static_layouts/tentacles_blocker.lua",
+      "sha256": "06459195a2def4da619de034feab091e817edb37f5b4d9cb7af49cf72e8d7b4e"
+    },
+    {
+      "path": "map/static_layouts/tentacles_blocker_small.lua",
+      "sha256": "15d1d99e85d09d0032712f4ebcb2d02e97eb68cc7221baff4dc5c85019a68855"
+    },
+    {
+      "path": "map/static_layouts/tenticle_reeds.lua",
+      "sha256": "02a925bf954e3df813deaf9cd734f1cc1cd0b5f5d000de364d1df05278846972"
+    },
+    {
+      "path": "map/static_layouts/terrarium_forest_fire.lua",
+      "sha256": "0695ba1eeb2e1739dfc4da2407c0683a3ef063a53bdfa3d8b9b7b47f7d76c726"
+    },
+    {
+      "path": "map/static_layouts/terrarium_forest_pigs.lua",
+      "sha256": "2491f125c5cf0d3fddd28054b21034e2f9010fef59a93dc59ce8a74833d70888"
+    },
+    {
+      "path": "map/static_layouts/terrarium_forest_spiders.lua",
+      "sha256": "7f3cc0475150e3f1cde93dfc575778053715123787acdc11505aaaec00bae041"
+    },
+    {
+      "path": "map/static_layouts/test.lua",
+      "sha256": "3235898b10eda795e7e73933bd0795d6eb640de8f2879897a0a816b2ae36043d"
+    },
+    {
+      "path": "map/static_layouts/thismeanswar_start.lua",
+      "sha256": "674d4035c162718ba94a43ac916a130b0c331d5eee17adcc1465748ab7820483"
+    },
+    {
+      "path": "map/static_layouts/toadstool_arena.lua",
+      "sha256": "11f03b6ae2ea9181a907577827528c4f4e1eee3f45d5cf6c15304639cfd65f79"
+    },
+    {
+      "path": "map/static_layouts/torch_pigking.lua",
+      "sha256": "c1cbfd65ca11c59190f3731b84fc9ffbe8720d7baf7e6ab04cc5a3c82c58c9ff"
+    },
+    {
+      "path": "map/static_layouts/torch_rabbit_cave.lua",
+      "sha256": "f5ed80cf715eb30127d14326205c8d423de6bf14778369f21b056cf56886b082"
+    },
+    {
+      "path": "map/static_layouts/total_darkness_start.lua",
+      "sha256": "958d361afc08b78e7eed2b8c380597058d2d28e2454fda8ea9b3d83d87170360"
+    },
+    {
+      "path": "map/static_layouts/trap_firestaff.lua",
+      "sha256": "388618af11306ad61adfe39dc6567981dc56ac9eea3fe95c63f1ca9ae6b72c09"
+    },
+    {
+      "path": "map/static_layouts/trap_icestaff.lua",
+      "sha256": "6c1b21a5596ab46aeb4078712522501a2053111c80834334d07e7698cef84d17"
+    },
+    {
+      "path": "map/static_layouts/trap_sleepingspider.lua",
+      "sha256": "ee43b1d999eef07d81ebfc27373fe5116784317b98d30c17d9d70a89b07fe902"
+    },
+    {
+      "path": "map/static_layouts/trap_spoilfood.lua",
+      "sha256": "5964023cd681e96e024d22a0c3bd5d97bf30e85b10654c7a0e51eb8f5f4698d2"
+    },
+    {
+      "path": "map/static_layouts/vault_lobby.lua",
+      "sha256": "2eb5577592ba5cbe0f372f83c004f42150ea0943eeb33f05b9bbf7d72523db41"
+    },
+    {
+      "path": "map/static_layouts/vault_vault.lua",
+      "sha256": "b2d11d52e342791b668b2bd1d314217c6e491b8cd310d810daf5b4420d1de788"
+    },
+    {
+      "path": "map/static_layouts/walledgarden.lua",
+      "sha256": "2879cf859fbbf64c1ca40775bcb40e3e678251e3e409ef270f0d1edb4be3708a"
+    },
+    {
+      "path": "map/static_layouts/walls_corner.lua",
+      "sha256": "e2b8e904d40b0edebba52cce956c8c23e34983de7f68337f07dba525f82c3cf1"
+    },
+    {
+      "path": "map/static_layouts/walls_corner2.lua",
+      "sha256": "a2efde19cbd324a1b2a5406a2b0b59e70a00f855f9b26041b06683df964432cd"
+    },
+    {
+      "path": "map/static_layouts/walls_straight.lua",
+      "sha256": "8852f77607e820c95f4ce242689260156117be126c5522eca6cebb0f4e56e396"
+    },
+    {
+      "path": "map/static_layouts/walls_straight2.lua",
+      "sha256": "ba6564356268b405047285247a625e9e840dd130259102f416dc52fe7c2a52cc"
+    },
+    {
+      "path": "map/static_layouts/warzone_1.lua",
+      "sha256": "a91d5f781d88d417cd0c980245b7fdaf2283c7eae50269642b500be64412ddbf"
+    },
+    {
+      "path": "map/static_layouts/warzone_2.lua",
+      "sha256": "f8357da8fb54a0f0b3c29d20e642f73b4a04f8fa5a44f630fc8ca71e8e442cf5"
+    },
+    {
+      "path": "map/static_layouts/warzone_3.lua",
+      "sha256": "6ea538df5600a5b32dcf567dc034ebfcb1128f63066bffec86c7b5bafa4534e2"
+    },
+    {
+      "path": "map/static_layouts/wasphive_grass_easy.lua",
+      "sha256": "0f64a60a2dbddeb31d353ec5b593b8fbbf2ac4c07615cbf8585898f6e9ca643a"
+    },
+    {
+      "path": "map/static_layouts/waterlogged1.lua",
+      "sha256": "89e6f3d3c0abb1b63db22bebbad93c77ab0d83f402ad5b37a2e29dc26d09e22d"
+    },
+    {
+      "path": "map/static_layouts/waterlogged2.lua",
+      "sha256": "f572b116876300cd0ca1e6b1ff26b97897bd926bf123859437117f43644f2ff5"
+    },
+    {
+      "path": "map/static_layouts/waterlogged3.lua",
+      "sha256": "b615b57969be1c8165b0174597745d1867f37fd835b4c1acd3424214bd05f847"
+    },
+    {
+      "path": "map/static_layouts/waterlogged4.lua",
+      "sha256": "795288ac6c81f7abf36cf29a5ed8354988aeabdf5c6311611997c90e3fbc4c14"
+    },
+    {
+      "path": "map/static_layouts/winter_start_easy.lua",
+      "sha256": "d7fbd1b3fc319314db7468cc83df77d5aeb75b07cbf3f499bb660ccb9433d2eb"
+    },
+    {
+      "path": "map/static_layouts/winter_start_hard.lua",
+      "sha256": "b540002554c8a5e539006508e5a8e23a2f4275a4f10fa820f22ede67406ffb3f"
+    },
+    {
+      "path": "map/static_layouts/winter_start_medium.lua",
+      "sha256": "1a4d4ea31bb8f1644cc594b077cd64e2e3a13508865aa43edb7546a2161d9237"
+    },
+    {
+      "path": "map/static_layouts/wormhole_grass.lua",
+      "sha256": "1582eb552882a78ddae9a91dd41e6f0b9de8054b8525cc8f0e9553e919544a4b"
+    },
+    {
+      "path": "map/static_layouts/wormhole_oneshot.lua",
+      "sha256": "d87e4cfcd81fd1bfb7ce5bed826d2d7c17c30ce2af7afd867d30a6fab32b226e"
+    },
+    {
+      "path": "map/traps.lua",
+      "sha256": "eaf890df02d8bca4b5aa1019acc5f836a82950f3d98afbd3a967fed2084b266e"
+    },
+    {
       "path": "math2d.lua",
       "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "mathutil.lua",
+      "sha256": "2b49f39aa117f4554d1816eb175500e998d02eb1cf109c47de2261d2e6b285ab"
     },
     {
       "path": "misc_items.lua",
       "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
     },
     {
+      "path": "netvars.lua",
+      "sha256": "c8943567120d420a762e66821288885177a2ce440709f7fdc5a601192724522f"
+    },
+    {
+      "path": "ocean_util.lua",
+      "sha256": "9749f18ad9995dcf19f155fc83b1c9a3725e0103e2703daa9d7e4b605dd5943c"
+    },
+    {
+      "path": "physics.lua",
+      "sha256": "839a0a41171ccdf05ffc582f66e3da8bfbdba225a91fd6048347bcad84ff7c9f"
+    },
+    {
+      "path": "prefabs.lua",
+      "sha256": "67614d2d40133318be08e34cad016f242cddf21a4d63a0126353c0ffbf3e181d"
+    },
+    {
+      "path": "prefabs/boards.lua",
+      "sha256": "32a0ac74e03a5e440c90642006330c2dd12d66c07032336c4db210c382a26f97"
+    },
+    {
+      "path": "prefabs/charcoal.lua",
+      "sha256": "65b68d3846ca150b3a842751ca800a929672d8f7d574765b0470b409407e5857"
+    },
+    {
+      "path": "prefabs/container_classified.lua",
+      "sha256": "f7f9e1f70e8f579b6cd718e0865d903775929fc982ffb99f33f4bfc0c251844c"
+    },
+    {
+      "path": "prefabs/cutstone.lua",
+      "sha256": "19f6219c4c5344ef9cd0569d37b0d31aef1b6c6019c64ca06e95665a27e52429"
+    },
+    {
       "path": "prefabs/fertilizer_nutrient_defs.lua",
       "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/globalmapicon.lua",
+      "sha256": "0958245803a17a25945966588f77dbd0405537c9ba24d3a3b68a9c16dc1d00f9"
+    },
+    {
+      "path": "prefabs/inv_rocks.lua",
+      "sha256": "76db7e0f270b6cd89ab81fb69b1618ed6a567cf0e280a8d9ba00ef0a12e54789"
+    },
+    {
+      "path": "prefabs/inventory_classified.lua",
+      "sha256": "8cf4a8f8a01b1f5a6895e3a88940e34062004653c22790561ea2349fce457f54"
+    },
+    {
+      "path": "prefabs/inventoryitem_classified.lua",
+      "sha256": "288bbd2ff47b7debff87dbfc2f5cb96cdc473d8c64a658c852cc36b9bc2e5a56"
+    },
+    {
+      "path": "prefabs/oceanfishdef.lua",
+      "sha256": "0e182e1673c709b4b585b20c5f792b7088ae89a0666cf5b3eb1fd896bbe973f3"
+    },
+    {
+      "path": "prefabs/structure_collapse_fx.lua",
+      "sha256": "36b39af504735ad91a325fe93b9634a2845f1f619093097a309eb89ebca57f36"
+    },
+    {
+      "path": "prefabs/tentacle_arm.lua",
+      "sha256": "49b03ca317d7f2d78e5fc85ccc8c78ea1dfda789b8a4ee78b076b507f615b6a7"
     },
     {
       "path": "prefabs/tentacle_pillar.lua",
       "sha256": "f4f6d9bcf24490c64a25dd22b3f7a8f05c1906ed75b37362bdbbbbf1749f2b15"
     },
     {
+      "path": "prefabs/tentacle_pillar_hole.lua",
+      "sha256": "f9d48a2e1fca7cfc790cb247214f368c68c36b1278b12b6deb2ad91a79791fe6"
+    },
+    {
+      "path": "prefabs/tentaclespike.lua",
+      "sha256": "cc99b210b5cb37523af8411be2831fe0f802c9128697c286baac821dda07f311"
+    },
+    {
+      "path": "prefabs/tentaclespots.lua",
+      "sha256": "af2a5da95262dd3353ee2e3c84953d161a250fa9ad305c41c46a7d5be28faa1c"
+    },
+    {
+      "path": "prefabs/trap_fumarole_util.lua",
+      "sha256": "25085f127e9ebd767133dd9159fa1208b86f52d8126c6fdfac0d6bdfabdf9abf"
+    },
+    {
+      "path": "prefabs/turfs.lua",
+      "sha256": "76c3c2984b6d9bef899c28bfb8fe6b959259879932a397e2867bd7345685120e"
+    },
+    {
+      "path": "prefabs/twigs.lua",
+      "sha256": "35eb50e9b8e8f31baf24950b2cc9d3c59ae55a84d3cad4b158779aeb7c730d1d"
+    },
+    {
       "path": "prefabs/waxed_plant_common.lua",
       "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabs/weed_defs.lua",
+      "sha256": "083df1e22dc3d2b47f9c79c9b241899010573fe4e26042499af39b02eae1680e"
+    },
+    {
+      "path": "prefabs/willow_ember_common.lua",
+      "sha256": "ce628f8b45d55671eb72f78149806cd324fa0ebf71ad783635bb25986c02aa50"
     },
     {
       "path": "prefabskins.lua",
       "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
     },
     {
+      "path": "prefabswaps.lua",
+      "sha256": "b001de6e7436e7da296cecff7dadeddc9536d2ac374126ef6015f0d596a1dfee"
+    },
+    {
+      "path": "prefabutil.lua",
+      "sha256": "cdd6eb310e26f4e2d12015fe089df751ca76705841745d4f13736e5e84249b56"
+    },
+    {
+      "path": "preparedfoods.lua",
+      "sha256": "87644850427abf37a2e3779a357bbf65c37b7a9589f7abd2c3f769e55cd72a2a"
+    },
+    {
+      "path": "preparedfoods_warly.lua",
+      "sha256": "951dc02c091183689a41f9c5b0c76abf11da15117024f8859990c205c13ae9bc"
+    },
+    {
+      "path": "preparednonfoods.lua",
+      "sha256": "c74aaa4b326f801658788ef86188ca3130260087edcc1a50d73309bd89cf5519"
+    },
+    {
+      "path": "recipe.lua",
+      "sha256": "d9b152b694a6e095bd3d53988350001e7b2fdc6ed90d0501735eace4739d4b72"
+    },
+    {
+      "path": "recipes.lua",
+      "sha256": "9bc8181bdd03842a863e27bb7b97c8b366346c774a755f4a73288c2c94e666e9"
+    },
+    {
+      "path": "recipes_filter.lua",
+      "sha256": "c726f786e705edb50a97d87844cbe3c8948a9967c49e16fbc45a03f4aa2bd830"
+    },
+    {
+      "path": "scheduler.lua",
+      "sha256": "46d2925bb7738dac17b80178d1f465ef7c8bccb6f44021eeac30253c79c1c0de"
+    },
+    {
+      "path": "simutil.lua",
+      "sha256": "13815df52c2ba681b88eea0f84c83fecd15934af921c180e7c48a824e8497f7e"
+    },
+    {
+      "path": "skin_affinity_info.lua",
+      "sha256": "f4e1cb8dfe1559c88fe40584bd37386daec161784c14ff5d55a91212513a0bcb"
+    },
+    {
+      "path": "skin_set_info.lua",
+      "sha256": "07592d5977510243ea5d12ed36c678aa5102e7e75c669752dae90398460a6c1a"
+    },
+    {
+      "path": "skin_strings.lua",
+      "sha256": "30225cc5746739ad2e3e74db994c11cb7c32d438f544c570cb62a4f08193f5e4"
+    },
+    {
+      "path": "skinsutils.lua",
+      "sha256": "17bccab518c8af2c92f35fdf2c4d1708363eeaf426318e380e366ef6678f0d1b"
+    },
+    {
+      "path": "speech_walter.lua",
+      "sha256": "6563edb338fbc3858a37e09f546b970c6c70d57177c35d7308529508b374f9ef"
+    },
+    {
+      "path": "speech_wanda.lua",
+      "sha256": "011064d37cec8c19fad1f0b96635e0d50c0653094f5d214d26a24677dac1ba46"
+    },
+    {
+      "path": "speech_warly.lua",
+      "sha256": "b1d0d12327bf4ebe79014093bed57f71c3d0d2de1e9cd45fc37cdf3fcc06b044"
+    },
+    {
+      "path": "speech_wathgrithr.lua",
+      "sha256": "da885301ad26c9278028db70ec9e0f81c83a53440b9886578fb25acdf70ecb2b"
+    },
+    {
+      "path": "speech_waxwell.lua",
+      "sha256": "32cc804a2a42fcd47e1e8eb09c3cb68b1265c9514eb90f7af745f126ba2ccd6e"
+    },
+    {
+      "path": "speech_webber.lua",
+      "sha256": "7b84ee0a8ccb862f3bfb8ebe3214d554c13b5209278882172099e9e144de0ef4"
+    },
+    {
+      "path": "speech_wendy.lua",
+      "sha256": "f389ded6d22c7883a6d8a21def0a35c395114d52d2206ba6d83111c57995a1f2"
+    },
+    {
+      "path": "speech_wickerbottom.lua",
+      "sha256": "dac71842fa60213aec0d3829bdd7e6011d69c24ab5a98d5f6243692726222b0d"
+    },
+    {
+      "path": "speech_willow.lua",
+      "sha256": "971188babfb0b159131bd0172c936753974da493c78c056d5290ffbc8ea21cb0"
+    },
+    {
+      "path": "speech_wilson.lua",
+      "sha256": "7237f692fbd844b992c2cce3b112db3b3064956fb317ac6f5fe82f44441ae5ff"
+    },
+    {
+      "path": "speech_winona.lua",
+      "sha256": "d544b10f9de62c5e9490e060908a7886c38ca913a2137d8c8642fa98a79a8759"
+    },
+    {
+      "path": "speech_wolfgang.lua",
+      "sha256": "b42de5ad14cced75933cd2936770360977743c4716670ecbe5704411bb410833"
+    },
+    {
+      "path": "speech_woodie.lua",
+      "sha256": "fb73cd0d9076c5dd5f2bab7cede9e6bb2cb56b2e5b44b580e8356b4276404aba"
+    },
+    {
+      "path": "speech_wormwood.lua",
+      "sha256": "7ad106af344b4758155df7122f275b7c95e4e13b7329a569f3ce3720a5036d1b"
+    },
+    {
+      "path": "speech_wortox.lua",
+      "sha256": "71965bfee05a8be3aa4bd2f71b24daf3e536a00e12e1b442b45c82c5366fe052"
+    },
+    {
+      "path": "speech_wurt.lua",
+      "sha256": "ccf7fa1b53dcb23d051472a046a7d0390d8bf5965febe43b08ccb9a3d2fd865c"
+    },
+    {
+      "path": "speech_wx78.lua",
+      "sha256": "f7930d9b242b54a3cc32a38c2bdbf9aa878aadcb2769606a4b5c509ce5e8d19d"
+    },
+    {
+      "path": "spicedfoods.lua",
+      "sha256": "6ccaac6a0b37ca2aca5f93f999b04ddec4e9481f14d59eb7541dec0e1d4ee97d"
+    },
+    {
       "path": "standardcomponents.lua",
       "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "stategraph.lua",
+      "sha256": "714a86523d5f0855ce00884f009053fc64392a4a86edd0c0b515e0e42ea8ecc8"
+    },
+    {
+      "path": "stategraphs/SGtentacle_arm.lua",
+      "sha256": "c433ef72b7dd61751d731abf21d8aca5960718aef2a6488cc5d93225098d96b4"
+    },
+    {
+      "path": "stategraphs/commonstates.lua",
+      "sha256": "d602b142ee44a575d484a30848537ec73db4e308cf5559b905106f0e83dad622"
+    },
+    {
+      "path": "stats.lua",
+      "sha256": "a59309172cfb68ef1f9927cc6a08c496b2d377c7a6f00c8d6a1bd867858c5e12"
+    },
+    {
+      "path": "strings.lua",
+      "sha256": "ac54c4b1ced970119a33cf581c8b6d10be923bcd8afa72e1e4a0662b3e6d54c7"
+    },
+    {
+      "path": "strings_stageactor.lua",
+      "sha256": "7e66f9fc176a71309c346d1cb7740d270ad42adc13e5a44be4acd0639d6be71d"
+    },
+    {
+      "path": "stringutil.lua",
+      "sha256": "e674c5b79e3de3b9ec0f34955841c351f73378109e562fad50293e1b496091d1"
     },
     {
       "path": "techtree.lua",
       "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
     },
     {
+      "path": "tiledefs.lua",
+      "sha256": "a98a917f32d17e82801449cd73ab3b3b6a81175dc6b152146da28efb1c6b74c3"
+    },
+    {
+      "path": "tilemanager.lua",
+      "sha256": "68d319fbbb5c5cf11957750e4080e721a89a19ee263f16ce9b3e88720d1e6142"
+    },
+    {
+      "path": "translator.lua",
+      "sha256": "29022752cc871f4376f077d5c8f88343ede38ef7f0a3e629bbc7990953310694"
+    },
+    {
       "path": "tuning.lua",
       "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "update.lua",
+      "sha256": "1f540ce9a2531cc95ce322cdf91487bfea1f18682cd6876992544d4c34d44228"
     },
     {
       "path": "util.lua",
       "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
     },
     {
+      "path": "util/sourcemodifierlist.lua",
+      "sha256": "91563297510373cb38443786c0f5846b2a6d091715282cd4458563d433c88227"
+    },
+    {
+      "path": "util/weighted_list.lua",
+      "sha256": "83d823b288e8bb1184c8971f60c8d24382032b2a1d3177f1d37f1a7daee57d69"
+    },
+    {
+      "path": "vec3util.lua",
+      "sha256": "318836525d6fb133d61f1a376ba6f26a8237e2ae5baaaad47de9f624ae5b4434"
+    },
+    {
       "path": "vector3.lua",
       "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    },
+    {
+      "path": "vecutil.lua",
+      "sha256": "b6ef8870069f115042a3f091569719f6863da3f343aac61798eaddd2c762e048"
+    },
+    {
+      "path": "versioning.lua",
+      "sha256": "7f62e0da63946b3f41821b467c1ddd57f04a0c7956371fa97f34ca8fba504f43"
+    },
+    {
+      "path": "versioning_prefabs.lua",
+      "sha256": "e4c2b467e53a9018151484f3f58d00a51d155e9efd4fa385417635176c0077c8"
+    },
+    {
+      "path": "versioning_skins.lua",
+      "sha256": "ebcbd8c57c9d2ae284a3bc477d7fb71595e1267d9218e5cd92246ccaa8add9b5"
+    },
+    {
+      "path": "worldtiledefs.lua",
+      "sha256": "70488a7f5a7b6eadd0d3e1575ecf5f600e4c5f0c424d462a72866bcbb8870945"
     }
   ],
   "localFunctions": [
@@ -1883,5 +3727,1964 @@
         "rocks"
       ]
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "name": "standard-combat",
+      "seed": 42,
+      "entities": [
+        {
+          "id": "subject",
+          "prefab": "tentacle_pillar",
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "near",
+          "prefab": "tentacle_pillar",
+          "position": [
+            -6,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "far",
+          "prefab": "tentacle_pillar",
+          "position": [
+            80,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "attacker",
+          "player": true,
+          "tags": [
+            "character"
+          ],
+          "health": 1000,
+          "damage": 34,
+          "radius": 0.5,
+          "position": [
+            1.5,
+            0,
+            0
+          ],
+          "inventory": true,
+          "userid": "KU_attacker"
+        }
+      ],
+      "steps": [
+        {
+          "advance": 5
+        },
+        {
+          "attack": [
+            "attacker",
+            "subject"
+          ]
+        },
+        {
+          "advance": 90
+        },
+        {
+          "health": [
+            "subject",
+            1
+          ]
+        },
+        {
+          "hit": [
+            "subject",
+            "attacker",
+            34
+          ]
+        },
+        {
+          "advance": 90
+        }
+      ],
+      "operations": [
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_idle_LP",
+            "loop"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_idle_LP",
+            "loop"
+          ],
+          "entity": "near",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_idle_LP",
+            "loop"
+          ],
+          "entity": "far",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 0
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 1,
+          "tick": 0
+        },
+        {
+          "entity": "globalmapiconseeable#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 1
+        },
+        {
+          "entity": "globalmapiconseeable#2",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 1
+        },
+        {
+          "entity": "globalmapiconseeable#3",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 1
+        },
+        {
+          "kind": "step",
+          "name": "attack",
+          "step": 2,
+          "tick": 5
+        },
+        {
+          "args": [
+            {
+              "entity": "subject"
+            }
+          ],
+          "entity": "attacker",
+          "kind": "call",
+          "name": "combat:DoAttack",
+          "tick": 5
+        },
+        {
+          "data": {
+            "target": {
+              "entity": "subject"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onattackother",
+          "tick": 5
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34,
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            {
+              "kind": "nil"
+            },
+            true
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 5
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0.9546666666666667,
+            "oldpercent": 1
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 5
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_wet_dull"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 5
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "original_damage": 34
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 5
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_hurt_VO"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 5
+        },
+        {
+          "args": [
+            "hit"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 5
+        },
+        {
+          "args": [
+            "idle",
+            true
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 5
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "from_doattack": true,
+            "target": {
+              "entity": "subject"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 5
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 3,
+          "tick": 5
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "event",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "event",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "event",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "event",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "from": "idle",
+          "kind": "state",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 6
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/smalltentacle_emerge"
+          ],
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "from": "idle",
+          "kind": "state",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 6
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/smalltentacle_emerge"
+          ],
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "from": "idle",
+          "kind": "state",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 6
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/smalltentacle_emerge"
+          ],
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "from": "idle",
+          "kind": "state",
+          "name": "emerge",
+          "tick": 6
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 6
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/smalltentacle_emerge"
+          ],
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 6
+        },
+        {
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "event",
+          "name": "animover",
+          "tick": 23
+        },
+        {
+          "entity": "subject",
+          "kind": "event",
+          "name": "animover",
+          "tick": 28
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 36
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "event",
+          "name": "animover",
+          "tick": 36
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "event",
+          "name": "animover",
+          "tick": 36
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "event",
+          "name": "animover",
+          "tick": 36
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "from": "emerge",
+          "kind": "state",
+          "name": "attack_idle",
+          "tick": 37
+        },
+        {
+          "args": [
+            "atk_idle"
+          ],
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 37
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "from": "emerge",
+          "kind": "state",
+          "name": "attack_idle",
+          "tick": 37
+        },
+        {
+          "args": [
+            "atk_idle"
+          ],
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 37
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "from": "emerge",
+          "kind": "state",
+          "name": "attack_idle",
+          "tick": 37
+        },
+        {
+          "args": [
+            "atk_idle"
+          ],
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 37
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "from": "emerge",
+          "kind": "state",
+          "name": "attack_idle",
+          "tick": 37
+        },
+        {
+          "args": [
+            "atk_idle"
+          ],
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 37
+        },
+        {
+          "kind": "step",
+          "name": "health",
+          "step": 4,
+          "tick": 95
+        },
+        {
+          "kind": "step",
+          "name": "hit",
+          "step": 5,
+          "tick": 95
+        },
+        {
+          "args": [
+            {
+              "entity": "attacker"
+            },
+            34
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "combat:GetAttacked_Internal",
+          "tick": 95
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "cause": "attacker"
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "minhealth",
+          "tick": 95
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "cause": "attacker",
+            "corpsing": false
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "death",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "event",
+          "name": "full_retreat",
+          "tick": 95
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 20,
+              "z": 0
+            }
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "lootdropper:DropLoot",
+          "tick": 95
+        },
+        {
+          "entity": "rocks#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 95
+        },
+        {
+          "data": {
+            "dropper": {
+              "entity": "subject"
+            }
+          },
+          "entity": "rocks#1",
+          "kind": "event",
+          "name": "on_loot_dropped",
+          "tick": 95
+        },
+        {
+          "data": {
+            "loot": {
+              "entity": "rocks#1"
+            }
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "loot_prefab_spawned",
+          "tick": 95
+        },
+        {
+          "args": [
+            "retract"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 95
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_die"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 95
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_die_VO"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 95
+        },
+        {
+          "data": {
+            "afflicter": {
+              "entity": "attacker"
+            },
+            "amount": -34,
+            "cause": "attacker",
+            "newpercent": 0,
+            "oldpercent": 0.0013333333333333333
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "healthdelta",
+          "tick": 95
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "victim": {
+              "entity": "subject"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "killed",
+          "tick": 95
+        },
+        {
+          "args": [
+            "dontstarve/impacts/impact_flesh_wet_dull"
+          ],
+          "entity": "subject",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 95
+        },
+        {
+          "data": {
+            "attacker": {
+              "entity": "attacker"
+            },
+            "damage": 34,
+            "damageresolved": 34,
+            "original_damage": 34
+          },
+          "entity": "subject",
+          "kind": "event",
+          "name": "attacked",
+          "tick": 95
+        },
+        {
+          "data": {
+            "damage": 34,
+            "damageresolved": 34,
+            "target": {
+              "entity": "subject"
+            }
+          },
+          "entity": "attacker",
+          "kind": "event",
+          "name": "onhitother",
+          "tick": 95
+        },
+        {
+          "kind": "step",
+          "name": "advance",
+          "step": 6,
+          "tick": 95
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "from": "attack_idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst"
+          ],
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "from": "attack_idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst"
+          ],
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "from": "attack_idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst"
+          ],
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#4",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "from": "attack_idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst"
+          ],
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#6",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#7",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#8",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#9",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#10",
+          "from": "idle",
+          "kind": "state",
+          "name": "full_retreat",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pre"
+          ],
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "call",
+          "name": "AnimState:PlayAnimation",
+          "tick": 96
+        },
+        {
+          "args": [
+            "atk_pst",
+            false
+          ],
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "call",
+          "name": "AnimState:PushAnimation",
+          "tick": 96
+        },
+        {
+          "entity": "rocks#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 96
+        },
+        {
+          "entity": "tentacle_pillar_arm#4",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "tentacle_pillar_arm#6",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "tentacle_pillar_arm#7",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "tentacle_pillar_arm#8",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "tentacle_pillar_arm#9",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "tentacle_pillar_arm#10",
+          "kind": "event",
+          "name": "animover",
+          "tick": 126
+        },
+        {
+          "entity": "subject",
+          "kind": "event",
+          "name": "animover",
+          "tick": 151
+        },
+        {
+          "entity": "subject",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 151
+        },
+        {
+          "entity": "subject",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 151
+        },
+        {
+          "entity": "globalmapiconseeable#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 151
+        },
+        {
+          "entity": "globalmapiconseeable#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 151
+        },
+        {
+          "entity": "tentacle_pillar_hole#1",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 151
+        },
+        {
+          "args": [
+            "dontstarve/tentacle/tentapiller_hiddenidle_LP",
+            "loop"
+          ],
+          "entity": "tentacle_pillar_hole#1",
+          "kind": "call",
+          "name": "SoundEmitter:PlaySound",
+          "tick": 152
+        },
+        {
+          "entity": "globalmapiconseeable#4",
+          "kind": "call",
+          "name": "SpawnPrefab",
+          "tick": 152
+        },
+        {
+          "entity": "tentacle_pillar_hole#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 154
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "event",
+          "name": "animover",
+          "tick": 162
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "event",
+          "name": "animover",
+          "tick": 162
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "event",
+          "name": "animover",
+          "tick": 162
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "event",
+          "name": "animover",
+          "tick": 162
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#1",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#2",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#3",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "call",
+          "name": "Remove",
+          "tick": 163
+        },
+        {
+          "entity": "tentacle_pillar_arm#5",
+          "kind": "event",
+          "name": "onremove",
+          "tick": 163
+        }
+      ],
+      "states": [
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 1,
+          "tick": 5
+        },
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 716,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 2,
+          "tick": 5
+        },
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 716,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 3,
+          "tick": 95
+        },
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 1,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 4,
+          "tick": 95
+        },
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 0,
+              "valid": true
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 5,
+          "tick": 95
+        },
+        {
+          "entities": [
+            {
+              "entity": "subject",
+              "health": 0,
+              "valid": false
+            },
+            {
+              "entity": "near",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "far",
+              "health": 750,
+              "valid": true
+            },
+            {
+              "entity": "attacker",
+              "health": 1000,
+              "valid": true
+            }
+          ],
+          "step": 6,
+          "tick": 185
+        }
+      ]
+    }
+  ],
+  "sceneClips": {
+    "boards": {
+      "idle": {
+        "frames": 1,
+        "rate": 30
+      }
+    },
+    "charcoal": {
+      "idle": {
+        "frames": 1,
+        "rate": 30
+      },
+      "snowman_decor": {
+        "frames": 16,
+        "rate": 30
+      }
+    },
+    "cutstone": {
+      "idle": {
+        "frames": 1,
+        "rate": 30
+      }
+    },
+    "rocks": {
+      "f1": {
+        "frames": 1,
+        "rate": 30
+      },
+      "f2": {
+        "frames": 1,
+        "rate": 30
+      },
+      "f3": {
+        "frames": 1,
+        "rate": 30
+      },
+      "snowman_decor": {
+        "frames": 1,
+        "rate": 30
+      }
+    },
+    "spike": {
+      "idle": {
+        "frames": 45,
+        "rate": 30
+      }
+    },
+    "tentacle_arm": {
+      "atk_idle": {
+        "frames": 82,
+        "rate": 30
+      },
+      "atk_loop": {
+        "frames": 37,
+        "rate": 30
+      },
+      "atk_pre": {
+        "frames": 30,
+        "rate": 30
+      },
+      "atk_pst": {
+        "frames": 66,
+        "rate": 30
+      },
+      "breach_loop": {
+        "frames": 21,
+        "rate": 30
+      },
+      "breach_pre": {
+        "frames": 18,
+        "rate": 30
+      },
+      "breach_pst": {
+        "frames": 37,
+        "rate": 30
+      },
+      "death": {
+        "frames": 43,
+        "rate": 30
+      },
+      "frozen": {
+        "frames": 4,
+        "rate": 30
+      },
+      "frozen_loop_pst": {
+        "frames": 6,
+        "rate": 30
+      },
+      "ground_loop": {
+        "frames": 30,
+        "rate": 30
+      },
+      "ground_pre": {
+        "frames": 13,
+        "rate": 30
+      },
+      "ground_pst": {
+        "frames": 28,
+        "rate": 30
+      },
+      "hit": {
+        "frames": 17,
+        "rate": 30
+      },
+      "idle": {
+        "frames": 1,
+        "rate": 30
+      },
+      "misc": {
+        "frames": 2,
+        "rate": 30
+      },
+      "shock_loop": {
+        "frames": 6,
+        "rate": 30
+      },
+      "shock_pst": {
+        "frames": 9,
+        "rate": 30
+      }
+    },
+    "tentaclepillar": {
+      "emerge": {
+        "frames": 52,
+        "rate": 30
+      },
+      "hit": {
+        "frames": 23,
+        "rate": 30
+      },
+      "hit_hole": {
+        "frames": 11,
+        "rate": 30
+      },
+      "idle": {
+        "frames": 111,
+        "rate": 30
+      },
+      "idle_hole": {
+        "frames": 3,
+        "rate": 30
+      },
+      "retract": {
+        "frames": 56,
+        "rate": 30
+      }
+    },
+    "tentaclespots": {
+      "idle": {
+        "frames": 1,
+        "rate": 30
+      }
+    },
+    "turf": {
+      "carpet": {
+        "frames": 4,
+        "rate": 30
+      },
+      "cave": {
+        "frames": 4,
+        "rate": 30
+      },
+      "checker": {
+        "frames": 4,
+        "rate": 30
+      },
+      "deciduous": {
+        "frames": 4,
+        "rate": 30
+      },
+      "dirt": {
+        "frames": 4,
+        "rate": 30
+      },
+      "dragonfly": {
+        "frames": 4,
+        "rate": 30
+      },
+      "forest": {
+        "frames": 4,
+        "rate": 30
+      },
+      "fumarole": {
+        "frames": 4,
+        "rate": 30
+      },
+      "fungus": {
+        "frames": 4,
+        "rate": 30
+      },
+      "fungus_green": {
+        "frames": 4,
+        "rate": 30
+      },
+      "fungus_red": {
+        "frames": 4,
+        "rate": 30
+      },
+      "grass": {
+        "frames": 4,
+        "rate": 30
+      },
+      "jungle": {
+        "frames": 4,
+        "rate": 30
+      },
+      "marsh": {
+        "frames": 4,
+        "rate": 30
+      },
+      "mud": {
+        "frames": 4,
+        "rate": 30
+      },
+      "road": {
+        "frames": 4,
+        "rate": 30
+      },
+      "rock": {
+        "frames": 4,
+        "rate": 30
+      },
+      "rocky": {
+        "frames": 4,
+        "rate": 30
+      },
+      "savanna": {
+        "frames": 4,
+        "rate": 30
+      },
+      "sinkhole": {
+        "frames": 4,
+        "rate": 30
+      },
+      "vault": {
+        "frames": 4,
+        "rate": 30
+      },
+      "webbing": {
+        "frames": 4,
+        "rate": 30
+      },
+      "woodfloor": {
+        "frames": 4,
+        "rate": 30
+      }
+    },
+    "twigs": {
+      "idle": {
+        "frames": 4,
+        "rate": 30
+      },
+      "snowman_decor": {
+        "frames": 16,
+        "rate": 30
+      },
+      "snowman_decor_flip": {
+        "frames": 16,
+        "rate": 30
+      }
+    }
+  },
+  "sceneCoverage": {
+    "actions.lua": {
+      "lines": "1-6,13-14,16,33,55,66,84,97,101,119,130,139,152,164,210,238,242,256,260,264,271,273-274,278-279,281,287,289,291,294-296,298,306-323,326-339,341-342,344-348,350-351,355,357,359-401,403-405,407-483,485-486,488-489,491-499,501-520,522,524,526,528-529,531-532,535-541,543,545-546,549-583,585-587,589-592,594-597,599-601,603,605,608-610,612,615-616,619-622,625,628,630-632,635-638,641-645,647,650-654,657,660,663-664,667,670,673,676-677,680-692,695-697,700,703-706,709-710,713,716-726,729,732-734,737-740,743,746-747,749,751-758,760,762,770,774,785,787,797,799,810,812,829,831,856,858,862,864,871,873,885,887,892,894,963,965,973,975,982,984,1007,1009,1013,1015,1022,1055,1057,1137,1139,1167,1169,1191,1193,1206,1213,1215,1225,1227,1281,1283-1284,1327,1329,1340,1342,1355,1377,1379,1381,1383,1385,1387,1389,1391,1397,1399,1407,1409,1414,1416,1421,1423,1431,1433,1441,1443,1449,1451,1531,1533,1546,1548,1552,1554,1564-1565,1569,1571,1579,1583,1585,1587,1592,1594,1599,1601,1606,1608,1642,1644,1661,1663,1667,1669-1670,1672,1674-1675,1677,1679,1681,1685,1687,1692,1739,1747,1749,1762,1764,1766,1768,1775,1777,1779,1781,1788,1790,1792,1794,1801,1803,1805,1807,1811,1813,1843,1845,1851,1853,1858,1860,1879,1881,1883,1885,1887,1889,1895,1897,1909,1911,1922,1924,1932,1934,1946,1948,1954,1956,1960,1962,1983,1985,2006,2008,2012,2014,2113,2115,2125,2127,2165,2167-2168,2170,2172,2187,2189,2213-2214,2216,2223,2225,2257,2282,2284,2352,2354,2374,2376,2396,2412,2414,2451,2453,2458,2460,2467,2469,2600,2602,2610,2612,2614,2621,2623,2627,2629,2631,2633,2650,2652,2679,2681,2688,2690,2698,2700,2711,2713,2749,2751,2759,2761,2766,2768,2772,2774,2795,2797,2799,2801,2825,2827,2832,2834,2845,2847,2856,2858,2862,2864,2872,2874,2878,2880,2891,2893,2902,2904,2908,2910,2920,2922,2955,2957,2977,2979,2981,2983,2995,2997,2999,3001-3002,3041-3042,3065,3067,3069,3071,3087,3089,3094,3096,3108,3110,3114,3116,3120,3123,3128,3130,3139,3141,3145,3147,3152,3154,3165,3167,3207,3209,3216,3218,3227,3229,3238,3240,3248,3250,3259,3261,3284,3286,3292,3294,3297,3299,3305,3307,3326,3328,3334,3336,3350,3352,3364,3366,3369,3371,3376,3378,3380,3382,3392,3394,3396,3400,3402,3411,3413,3415,3417,3430,3432,3436,3438,3440,3442,3444,3446,3474,3476-3477,3523-3524,3538-3539,3560,3569,3571,3573,3575,3596,3598,3600,3607,3609,3621,3623-3624,3686,3688,3692,3694,3698,3700,3702,3704,3708,3710,3717,3719,3724,3726,3731,3733,3739,3741,3756,3758,3763,3765,3767,3769,3875,3877,3881,3883,3910,3912,3930,3932,3942,3944,3952,3954,4000,4002,4004,4006,4013,4015,4021,4023,4055,4057,4070,4072,4075,4077,4082,4084,4100,4102,4108,4110,4116,4118,4130,4132,4140,4142,4166,4168,4173,4175,4189,4191,4204,4206,4217,4219-4220,4236,4238,4249,4251,4262,4264,4273,4275-4276,4281,4283,4296,4298,4300,4302,4304,4306,4311,4313,4315,4317,4331,4333,4335,4346,4348,4360,4362,4373,4375,4380,4382,4390,4392,4401,4403,4406,4408,4418,4420,4432,4434,4492,4494,4499,4501,4506,4508,4513,4515,4520,4522,4533,4535,4537,4539,4541,4543,4551,4553,4563,4565,4575,4577,4601,4603,4607,4609,4622,4624,4626,4628,4653,4662,4664,4685,4687,4702,4704,4718,4720,4733,4735,4753,4755,4774,4776,4786,4788,4790,4792,4797,4799,4812,4814,4824,4826,4835,4837,4842,4844,4846,4848,4850,4852,4854,4856,4866,4878,4880,4882,4884,4886,4888,4890,4893,4895,4897,4899,4901,4903,4905,4908,4910,4912,4914,4917,4919,4922,4924,4928,4930,4934,4936,4945,4947,4953,4955,4960,4962,4978,4980,4985,4987,4992,4994,4996,4998,5003,5005,5007,5009,5014,5016,5021,5023,5033,5035,5045,5049,5051,5074,5076,5080,5082,5091,5093,5115,5117,5122,5124,5129,5131,5136,5138,5144,5146,5160,5162,5180,5182,5187,5189,5199,5201,5223,5225,5228,5230,5241,5243,5248,5250,5270,5272,5274,5276,5278,5280,5347,5349,5382,5384,5422,5424,5442,5444,5446,5448-5449,5451,5453,5466,5468,5497,5499,5505,5507,5526,5528-5529,5546,5548,5552,5555,5562,5564,5568,5570,5572,5574,5586,5588,5605,5607,5626,5628,5647,5649,5656,5658,5666,5668,5676,5678,5685,5687,5693,5695,5702,5706,5708,5710,5730,5732,5743,5745,5753,5755,5757,5759,5763,5765,5767,5769,5773,5775,5777,5779,5785,5787,5792,5794,5798,5800,5817,5819,5824,5826,5828,5830,5847,5849,5854,5856,5858,5860,5864,5866,5882,5884,5898,5900,5908,5910,5915,5917,5923,5925,5959,5961,5982,5984,5989,5991,5995,5997,5999,6001,6015,6017,6028,6030,6032,6034,6038,6040,6052,6054,6060,6062,6066,6068,6101,6103,6112,6114,6193,6195,6197,6199,6204,6206,6214,6216-6217,6237,6239,6253,6255,6259,6261,6270,6272,6310,6312,6315,6317,6344,6346,6357,6359,6378,6380,6425,6427,6446,6448,6457,6459,6466,6468,6474,6476,6509,6511,6519,6521,6586,6588,6600,6602,6614,6616,6627,6629,6636,6638,6653,6655,6660,6662,6666,6668-6669,6689,6691,6705,6707,6711,6713,6719,6721,6725,6727,6745,6747,6753,6755,6779,6781,6789,6791,6793,6796,6821,6823,6828,6830,6846,6848-6849,6851-6852,6856-6857,6859,6861,6868,6870,6888,6890,6900,6902,6930,6932,6953,6955,6958,6960,6962,6964,6967,6969,6971,6974,6990,6992,6994,6996,7008,7010,7014,7016-7017,7042,7044,7064,7066,7070,7072,7080,7082,7088,7090,7107,7109,7111,7113,7119,7121,7132,7134,7141",
+      "entered": "8,294"
+    },
+    "brain.lua": {
+      "lines": "2-8,10,12,14,17,20,37,39,54,56,60,62,66,68,86,89,98,100,104,106,123-124,135-136,141-142,157,159,168,170,176,178,184,186,188,190,196,199,203,206,226,228,236,239,243,246,259,261,267,269,276,278,285",
+      "entered": "2,12,106"
+    },
+    "class.lua": {
+      "lines": "4,6,8,16-18,22,26,29-31,33-34,37-39,41-43,45,49,51-57,61,63,73,75,81,83-89,95-99,104-106,108,112,114,182-187,189-191,193-194,197-199,202,204-205,213-214,216,218,220,222-223,259",
+      "entered": "15,28,36,51,83,181,222"
+    },
+    "componentactions.lua": {
+      "lines": "1-2,13,58,84,100,124,126,130,138,140,156,166,173,177,183,193,203,213,226,232,240,246,252,262,271,289,306,318,329,350,356,362,368,374,384,394,400,405,411,417,423,432,438,449,461,477,489,513,527,533,552,562,568,585,591,597,613,625,631,637,643,657,663,669,675,694,700,706,712,723,729,743,749,769,783,789,795,801,808,821,838,844,864,870,879,885,897,903,926,932,944,966,972,978,984,990,1002,1008,1022,1031,1038,1044-1045,1047,1053,1059,1065,1071,1077,1083,1089,1095,1103,1114,1120,1135,1141,1147,1153,1228,1238,1242,1248,1264,1270,1280,1286,1308,1329,1335,1341,1347,1353,1371,1457,1466,1477,1487,1493,1499,1517,1523,1543,1549,1555,1561,1567,1575,1581,1591,1605,1611,1617,1623,1629,1635,1641,1647,1653,1659,1665,1671,1686,1709,1715,1723,1736,1743,1752,1765,1775,1781,1810,1816,1826,1832,1838,1846,1852,1867,1877,1890,1896,1907,1923,1933,1939,1945,2006,2026,2032-2033,2035,2067,2077,2086,2111,2117,2123,2129,2135,2141,2160,2167,2186,2194,2200,2231,2239,2245-2246,2248,2254,2260,2268,2279,2299,2315,2325,2333,2339,2346,2356,2362,2368,2374,2380,2391,2397,2407,2413,2419,2430,2449,2458,2467,2474,2502,2508,2514,2530,2536,2542,2571,2577-2578,2580,2590,2596,2602,2613,2630,2638,2642,2654,2699,2715,2719,2728,2732,2738,2744,2750,2756,2762,2766,2782,2798,2804,2810,2816,2827,2831,2840,2844,2851,2855,2863,2872,2881,2887,2891,2903,2907,2936,2943,2949,2961,2980,2996,3004,3010,3016,3022,3028,3040,3052,3062,3072,3079,3100,3111,3117-3118,3120,3128,3132,3137-3138,3141-3142,3145-3149,3151-3155,3157-3159,3165,3169,3173,3177,3179,3190,3192-3197,3200,3213-3214,3216,3243,3245,3272,3274,3301,3303,3325",
+      "entered": "3144,3192"
+    },
+    "components/acidinfusible.lua": {
+      "lines": "1,4-7,9,13,20,27,29-30,32-34,43,45-46,48-49,52,60,63-64,66,72,74-75,77,83,85-86,88,95,97-100,102-107,109,111,113,115,117,122,124-125,127,130,134,136,140,162,164,179,181-183,186,190,194,202,204,216,220-221,224,226,228,232,234,238",
+      "entered": "3,29,63,74,85,102,124,181,220"
+    },
+    "components/bait.lua": {
+      "lines": "5,11,19,21-23,25-29,31,36,38,40,42,44,46",
+      "entered": "21"
+    },
+    "components/combat.lua": {
+      "lines": "1-2,5-6,9-10,13-14,17-18,21-22,24-25,27-33,35,37,53-56,65-66,69-82,85,95,100-102,104-108,111,113,116,118-120,122,124,126,128,130,132,134,136,138,140,142,144,146-149,151,153,155-157,159,167,169,171,176,178,185,187-188,218,220-222,224-226,228,230,232,238,240-242,245-246,248-252,255-256,271,273-275,277,282-283,285,287,292,294-297,300-301,304,307,309,344,346,348,350,357,359,364,366,378,384,398,400,402,404,407,409,420,422,450,452,455,457,465,467,469,471,480,482,484,486,494,496,513,515,517,519,533,535,537,539,541,543,564,566,568,570-572,574-575,578,584-587,589,593,596,598,600-601,603,609-610,613,615,617-618,624,635,644-645,648,651-653,655,659,664,669-671,675,678-682,684,693-694,701-704,706,710,715-716,718-719,722-724,733-734,737-738,740-741,745-747,754,756,759,761,763,768,770,772,774,776-778,780,795,797,827,829,843,845,851,853-856,863,865,867,869,871-872,876-883,889,901-902,904,931,934,938-946,948,963-964,967,971-972,974,983,997-998,1000-1001,1005,1011-1012,1014,1020,1022,1025,1027-1030,1032-1035,1037-1039,1041-1042,1044-1045,1050,1056,1059-1068,1070,1072,1076-1078,1081,1084-1087,1089-1091,1113,1115-1118,1120-1121,1124,1127,1130-1131,1133-1134,1142,1147,1156-1158,1166,1168,1192-1196,1198,1201-1202,1212-1213,1215-1216,1218,1223,1227,1230-1231,1234,1242,1244,1246,1248,1250,1252-1253,1263,1270-1271,1273,1277,1279,1283,1285,1293,1296,1309,1311-1312,1340,1342,1344,1346,1348,1351,1353,1355-1357,1359,1371,1373",
+      "entered": "4,8,12,16,20,24,118,146,155,220,224,240,244,248,273,294,570,574,740,776,853,871,966,1000,1027,1032,1037,1044,1059,1115,1120,1252,1355"
+    },
+    "components/combat_replica.lua": {
+      "lines": "1-2,4-7,9-10,15,33,38,40,44,48-50,52,54,56,60,62,72,74-76,78-80,82,90,92,95,97,112,114-115,118,120,128,130-131,134,136,142,144,150,152,159,161,186,188,222,224,230,232,261,264,290,292,309,311,324,326,376,378,384,387,410,412-415,417,422,424,426,429,457,459,465,492-493,495",
+      "entered": "1,48,74,78,114,130,412"
+    },
+    "components/edible.lua": {
+      "lines": "2,5,7,10-11,13-15,17,19-29,32-33,37,40-41,43-44,46-48,50-53,56,66,69,72,94,96,119,121,143,145,147,149,151,153,155,157,159,161,169,171,173,175,177,179,181,183,214,216,226,228,236,238,242,244,249,251,253,255,259,261",
+      "entered": "1,9,19"
+    },
+    "components/freezable.lua": {
+      "lines": "1,3-5,8,22,34,37-42,44-45,47-48,58-60,62,71,73-75,77,79,81-83,85-86,94,96,113,115,117,119,121,123,131,133,135,137,161,163,168,170,172,180,188,190,207,217,219,229,231,235,237,241,243,245,248,282,284,303,305,312,315,319,321,326,328,332,334",
+      "entered": "37,73,81,85"
+    },
+    "components/hauntable.lua": {
+      "lines": "3,6-7,9-10,12-13,15-17,19-20,22,24-25,27-30,32,35,38-39,42,44,46,50,52,59,61,65,67,75,77,80,82,115,117,119,121,126,128,131,133,138,140,142,144,152,154,158,160,179,181,185,187",
+      "entered": "5,9,35"
+    },
+    "components/health.lua": {
+      "lines": "1,4-5,7,10-12,15-16,19-22,25-26,29-30,34,38,41-42,45-46,49-50,53,60,62-67,74,79-86,88-89,91-92,94-96,98-101,103-104,106-114,117,140,142,144,146,149,151-153,155,162,164,187,189,191,193,195,240,242,254,256,258,260,266,268,291,293,317,326,329,346,352,354,405,408,439,441,443,445,447,449,459,461,467,469,472,474,476,478-480,482,484,486,489-490,492,498,500,502,504-508,510,512,514,519,521,523,525-527,529,536,538,545,547-549,551,554,556,558-559,564,566-569,571,573,577-579,581,584,588-592,595-596,600,604,612,614-615,617,624,626,628-630,633,637,641,643,645,649-650,652,664,666",
+      "entered": "3,9,18,28,40,44,48,52,62,151,478,486,504,525,547,556,566,614"
+    },
+    "components/health_replica.lua": {
+      "lines": "1-2,4-5,9,27,31,33,36,43,47,51-52,55,57-58,61,63-64,68,70,78,80,88,90,98,100,108,110,118,120,128,130-132,134,136,138-140,142-143,146,148,154,156,160,162,168,170,176,178,182,184,190,192-193,196,198,200,202,204-205,208,210,212,214,216",
+      "entered": "1,51,57,63,130,138,142,192,204"
+    },
+    "components/inspectable.lua": {
+      "lines": "1-3,8,10,12,15,17,19,21,23,25,27,51,53,85,87",
+      "entered": "1"
+    },
+    "components/inventory.lua": {
+      "lines": "1-2,8,22,25-26,30,32-33,35-36,39-44,46-47,49-50,53-57,59-60,62,69,71-74,76-77,79-80,83,88,90,95,97,99,106,108,115,120,154,156,190,192,229,231,252,254,256,258,260,262,264,291,293,325,327,334,336,362,364,366,368,374,376,382,384,390,392,398,400,402,404,406,408,500,502,504,506,512,514,526,528,546,548,568,570,586,588,590,592,598,606,608,621,623,636,638,665,667,684,686,699,701,705,707,711,713,719,721,753,755,757,759,771,773-775,777,779,781,789,791,799,810,813,909,912,1010,1012,1027,1029,1217,1219,1248,1250,1264,1266,1388,1390,1454,1459,1467,1478,1481,1494,1496,1504,1507,1549,1551,1570,1572,1599,1601,1622,1624,1688,1695,1697,1754,1770,1772,1799,1801,1835,1837,1871,1873,1917,1919,1927,1929,1966,1968,1978,1980,1999,2001,2013,2015,2017,2019,2035,2037,2058,2060,2088,2090,2116,2118,2124,2130,2142,2144,2158,2160,2175,2177,2199,2201,2215,2217,2232,2234,2247,2249,2266,2268,2277,2279,2312,2314,2344,2346,2378,2380,2428,2430,2437,2439,2450,2452,2468,2470,2479,2481,2505,2507,2516,2518,2533,2535,2537,2539,2588,2590,2637,2639,2716,2718,2738,2740,2760,2762,2764,2766,2771,2773,2779,2781",
+      "entered": "24,32,773"
+    },
+    "components/inventory_replica.lua": {
+      "lines": "7,9-10,12,14-17,19,22-27,34,38,54,69,73,76,82,86,90,102,109,111,128,130,139,145,150,152,161,163,167,169,173,179-182,184,186,191,197,203,205,230,232,238,240,246,248,258,260,266,268,274,276,282,284,290,292,298,300,306,308,314,316,322,324,330,332,338,340,346,349,366,369,376,378,384,386,394,396,404,410,416,418,424,426,432,434,440,442,448,450,456,458,464,466,472,474,480,482,490,492,500,502,510,512,520,522,530,532,540,542,550,552,558,560,566,568,574,576,582,584,590,592,598,600,606,610",
+      "entered": "9,75,179"
+    },
+    "components/inventoryitem.lua": {
+      "lines": "2-3,6-7,10-11,14-15,18-19,22-23,26-27,30-31,34-35,38-39,46,51,56,58-59,61-78,80-81,83-85,87-88,91-92,94-103,106,112,116-117,121-123,125,127,129,131,134,136,138,140,142,144,148,150,156,158-161,164,166,170,172,176,178,182,184,188,191,200,202,204,206,208,210,212,214,216,218,222,224,228,230,234,236,240,242,246,248,252,254,258,260,264,266,270,272,276,278,282,285,287,289,291,293,295,298,300,302,304,306,308,310-311,314,317,319,324,326,330,332,340,342,346,348,367,369,376,378,403,405,434,436,444,447,460,462,464,466,468,470,473,475,483,485,499,501,506,508,511,513-516,522,535-536,538,543,545,549,551-552,554-558,560,562,567,573,575",
+      "entered": "1,5,9,13,17,21,25,29,33,37,58,116,158,310,513,551"
+    },
+    "components/inventoryitem_replica.lua": {
+      "lines": "1-2,7-10,12-14,16-19,21,28,35,38,46,64,69,71,75,77,80,84-86,88,97,99-101,103,105,107-109,111-113,115,117,119,121,123-125,127,129,131-133,136,139,149,151,157,159-161,163,169,171-173,182-185,187-188,191,193,199,201,208,210,217,219,227,229,234,236,254,256,264,266,270,272,274,276,283,285,307,309,311,313,321,323,325,327,354,356,358,360,369,371,373,375,383,385,389,391,404,407,429,431,433,435,444,446-448,450,452,460,462,470,472-473,477,479,481,483-484,488,490,492,494-496,498,502,516,524,526",
+      "entered": "1,84,99,107,111,123,131,159,171,446,472,483,494"
+    },
+    "components/inventoryitemmoisture.lua": {
+      "lines": "11-12,15-16,19-20,47-49,51,59,61-62,64,66-67,69-70,74-78,80,88,90,97,99-101,108-109,111,113,124,126,131,133,144,146,148,150,164,166,168,170,172,174,177,179-180,187-190,221-223,226-227,229-232,234,237,240,242,249,251,259,261,263,265",
+      "entered": "14,18,46,61,74,99,179,229"
+    },
+    "components/lootdropper.lua": {
+      "lines": "1-11,13-14,16-19,21-24,26-28,30,35,37,39,41,49,51,55,58,66,68,73,75,80,82,85,87,90,98-99,112,114,132,134,161,163-167,171,173-174,178-180,184,186-187,189,193,202,213-221,225,229,236,242-244,252,256-257,259,314,316,319,321-323,327,329-333,335-339,347-355,372,380,382-387,390,394,399,401-402,405,409,412,414-416,418-419,443-445,447,467-468,470",
+      "entered": "1,22,26,163,173,186,321,382,415"
+    },
+    "components/playerprox.lua": {
+      "lines": "42,45-51,53-54,60,76,96,113,125,127-140,142-143,145,147-150,152,154-159,161,163,165-167,169-171,173-175,177-180,182,184,186-188,190-191,194-196,198-200,202,204-207,209,211-214,216,219,221-222,224-226,228-232,234,237,240-241,244,246",
+      "entered": "44,127,165,169,173,177,186,190,198,204,211,224,234"
+    },
+    "components/repairer.lua": {
+      "lines": "2-6,9-11,14-15,17,20,24,27,30-31,33,35-42,44-46,48-53,56,60,62",
+      "entered": "1,8,26,35"
+    },
+    "components/roseinspectable.lua": {
+      "lines": "1-2,9,11,13,15-17,19-21,23,29,31,33,35,37,39,49,51,55,57,61,63",
+      "entered": "1,15,19"
+    },
+    "components/sanityaura.lua": {
+      "lines": "1-3,9-10,12,14,16,18,20,23,25-26,33,35",
+      "entered": "1"
+    },
+    "components/snowmandecor.lua": {
+      "lines": "1-3,7",
+      "entered": "1"
+    },
+    "components/spdamageutil.lua": {
+      "lines": "1,4,6-7,9-10,15-19,22,24-25,28,33-35,40,45,50,53-55,59-61,71,81,93,115,119-120,122",
+      "entered": "5,23,32,52"
+    },
+    "components/stackable.lua": {
+      "lines": "1,4-6,9,12-13,20-21,23-24,26-30,32-33,36,53,55,57,59,61,63,65,68,70,72,86,88,92,94,97,99,101,103,107,109,153,155,157,159,204,206,212,214",
+      "entered": "3,11,23"
+    },
+    "components/stackable_replica.lua": {
+      "lines": "1,3-9,22,24-25,27-30,32,37,47-51,64,69,71,84,86,92,94,96,98-100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,150,152",
+      "entered": "24,47,98"
+    },
+    "components/teleporter.lua": {
+      "lines": "2,5,7,9-18,21-22,24,26-28,30-32,35,37,39,41,43-45,47-49,51-53,56,61,63,68,70,82,94,96,163,167,171,174,235,237,242,287,289,300,309,323,325,347,349,351,353,359,361,363,365-367,369,371,373,397,399,408,410,417,419,421,423",
+      "entered": "1,9,43,47,51,365"
+    },
+    "components/tradable.lua": {
+      "lines": "1-3,7,9",
+      "entered": "1"
+    },
+    "components/trader.lua": {
+      "lines": "2-4,8-10,13,16-18,20,23,25-31,33,39-40,42-43,46,49,51,65,67,69,71,73,75-77,81,83,87,89,91,93,95,97,99,101,104,121,125,127,129,164,166,168,170",
+      "entered": "1,15,25,75"
+    },
+    "components/updatelooper.lua": {
+      "lines": "4,6-12,14,18,20-22,24-26,28-29,31,38,40,42,44,51,53-54,65-66,68,70,82,84,89,91,98,100,117,121,123,128,130,155,157,190,194",
+      "entered": "6,20,24,53"
+    },
+    "componentutil.lua": {
+      "lines": "1-2,4,7-9,12-13,15-16,19-20,22,24,26,29,31,46,48-50,64,67-73,99,103-109,114,122,126,132,140,142-147,149,154,156-160,162,164,167-170,172,175-181,183,185,188,191-192,221-222,238-240,267-268,279,281,287-288,294,299,302,346,388,391,394,431,521-522,581,584,591-592,598,605,610,615,630,633,636-637,641-642,646,650,653-658,662,681,684,686-688,692,697,699,715,717,738,740,764,768,770-771,780,788-789,791-792,794,807,809-820,822,824,829,838,843-844,846,848,854,856-863,888,892-925,929-930,941,948-949,952-953,956-957,959,990,992,994,997,1001,1003,1018,1022,1030,1032,1050,1052-1053,1055-1057,1059,1065,1090,1096-1097,1108-1109,1141,1148,1152,1158,1160,1173,1175,1177,1182,1195,1197,1211,1213,1221,1252,1317,1319-1320,1323,1343,1389-1390,1408,1410,1421,1438-1439,1448,1450,1466,1472-1475,1477,1481,1483,1487,1489,1493,1495,1497,1503,1505,1523,1525,1544,1546-1549,1561,1563,1603,1607-1609,1611,1614,1618,1624,1644,1646,1657,1659,1668,1670-1671,1674-1678,1680-1687,1690-1695,1697-1698,1710,1713,1726,1732,1757,1761,1770,1772,1774,1777,1840,1842,1855,1877-1880,1967,1969-1971,1973,1992,1996,2000,2004,2006,2017,2021,2040,2045,2071,2076,2081-2082,2085,2089-2090,2093,2095-2097,2100,2104-2105,2108,2112-2113,2116,2120-2121,2126-2127,2129,2131-2178,2188,2200-2201,2203-2205,2207,2209,2211-2214,2216,2222,2224,2227,2235,2237,2251,2267,2269,2277,2295,2297,2301,2306,2320,2330-2331,2363,2367,2380,2384,2392,2399,2408,2410,2414,2416,2424,2426,2432,2434,2438,2443,2453,2457,2469,2473,2477,2484,2529",
+      "entered": "7,15,103,947,951,955,1472,1546,1607,1670,2078,2084,2092,2094,2099,2107,2115,2123,2203,2211"
+    },
+    "constants.lua": {
+      "lines": "1-2,4,6-19,21-22,24-29,31,34,36-37,39-40,42-43,45-53,56-62,64-66,68,71-72,74-75,77-81,83-87,89-90,92,94-97,99,102,109-113,116-119,122-125,129-140,142-145,147-150,152-153,155-161,163-165,167-181,183-184,186,188-192,194-197,199,201,203-205,207-211,213,216-219,221,224-225,227-228,231-238,240-241,243,245,248,252-255,257-260,262-265,267-270,272-275,281,283,286,288-375,377-382,384-393,396-400,403-407,409,411-412,414,416-418,427-428,431,433-434,437,439-440,444,446-463,465,468,471,473,475-493,495,497,499-502,504-511,513,515-520,522-527,529-534,536-541,543-547,551,553-558,560-565,567-572,574-579,581-585,588,590-591,594,596-597,600,602-603,606,609,611,614,616,618,620-625,627-628,630-638,640-641,643,645-648,650,652,654,656-660,662,664-673,677,679-683,686,688-766,769-776,778-783,785-787,789-794,796,807,809-810,812-813,815-816,818,820-822,824,826-827,829-831,833-834,836-838,841,843-859,861,863-874,876,878-888,893-895,897-899,907,910,912-914,917,919-921,924,926-928,931,933-935,938,940-942,945,947-949,952,954-956,958,960-962,965,967-969,972,974-976,979,981-983,995,997-1000,1002,1005,1007-1009,1011,1013-1016,1018,1020-1021,1051,1055-1057,1059,1062,1064,1067,1071,1074,1076-1081,1083,1085-1090,1095-1097,1099,1101,1103,1105,1107,1112,1114,1124,1128,1138,1140,1142,1146,1148,1150,1157,1159,1161,1163,1165,1167,1169,1171,1173,1176,1179,1182,1184,1186,1192,1194,1197,1199,1203,1206,1209,1211,1213,1217-1230,1233-1236,1238-1239,1241,1243,1245-1247,1249-1250,1252-1254,1256-1257,1259,1261,1263,1265-1266,1268-1269,1271-1282,1284-1287,1289-1291,1293-1296,1298-1299,1301,1303,1305-1307,1309,1311-1322,1324,1326,1328-1329,1331-1332,1334-1335,1337-1338,1340,1342-1343,1346,1348-1356,1359,1361-1367,1369,1371-1375,1378,1380-1386,1400,1402-1418,1420,1422-1435,1437,1439,1441-1447,1449,1451-1453,1455,1457-1461,1463,1465-1473,1476,1478-1480,1483,1485-1486,1488,1492,1494-1506,1508,1510,1512-1519,1521,1523-1527,1529,1531-1541,1544-1565,1567,1569-1580,1582,1584-1590,1592,1594-1598,1600,1602-1605,1607-1609,1611,1613-1618,1620-1625,1627,1629-1632,1634,1636-1642,1644,1646-1650,1652,1654-1660,1662-1663,1665,1667-1673,1676,1679-1680,1682-1686,1688-1690,1692-1693,1695-1704,1706-1707,1709-1710,1712-1714,1716-1721,1725,1727,1729-1741,1745-1770,1772-1774,1776-1777,1779,1781-1786,1789,1791-1803,1805-1809,1811-1812,1815,1817-1830,1832,1834-1838,1840,1842-1846,1848,1850-1854,1856,1858-1861,1863-1869,1871-1874,1876-1879,1881-1884,1886,1888,1890-1895,1897,1899-1902,1904,1906-1908,1910,1913-1914,1916,1918,1920-1925,1927,1929-1935,1939,1941-1959,1961,1963-1966,1968,1970-1977,1979,1981-1986,1988,1990-1992,1994,1996-2006,2008,2010-2011,2013-2021,2023,2025,2027-2046,2048,2050,2052-2053,2055-2062,2064,2066-2067,2069-2072,2074,2076-2077,2079-2084,2086,2088-2089,2091-2095,2097,2099-2100,2102-2108,2110-2115,2121-2124,2126,2129-2134,2137,2139,2143-2144,2150,2152,2155-2159,2161-2165,2168,2170-2176,2178,2180-2184,2186,2188-2196,2198,2200-2202,2204,2206-2211,2214,2216-2225,2227,2229-2232,2235,2237-2242,2244-2245,2253,2255-2262,2264,2266-2268,2270,2272,2276-2298,2300-2302,2306,2308-2309,2311-2314,2316-2322,2325-2346,2348-2351,2354-2355,2358,2360,2362-2368,2370,2372,2375,2377-2378,2383-2384,2391,2393-2398,2401,2404,2406-2409,2412,2414-2421,2424,2426-2430,2433,2435-2439,2442,2444-2449,2452,2454-2458,2461,2463-2472,2475,2477-2481,2483,2485-2487,2489,2491-2493,2496,2498-2502,2504,2506-2511,2513-2514,2516-2517,2519-2529,2531,2538,2540,2542,2544,2546,2548-2550,2552,2554,2556,2558,2560,2562-2569,2572,2574-2578,2580-2586,2588-2592,2594-2597,2599,2601,2604,2606-2630,2632,2634-2660,2662-2664,2666-2668,2671,2673-2681,2683-2685,2687-2691,2694-2698,2701-2705,2710-2713,2715-2716,2718,2721-2722,2725-2729,2732,2734-2742,2744-2745,2747,2749,2751-2752,2754,2756-2765,2767,2769-2777,2779,2781-2786,2788,2790-2793,2795-2799,2801-2809,2811,2813-2817,2819,2821-2826,2828,2830-2835,2837,2839-2844,2846,2848-2853,2855,2857-2871,2873-2878,2880,2882,2890,2892-2895,2897,2899,2901,2904,2906-2910,2913-2915,2918,2921-2925,2927-2930,2932,2934-2936,2939-2941,2943-2946,2948-2955,2959,2961-2963,2966,2968,2970-2974,2980,2982-2983,2985-2988,2990,2992-3011,3013-3016,3018,3020-3023,3025,3027-3034,3036,3038-3049,3051-3061,3063-3069,3071-3074,3076,3078-3081,3083-3121,3123,3125-3127",
+      "entered": "1095,1662"
+    },
+    "cooking.lua": {
+      "lines": "1,3,5,7-10,13-14,17-18,20,22-24,26-27,30,32-35,39,43,45-48,50-51,54-55,58-59,62-64,66-68,70-72,74,83,86-87,89-90,92-95,97-98,100-101,103-104,106-109,111-112,114-121,123,125,127-135,137-145,148,150-151,153,155,157,159,161,163,165,169-171,173,175,178,180-182,187,189-193,195-196,198,200-203,205-208,210-215,231,236,238,266,288,324",
+      "entered": "9,33,46"
+    },
+    "entityreplica.lua": {
+      "lines": "5,7-25,28,30-32,34-36,39-41,47,51-55,57,59-60,62,67,69,72,75,85,88,95,98,100",
+      "entered": "30,34"
+    },
+    "entityscript.lua": {
+      "lines": "1,3-5,7,9,12,14-17,20-21,40,43-45,50,53-57,59-60,63-66,69,71-73,77,87,94,99,117,137,150,162,166,170,172,174-175,177-179,181-184,186-187,189,191,194,206,208,211-212,215-224,226-239,241,244-246,248,316,319,321,323,325,328,336,338,340-341,343-346,348,376,378,413,415,417,419,423,425,433,435,437,439-440,444-447,450,457,461-465,467-468,470,473,475,479,481,502,504,523,527,544,547,554,556-558,560-562,564-565,568,570,572-574,576,583,585-587,590,592,594,615-616,618,626,632-634,648-649,653,655-657,659,661,663,665,667-668,670,685,687,692,694,755,757,767,770,791,794-795,797-798,810,812,828,830,834,836,838,840-844,846,850,852,859,861,870,872,882,884,894,896,911,913,919,921,935,937,951,953,971,974,976,978,988,990,1089,1091-1093,1095,1097,1099,1102,1104,1115,1117,1127,1129,1143,1146,1158,1161-1162,1172,1174-1175,1178-1184,1187,1189,1191,1196,1199-1202,1205-1208,1211-1212,1214,1216,1218-1219,1222,1224-1225,1228-1229,1232,1234-1235,1237-1241,1244-1245,1247,1249-1250,1252,1254-1256,1258,1260-1266,1269-1271,1275-1277,1284-1286,1288,1290,1293,1295,1298,1300-1302,1305-1307,1309-1310,1312-1315,1318-1326,1330-1331,1333-1334,1338,1341,1343-1345,1347,1349,1351,1353,1355-1357,1359-1360,1379,1381-1383,1385,1387,1389,1399,1401,1407,1409,1419,1421,1423,1425,1430,1433,1437,1439,1441,1443,1445,1448-1450,1452,1455,1457,1460,1462,1466,1468,1477,1479,1496,1498-1500,1502-1507,1509,1513-1514,1518,1520,1531,1533,1535-1536,1539-1543,1545,1547,1549-1553,1555,1557,1559-1563,1565,1575,1577,1582,1584,1587,1589,1594,1596,1601,1603,1605,1631,1633,1640,1642,1685,1687,1720,1722,1724,1726,1736,1738-1739,1743,1747,1749,1752-1754,1756-1758,1760,1762-1763,1766,1768-1771,1773,1775,1779,1781,1785,1787,1794,1800,1803-1805,1807-1809,1811,1817,1819,1825,1827,1845,1847,1849,1851,1854,1856,1859,1862,1864,1873,1875,1912,1915,1934,1936,1970,1972,1985,1987,2022,2024,2043,2045,2050,2052,2057,2059,2069,2071,2079,2081,2083,2086,2092,2094,2101,2103,2121,2123,2130,2134,2136,2138,2141,2143,2146,2148,2162,2164,2168,2173,2180,2182,2186,2189,2200,2202,2206,2210",
+      "entered": "11,42,52,62,174,210,215,338,343,439,556,560,564,572,585,632,794,840,1091,1161,1174,1198,1214,1231,1249,1258,1300,1312,1343,1355,1381,1443,1498,1502,1511,1533,1545,1555,1738,1807"
+    },
+    "entityscriptproxy.lua": {
+      "lines": "1,5,9,13,15-18,26-27,48-53,55-56,58,60,62,75,78,81,91",
+      "entered": "15"
+    },
+    "equipslotutil.lua": {
+      "lines": "5,7,9-12,14-15,20-22,30,34,38,41,44,47-50",
+      "entered": "6"
+    },
+    "gamemodes.lua": {
+      "lines": "1,9,11,13,15,17-28,59,61-74,76-87,94-100,102-114,116-141,143,145-155,158,160-163,167,178,181-182,186,203,205,211,213,235,237,242,245,253,255,264,267,269,272,274,276,278,280,282,284,286,288,290,292,294,296,298,300,302,305,307,309,311-313,315,317,319,322",
+      "entered": "180,311"
+    },
+    "mainfunctions.lua": {
+      "lines": "1-4,6-7,9,12,14-16,18-21,24,34,36,42,44,57,59,72,74,78,80,91,95,124,127,129,143,151,157,159,163,165,167,169,171,206,209-210,222,224,240,242-243,255,257,273,275,280,282,301,303,323,325,329,331,339,341-342,349,351,359,362,369,373-375,377-378,387-388,390,392,394-395,400,409,411,413-414,417,423,425,427,429-431,435-437,439,448,462,464,510,512-517,519-522,524,527,529,531-532,534,538-539,541-543,545-547,550,554,558,560,570,572,577,579,582,586-588,590-593,595-597,599-601,603-605,607,609,611,613,616,618,625,627,632,634,642,644,657,659,670,672,674,676,686,688,690,692,694,696,723,725-728,730-731,738-741,745,747,751-753,755,757,759,772,774,787,789-791,793,838,840,842,844,858,860,865,869,881,883-885,887,889,891,893,895,897,902,906,908,910,920,922-923,930,932-933,936,938-939,942,944,951,955,958,960,964,967,980,983-984,989,991-992,996,1094,1098,1304,1306,1330,1332,1345,1347,1351,1361,1438,1440,1471,1475,1478,1488,1490,1499,1503,1506,1525,1527,1532,1534,1554,1556,1561,1563,1583,1585,1602,1604,1608,1610,1626,1628,1721,1723,1730,1732,1734,1736,1743,1757,1775,1777,1787,1789,1792,1794,1796,1799,1801,1803,1819,1822,1835,1837,1849,1852,1975,1977,1979,1981,1983,1992,1994,2000,2002,2009,2012-2016,2020,2029,2031,2039,2077,2079,2105,2108,2117,2120,2147,2149,2182,2185,2202,2204,2206-2211,2213,2248,2251-2254,2256-2258,2262-2263,2265-2268,2270-2277,2280,2282-2284,2299,2302,2324,2337,2340,2343,2350,2357,2359-2362,2364-2365,2367-2373,2375-2378,2380-2382,2384-2385,2393-2394,2399,2405,2407-2410,2412,2414-2417,2420,2473,2475,2486,2488,2490,2492-2495,2506-2507,2509-2511,2513-2514,2531,2534-2537,2539,2541,2570,2573,2578,2583-2584,2586,2589,2593,2595,2639",
+      "entered": "341,373,429,512,527,586,591,595,599,603,725,2257,2269,2281,2492"
+    },
+    "map/maze_layouts.lua": {
+      "lines": "1,3,5,7,9,12,18,24,35,41,47,51,54-56,58-117,120-122,124,126-127,131,134-135,137-144,147-149,151-153,156-163,166-178,180-186",
+      "entered": "50,130"
+    },
+    "map/object_layout.lua": {
+      "lines": "2-3,6,8-9,11-13,15-16,38,42,46,63,97,102,106,109,111-115,140,143,145-150,152,154,160-161,178,180-181,185,187,245,272,276,278-282,284,291-292,487,506,514,521,547,549-557",
+      "entered": "5,142,184"
+    },
+    "map/static_layout.lua": {
+      "lines": "1,3,5,7-9,11-13,16-21,23,25,27,31-38,41,43,46-48,51-52,55,58,60-63,65-70,72-73,75-78,80-81,85-88,90-91,93-99,101,103,110,112,114,118,120-121,123-126",
+      "entered": "6,40"
+    },
+    "math2d.lua": {
+      "lines": "8-10,26,39,44,62,90,107,127,200,206,271,406,411,413,415-427",
+      "entered": "7"
+    },
+    "mathutil.lua": {
+      "lines": "3,11,14,16,19,21,24,27,30,33,36,39,42-44,46,48,50,52,54,56,58,60,62,70,72,74,76,79,81,83,85,88,90,92,94,132,134,146",
+      "entered": "42"
+    },
+    "physics.lua": {
+      "lines": "4-5,18,23,25,27,30,32,37,39,42,44,47,49,51,55,57-59,62,64,81,83,112,114,137,139,157,159,162,164,166-169,171-175,177,220,222-224,234,236,245",
+      "entered": "55"
+    },
+    "prefabs.lua": {
+      "lines": "1,4,6-12,14,19,21,23,25-29",
+      "entered": "6,25"
+    },
+    "prefabs/globalmapicon.lua": {
+      "lines": "2-6,8,12-13,16,18-19,23,25-27,29-30,33,35-37,39-40,42-43,45,47-48,50-51,53-54,69,85,101,115,118-119,121,123-124,128-130,155,166,171,176,196,210,226,249,258,267,282,420,424-428",
+      "entered": "1,10,23,32,49,117"
+    },
+    "prefabs/inv_rocks.lua": {
+      "lines": "1,3-4,6,10,17,20,22-25,27,29-30,32,34-36,38,40,44-45,47-49,51-52,54-55,57,59-60,62,64-66,68,70,74,76-77,79-80,82",
+      "entered": "19"
+    },
+    "prefabs/inventory_classified.lua": {
+      "lines": "5,11,25,39,51,71,77,87,91,99,133,137,144,151,164,178,189,203,211,223,251,270,287,292,342,373,397,408,424,439,446,470,497,510,556,563,596,604,608,621,627,643,656,669,682,730,756,771,780,789,803,824,836,847,865,879,901,922,946,972,999,1010,1021,1033,1042,1078,1098,1116,1159,1202,1256,1269,1378,1382,1471,1519,1552,1557,1559-1560,1562-1564,1568-1575,1577-1579,1582-1584,1586-1589,1591-1592,1595-1597,1599,1601,1655-1657,1659,1661-1662,1664",
+      "entered": "1556"
+    },
+    "prefabs/inventoryitem_classified.lua": {
+      "lines": "5,15,21,25,31,35,41,47,61,76,89,98,102,111,115,122,129,132-136,148,163,175,178,180-181,183-185,187-192,194-211,213-232,234,236,251,253-258,260-261,263",
+      "entered": "177"
+    },
+    "prefabs/structure_collapse_fx.lua": {
+      "lines": "1,3-4,6,8-13,15-16,18,20,55,59,92-93,95-96",
+      "entered": "61"
+    },
+    "prefabs/tentacle_arm.lua": {
+      "lines": "1,3-4,6-7,9,12,14,18,20-22,24-28,30-31,34-36,38,45,48,51,53,59,62,66,74,84,93,96,98-102,104,106,108-112,115-120,122,124,126,130,132-133,135-142,144,146-150,152-153,155,157-159,161,163-165,167-169,171,173,175-176,178",
+      "entered": "23,33,47,61,95"
+    },
+    "prefabs/tentacle_pillar.lua": {
+      "lines": "1,3-5,7,9-11,14-16,18,20-26,30-32,35-36,38,47,50-54,56,58,63,68-74,84-94,96-102,106,108,110,116,119,123-126,128-129,131,133,141,156,165,173,176-177,179,181-182,184,207-209,212,216,222,225,227-229,232,235,237-239,241,243-244,247-249,255,258-259,265,269,273,289,299,314,317-322,325,327-331,333,337,339-342,344,346-348,350,352,357-360,363-366,369-370,373-374,377,380-381,384-386,391,393-399,401-402,404-406,408,410,412-413,422,424,426,428-429,431-433,441,510,523,539,542-543",
+      "entered": "29,49,57,118,175,224,257,316,324,403"
+    },
+    "prefabs/tentacle_pillar_hole.lua": {
+      "lines": "1,3-6,8,10,12,30,33-35,38,42,57,62,76,81,85,88-89,93,97,101,108,113,120,123-128,131,133-137,139,143,145-146,149-150,152,154-156,158-159,161,166,168,170,175-178,181,183-185,188-192,195-199,203,205-210,212,214-215,217",
+      "entered": "32,87,122,130"
+    },
+    "prefabs/turfs.lua": {
+      "lines": "1,3,6,17,73,75,77-81,83-87",
+      "entered": "8"
+    },
+    "prefabs/weed_defs.lua": {
+      "lines": "3,5,7-10,12-15,18,21-24,26-27,30-31,33-36,38-41,43-46,48-51,55-59,63-68,74,76-77,83,87-89,99,125,127,137,142-143,162,164,170,189,196,203,232,256,258,265,267,270,272-274,276-277,280-281,283-287,289-293,295-299,301,303-310,314-319,323,325,327,329,333,336-339,341",
+      "entered": "17"
+    },
+    "prefabswaps.lua": {
+      "lines": "5-6,10,13-14,16,18,24,26,30,33-38,41-46,50-55,58-62,66-71,74-78,85,88-89,92-93,96-97,100,105,108-110,114,117-119,124,127-128,132,136,139,143-144,147-152,154-155,160,166,233,236-237,241",
+      "entered": "12,87,91,107,126,235"
+    },
+    "recipe.lua": {
+      "lines": "1-3,5,8-9,12-14,16,18-23,25,30,32,37,39-41,43-49,51-52,54-60,62-63,65,67-68,72,74-76,78-79,82,84-87,89-93,95-96,98-99,101-102,104-108,113-117,120-122,124-126,128,131,133-134,136-141,143-144,146-149,151,153-156,158-159,161-164,167-170,174,176,178-181,184-185,187,189,191,193,195,198,200,209,211,217,219,221,223,227,229-231,233,236-237,239-243",
+      "entered": "5,44,55,67,229,239"
+    },
+    "scheduler.lua": {
+      "lines": "1,3-4,7-8,11-12,15-16,19-20,28,30,32,34,42,45-54,56-60,63-65,69,72-75,77,79,81-82,84-85,87,90,92-95,97,99,102,113,116-124,126,141,143,149,151,162,164-165,167,169,179-182,184-186,192-193,196-200,202-204,208,210,213-214,216,218-219,221-222,224,255-256,258,266,269,273-274,276-278,280-284,287-290,292-293,295-301,303-304,306-309,311,313-314,316,320,324-325,338,340,346,348,350,352,354,356,364,366,372,376,384,387,395,397,405,407-410,412-415,417,425,427-430,432,435",
+      "entered": "6,10,45,56,81,116,164,218,268,276,280,295,303,407,427"
+    },
+    "simutil.lua": {
+      "lines": "5,14,16,19,21,24,26,29,31-33,35-36,40,42,45,62,64-72,75-77,79-81,83,85,87,90,92,106,108,111,115-116,138-139,141,143,153,155,157,159-164,168,170-172,174,185,188,199,201,212,214,225,227,231,233,237,239,245,247,266,268-272,274,280,282,289,294,325,330,348,351,367,371,376-378,404,406-407,409-413,415,418,474,476,500,511,513,515,525,527,529,539,541,550,552,558,560,562-563,565,567,573,575,597,599,622,633,635,647,649,659,661,663,673,675,685,688,692,704,707,715,717-718,731,735,737,747,749,757,759,772,776,778,788,790,802,804,817,819,821,831,833,843,845,858,862-867,872-876,880-883,888-894,896,937,939,941,943,945,949-954",
+      "entered": "31,64,79,159,170,268,866,882,949"
+    },
+    "spicedfoods.lua": {
+      "lines": "1,3,7,11,15,17,19-22,25-32,34-35,37-45,47-48,50-53,55-56,60,62,65-67,71,73,75-78,80-81,83",
+      "entered": "25"
+    },
+    "standardcomponents.lua": {
+      "lines": "1-2,4,6,10,12,16,18,44,46,50,52,130,132,140,142,156,158,160-161,164,166,176,178,188,190,200,202,215,217,230,232,245,248-249,251,262,264,275,277,288,290,301,303,314,316,327,329,331,334,336,342,344,350,352,359,361-365,367-368,370,377,379-395,397,409,411,426,428,440,442,451,453,467,469,483,485,499,501,510,512,522,524,540,542,561,563,580,582,596,598,610,612,630,638,640,642,644,647,656,658-670,672,689,691-702,706,723,727,743,745,757,759,769,803,805,816,818,828,836,838,841,843,848,850,863,865,889,893,895,899-900,907,909,914,916,921,923,928,935,974,976,978,980,1002,1004,1024,1026,1029,1031,1041,1046-1047,1051-1053,1062,1072,1084,1086,1090,1092,1096,1098-1102,1104,1108,1110,1114,1116,1119,1121,1125,1127,1131,1167,1169,1184,1186,1201,1204,1224,1226,1230,1232,1235,1246,1248,1253,1255,1260,1263,1298,1301,1314,1317,1330,1332,1335,1337,1340,1342-1345,1365-1366,1368,1372,1380-1381,1417,1419,1431,1433,1438,1440,1469,1471,1483,1519,1521,1529,1538,1540,1551,1555,1563,1565,1584,1588,1603,1607,1609,1614,1616,1624,1630-1631,1635-1636,1640,1644,1677,1681,1685,1696,1725,1727,1764,1768,1774,1776,1799,1818,1822,1829,1843,1848,1850,1857,1859,1928",
+      "entered": "361,379,658,691,1098,1342"
+    },
+    "stategraph.lua": {
+      "lines": "1,3-9,11,13-16,19,21-22,25,27-29,31,33-35,37,39-42,45,47-49,51,53-55,57,59-62,64-65,67-69,71,73,76-78,80,82,85-87,92,98-103,105-107,109-115,118-119,121-126,128-130,132-134,139,142-143,145-146,148-150,152-157,159,171,173,175-181,183,185-191,193-195,197,201,203,207,210-211,213,215-216,218-223,225-229,233,242,245-250,253-258,261-262,264-268,271-272,274-279,282-283,289,294,296-301,306,308-313,318,321-322,324-325,327,329,332-345,347,355,357,371,373,381,383,385,387,390,392-393,396,398-399,401-403,405,428,430,461,463-468,471,473-474,476-480,482,484,487-488,490-492,494,496,498,501,503-522,525,527,529-530,532,538-539,550-556,558-561,563,565,569-570,579-582,584-585,590-591,594,596-600,602,607,609,614,616-618,620,639,641,656-659,661-662,666-667,670-676,683,702,705,709,717,721,731,733-736,738,740,742-743,748-749,752,754-755,757,759,764,767,770,772",
+      "entered": "3,13,27,33,39,47,53,59,76,82,105,109,148,174,184,193,209,214,264,274,332,392,401,463,473,490,529,616,656,661,733"
+    },
+    "stategraphs/SGtentacle_arm.lua": {
+      "lines": "5,7-10,12,14,22-23,28-29,31-32,35-36,38-39,45-50,52-55,57,59-61,64,68-72,75,78,81-82,85-87,90-92,94,96,103-104,107-109,112-115,117,119-123,125-127,130-132,138,140,142-143,145-147,149-150,152-153,155,157,164-165,168-170,176,178,180,186-187,190-192,197,199,201-202,206-208,211-213,215,217-218,220,222-225,228-230,235,237,239,241-242,244,246-247,252,255",
+      "entered": "32,46,63,74,80,89,111,119,210,222"
+    },
+    "stategraphs/commonstates.lua": {
+      "lines": "1,3-4,14,22,24,26,44,46,48,55,57-59,68,70,72,83,85,87,143,155,157-158,162,180,182-183,185,188,190,193,213,234,278,292,294-297,311,313,321,336,342,344,346-348,359,361,363,369-370,381,383,385,388,407,410,454,457,485,490,493,524,527,551,558,565,572,576,578,660,663,665,672,676,678,760,763,765,768,783,789,791,1011,1013,1181,1188,1194,1201,1203,1268,1273,1278,1287,1301,1306,1312,1321,1331,1336,1341,1343-1346,1348,1352,1354,1356-1358,1360,1363,1366-1368,1370,1374,1376,1378-1379,1381,1384,1386,1389,1472,1475,1506,1509-1512,1544,1546,1554,1567,1570-1572,1585,1587,1589,1591-1592,1594,1596,1599,1626,1645,1654,1656,1658,1660,1662,1664,1676,1678,1690,1692,1700,1702,1704,1711,1718,1724,1726,1815,1819,1920,1969,1971,2105,2113,2115,2117,2130,2132,2282,2285,2293,2295,2297,2315,2317,2460,2464,2485,2493,2495,2497,2499,2517,2521,2636,2657,2745,2747,2881,2888-2889,2891,2899,2905,2907,2909,2911,2920,2923,2952,2962,2964,2966,2968,3010,3018,3020,3022,3024,3119,3150,3156,3158,3160,3162,3164,3166,3191-3192,3195-3196,3202-3203,3205-3206,3208,3210,3218-3219,3232,3234,3454",
+      "entered": "57,346,1343,1509"
+    },
+    "techtree.lua": {
+      "lines": "1,3,5-44,46,49-61,64,66-69,71,74-79,81,83-85,87-92",
+      "entered": "73"
+    },
+    "tilemanager.lua": {
+      "lines": "1-3,5,7,10-11,13-15,17,19-21,24-26,29,32-34,37,40-42,45,48-51,60,82,84,86-89,93-94,96-98,100-106,109-110,112-115,118,120-121,124,126,129-134,137,139-141,145,148-151,153,155,157-159,161-162,164,166,168-169,171-172,174-175,177-178,180,182,184,186,188,190,193,196-197,199,202,205-206,208,210,215,220,225,230,246,257,262,267,276,286,290,294,296-297,299-303,305-307,309-312",
+      "entered": "9,23,31,39,47,92,108,117,128,147"
+    },
+    "translator.lua": {
+      "lines": "11-12,14-16,18-19,22,24,49,60,67,138,144,151,153,160,166,180,182,197,219,222,225,228",
+      "entered": "14"
+    },
+    "tuning.lua": {
+      "lines": "1,3-5,7,12,14-16,19-20,22-24,27-29,31-35,37-41,43,47,49-50,52,54,56-58,60,62-66,68-70,72-76,78-79,81-85,87-88,90-91,93,95,97-100,102-103,105-106,108-112,114,116,118-122,124-125,128-133,135-140,143-145,147-149,151-153,155-189,191-192,194-196,198-200,202-203,205,207-209,211-212,214-217,219-221,223,225-226,228,230,232-235,237,239-245,248,250-251,254-255,257,259-261,263,267,270-274,276-282,284,294,296,298-300,302-305,307-309,311-314,316-318,320,322,324-332,334-335,337-338,340-342,344,346-347,349-350,352-381,384-396,398-399,402-404,406-408,410-412,414-419,421,423-427,429-431,433,435-437,439-447,449-455,457,459-461,463-464,466-468,470-474,476-477,479-480,482-485,487-489,496-501,503-504,506-508,510-512,514-523,525,527-531,533-537,539-544,546-551,553-563,565-568,570-573,575-588,590-591,593-600,602-608,610-617,619-625,627-635,637-638,640-645,647-651,653-657,659-660,662-673,675,677-685,687,689-695,697-702,704-707,709-717,719,721-722,724,726-730,732-734,736-741,743-748,750-754,756-759,761-763,765,767-769,771-783,785-786,788-792,794-811,813-824,826-830,832-836,838-843,845-853,855-866,868,870-873,875-878,880-897,899-912,914-921,923,925-930,932-939,941-945,947-948,950-951,953-957,959-967,969-977,979-981,983-985,987-995,997-1000,1002-1005,1007-1015,1017-1018,1020-1027,1029-1030,1032-1037,1039-1047,1049-1052,1054-1059,1061-1063,1065-1069,1071-1072,1074-1081,1083-1089,1091-1101,1103-1108,1110-1111,1113-1126,1128-1132,1134-1146,1148-1164,1166-1178,1180-1181,1183,1185-1189,1191-1199,1201,1203-1207,1209-1212,1214-1220,1222-1238,1240-1247,1249-1251,1253-1254,1256-1257,1259-1262,1264-1267,1269,1271-1274,1276-1279,1281-1283,1285-1287,1289-1291,1293-1295,1297-1299,1301-1303,1305-1307,1309-1311,1313-1315,1317-1319,1321-1323,1325-1327,1329-1331,1333-1336,1338-1341,1343-1346,1348-1351,1353-1356,1358-1361,1363-1366,1368-1371,1373-1376,1378-1380,1382-1384,1386-1388,1390-1392,1394-1396,1398-1400,1402-1404,1406-1417,1419-1424,1426-1428,1430-1432,1434-1436,1438-1441,1443-1445,1447-1449,1451-1455,1457-1459,1461-1463,1465-1467,1469-1471,1473-1475,1477-1480,1482-1483,1485-1488,1490-1497,1499-1505,1507,1509-1512,1514-1517,1519-1522,1524-1530,1532-1536,1538-1540,1542-1544,1546-1554,1556-1565,1567-1570,1572-1575,1577-1578,1580-1581,1583,1585-1593,1595,1597-1605,1607,1609-1619,1621,1623-1633,1635-1638,1640-1643,1645-1648,1650,1652-1654,1656-1657,1659-1660,1662-1664,1666-1668,1670-1672,1674-1675,1677-1678,1680,1682-1687,1689-1692,1694,1696-1698,1700-1702,1704,1706-1709,1711-1714,1716-1717,1719-1720,1722-1724,1726,1728-1729,1731-1733,1735-1742,1744-1746,1748-1751,1753-1759,1761-1763,1765-1770,1772,1774-1781,1783-1786,1788-1791,1793,1795,1797-1802,1804-1806,1808-1810,1812-1814,1816-1817,1819-1821,1823-1824,1826-1844,1846-1847,1849-1850,1852-1854,1856,1858-1859,1861-1866,1868-1874,1876-1878,1880-1881,1883-1884,1886-1897,1900-1909,1912-1919,1921-1923,1925-1928,1930-1932,1934-1937,1939-1942,1944-1948,1951-1953,1955,1957-1963,1965-2000,2002-2004,2006-2008,2010-2020,2022,2024-2026,2028,2030-2039,2041-2047,2049-2050,2052-2060,2062-2065,2067-2074,2077-2082,2084-2097,2099-2100,2102-2103,2105,2107-2111,2113-2117,2120-2121,2123-2124,2126-2132,2134-2135,2137-2138,2140-2141,2143-2144,2146-2147,2149-2151,2153-2157,2159-2162,2164-2166,2168-2170,2172-2174,2176-2177,2179-2180,2182-2183,2185-2187,2189-2190,2192,2194-2195,2197-2198,2200,2202-2204,2206-2209,2211-2212,2214-2220,2222-2228,2230,2232-2234,2236-2240,2242-2243,2245-2246,2248-2255,2257-2265,2268-2274,2276-2277,2279-2280,2283,2285-2286,2288-2293,2295-2299,2301,2303-2313,2315-2316,2318-2319,2322-2326,2329-2333,2335-2341,2343,2345,2347-2351,2353-2356,2358-2360,2362-2365,2367-2370,2372,2374-2375,2377,2379-2393,2395-2397,2399-2415,2417-2424,2426-2431,2433-2435,2437-2441,2443-2450,2453,2455-2460,2462-2467,2469-2474,2476-2481,2483-2487,2489-2493,2495-2499,2501-2506,2508-2512,2514-2517,2519-2523,2525-2528,2530-2534,2536-2542,2544-2545,2547-2549,2551-2556,2558-2562,2564-2575,2577-2578,2580-2581,2583-2585,2587,2589-2590,2592-2593,2595,2597-2603,2605-2608,2610-2612,2614-2619,2621-2624,2626-2627,2629-2633,2635-2636,2638-2641,2643-2644,2646-2652,2654-2656,2658-2677,2679-2681,2683-2688,2690-2692,2694-2697,2699,2701-2705,2707-2711,2713-2715,2717-2719,2721-2722,2724-2730,2732-2734,2736-2742,2744-2746,2748-2751,2753-2759,2761,2763-2764,2766-2773,2775-2779,2781,2783-2788,2791-2797,2801,2804-2807,2809-2826,2828-2830,2832-2834,2836,2838-2841,2843-2846,2848-2850,2852,2855-2858,2860,2862,2866-2871,2873-2884,2886-2893,2895-2896,2898-2902,2904-2907,2910-2916,2918-2929,2931,2933-2936,2938-2941,2943-2951,2953-2956,2958-2963,2965-2971,2973-2997,2999-3001,3003-3015,3017,3019,3021-3032,3034-3036,3038,3040-3043,3045-3048,3050,3052-3056,3058-3064,3066-3072,3074-3076,3078-3080,3082-3085,3087-3089,3091-3096,3099,3101-3102,3104-3106,3108-3109,3111-3117,3119-3121,3123-3124,3126,3128-3133,3135-3143,3145-3153,3155-3163,3165,3167-3171,3173,3175-3176,3178-3196,3198-3202,3204-3208,3210-3214,3216-3220,3222-3226,3228,3230-3231,3233,3235-3239,3241-3242,3244,3246-3248,3250,3252-3257,3259,3261-3263,3265-3272,3274-3282,3284-3294,3296-3297,3299-3300,3302-3306,3308-3310,3312-3315,3317,3319-3320,3322-3326,3328-3336,3338-3342,3344,3346,3348-3353,3355-3360,3362-3367,3369-3370,3372,3374-3382,3384,3386-3392,3394-3397,3399,3401-3403,3405-3407,3409-3411,3413-3418,3420-3423,3425-3426,3428-3432,3434,3436-3455,3457,3459,3461-3480,3482,3484-3504,3506-3526,3528-3530,3532,3534-3535,3537-3541,3543,3545-3549,3551,3554,3556,3558-3577,3579,3581,3583-3585,3587-3591,3593,3595-3605,3607,3609-3622,3624-3627,3629-3630,3632-3634,3636-3642,3644,3646-3653,3655,3657-3658,3660-3672,3675-3677,3679-3680,3684-3707,3709-3713,3715-3719,3721-3724,3726-3729,3731-3737,3739,3741-3743,3745-3747,3749-3750,3752-3754,3756-3757,3759-3763,3765-3766,3769-3782,3784-3791,3793-3794,3796-3797,3799-3804,3806-3809,3811-3813,3815,3817-3818,3820-3828,3830-3834,3838,3840,3842-3844,3846-3849,3851-3853,3855,3857-3863,3865,3867-3871,3873-3877,3879-3888,3893-3902,3905,3907-3916,3918,3920-3922,3924-3926,3928-3930,3932-3935,3937-3941,3943-3944,3946-3947,3949-3957,3959,3961-3963,3965-3966,3968-3970,3972,3974-3980,3982-3983,3985-3987,3989-3991,3993-3994,3996,3998-3999,4002,4004,4006-4008,4010-4011,4013-4015,4017,4019-4025,4027-4028,4030-4032,4034-4036,4038-4039,4041-4042,4045-4051,4053-4057,4059,4061-4063,4065,4067,4069-4076,4078-4080,4082-4085,4087,4089,4091,4093-4097,4099-4100,4102-4103,4105,4107-4109,4111,4113-4116,4118-4121,4124,4126-4129,4131,4133-4136,4139,4141-4144,4146-4148,4150-4152,4154-4155,4157,4159-4162,4164,4166-4167,4169-4181,4183-4184,4186-4188,4190-4193,4195-4202,4204-4207,4209,4211,4213-4219,4221,4223-4229,4231,4233-4239,4241,4243-4250,4252,4254,4256-4260,4262,4264,4266-4269,4271,4273-4276,4278-4280,4282,4284,4286-4287,4289,4291-4292,4294,4296-4299,4301,4303-4306,4308,4310-4312,4314-4317,4319,4321,4323-4326,4328,4330,4332-4336,4338,4340-4344,4346,4348-4352,4354,4356-4358,4360,4365-4366,4368,4370-4374,4376,4378-4382,4384,4386-4388,4390,4393-4395,4397,4399-4403,4405,4407-4408,4410,4412-4413,4415,4417-4422,4424,4426-4429,4431-4432,4434-4435,4437-4441,4444-4448,4451-4454,4456-4457,4459,4461-4462,4464-4465,4467-4468,4470-4471,4473-4475,4477-4478,4480-4482,4484-4485,4487-4491,4493,4495-4498,4500,4502-4504,4506,4508-4509,4511-4512,4514-4518,4520-4523,4525-4526,4528,4530-4544,4546-4547,4550-4570,4573-4575,4577-4591,4593,4595-4596,4598-4601,4603-4605,4607-4608,4610-4614,4616-4622,4625-4631,4634,4636,4638,4640-4645,4647-4649,4652-4654,4656-4659,4661-4670,4672-4679,4682-4686,4689-4695,4698-4700,4702-4704,4706,4708-4717,4719-4720,4722-4724,4726-4729,4731-4732,4734-4740,4742-4743,4745-4748,4750-4755,4757-4758,4760-4765,4767-4770,4773,4775,4777-4781,4783-4788,4790-4797,4799,4801-4808,4810-4816,4818,4820-4822,4824-4826,4828-4833,4835-4836,4838-4840,4842,4844-4846,4848-4849,4851-4853,4855-4857,4859,4861-4863,4865,4867-4868,4870,4872,4875-4876,4878-4889,4891-4900,4902-4904,4906-4910,4912-4913,4915-4918,4920-4921,4923,4925-4929,4931,4933-4940,4942-4945,4947-4949,4951,4953-4955,4957-4959,4961-4964,4966,4968-4970,4973-4974,4976-4982,4984-4986,4988,4990-4991,4993,4995-4996,4998-5000,5002-5004,5006-5009,5011-5013,5015,5018-5019,5021-5022,5024-5025,5027-5028,5030-5032,5034-5035,5037-5039,5041-5043,5045-5047,5049-5051,5053-5055,5058-5059,5061-5062,5064-5072,5074-5077,5079-5087,5089,5091-5095,5097,5099-5101,5103-5107,5109-5111,5113,5115-5125,5127,5129-5137,5139-5141,5143-5159,5161-5165,5167-5172,5174-5175,5179-5182,5184,5186,5188-5193,5195-5204,5208,5210-5212,5214-5216,5218,5220-5222,5224,5226-5231,5233,5235-5242,5244-5246,5248-5253,5255-5256,5258,5260-5264,5266,5268-5270,5272-5273,5275-5277,5279-5281,5283-5284,5286,5288-5291,5293-5294,5296-5302,5304-5306,5308-5310,5312-5315,5317,5319-5322,5324-5326,5328-5330,5332-5334,5336-5337,5339-5343,5345-5346,5350-5362,5364-5365,5367-5369,5371-5372,5374-5382,5384-5386,5388-5391,5394-5401,5403,5405,5407-5409,5411-5422,5424-5426,5429-5434,5436,5438-5442,5444,5446,5448-5451,5453-5459,5462-5467,5470,5472-5474,5476-5478,5480,5482-5484,5486-5489,5491-5493,5495-5500,5502-5508,5510,5512-5514,5516-5517,5519-5520,5522,5524-5528,5530,5532-5533,5535-5536,5538-5539,5541,5543-5549,5551-5554,5556,5558-5562,5564,5566-5571,5573,5575,5577,5579-5582,5584,5586-5589,5591-5592,5594,5596,5598-5600,5602,5604,5606-5613,5615,5617,5619,5621-5622,5626-5627,5629,5631,5633-5643,5646,5648-5658,5660-5662,5664,5666-5671,5673,5675-5680,5682-5683,5685-5686,5688,5690-5694,5696-5697,5699,5701-5704,5706-5710,5712-5715,5717-5719,5721,5723-5732,5734,5736-5740,5742-5757,5760,5762-5766,5768,5770-5771,5773,5776-5777,5779-5780,5782-5785,5787-5789,5791-5797,5799,5801,5803-5808,5810-5811,5813,5815-5817,5819-5821,5823,5825-5826,5828,5830-5831,5833,5835-5837,5839-5840,5842-5844,5846-5848,5850-5852,5854-5856,5858-5859,5861,5863-5865,5867-5869,5871-5873,5875-5877,5879-5881,5883-5887,5889-5891,5893,5895,5897,5899-5901,5903,5912-5927,5929-5936,5939-5940,5942-5943,5945-5946,5948-5949,5951-5955,5957,5960-5962,5964,5966,5968-5972,5974,5976,5978-5983,5985-5986,5988-5990,5992-5993,5995,5997-6005,6007,6009-6010,6012-6013,6015-6020,6022-6023,6025-6027,6029-6030,6032,6034,6036-6037,6039-6043,6045,6047,6049-6050,6052-6057,6059-6062,6064-6068,6070-6073,6075-6076,6078-6081,6083-6088,6090-6093,6095-6103,6105-6106,6108-6109,6111-6112,6114-6130,6132-6136,6138-6143,6145-6151,6153-6155,6157-6158,6160-6165,6168,6170-6182,6184-6200,6202-6226,6228,6230-6233,6235-6237,6239-6240,6242-6251,6253-6254,6256,6258,6260,6262-6264,6266-6267,6269-6271,6273,6275-6276,6278-6281,6283-6284,6286-6287,6289-6294,6296-6297,6299-6302,6304-6305,6307-6308,6310,6312,6315-6322,6324-6334,6336-6349,6352-6354,6356-6358,6360-6363,6365-6366,6368,6370-6374,6376,6378-6379,6381,6383,6386-6387,6389-6390,6392-6410,6412-6416,6418-6423,6425,6428-6431,6433-6436,6438-6442,6445-6448,6450-6453,6455-6459,6461,6463-6466,6469-6470,6472-6476,6478-6479,6481-6484,6486-6488,6490-6493,6495-6497,6500-6501,6503,6505-6508,6510,6512-6520,6522-6524,6526,6528-6529,6531-6536,6538,6540,6542-6546,6548-6551,6553-6556,6558,6560-6563,6565-6568,6570-6573,6575-6578,6580-6583,6585-6589,6591,6593-6596,6598,6601-6606,6608-6610,6612-6615,6617,6619,6621-6622,6624,6626-6627,6629,6631-6632,6634-6635,6637-6638,6640,6642,6644-6645,6648-6652,6654-6655,6657,6659-6666,6668-6670,6672-6677,6679-6680,6682,6686-6687,6690-6694,6696-6702,6704-6712,6714-6718,6720-6721,6723-6724,6726,6728-6729,6731-6732,6734,6736-6740,6742-6747,6749,6751-6753,6755-6756,6758-6759,6761-6764,6766-6767,6769,6771-6775,6777,6779-6781,6783-6787,6789-6808,6810,6812-6816,6818-6820,6822-6827,6830-6833,6835-6836,6838,6840-6841,6843-6846,6848,6850,6852-6854,6856-6857,6859,6861,6863,6865-6869,6871-6873,6876-6881,6883-6888,6890-6895,6898-6906,6908-6910,6912,6914,6917,6919,6921-6923,6925,6927-6928,6931-6933,6935-6952,6954-6955,6957,6959-6968,6970-6973,6975-6984,6986-6987,6989,6991-6992,6994-7003,7005-7006,7008-7010,7012-7013,7015-7018,7020-7021,7023-7027,7029-7036,7039-7053,7055,7058-7059,7061-7064,7066,7068-7071,7073,7075,7077-7079,7082-7084,7087-7089,7092-7094,7097-7100,7102,7104-7106,7108,7111-7113,7115,7117,7119,7121-7124,7126-7129,7131-7134,7136-7137,7139-7140,7142-7145,7147-7151,7153-7155,7157-7158,7160-7163,7165-7166,7168-7169,7171-7175,7177,7179-7183,7185-7186,7188-7189,7191-7192,7194-7196,7199-7201,7204-7205,7207-7210,7212-7214,7216-7217,7219-7220,7222,7224-7225,7227,7229-7230,7232,7234-7235,7237-7239,7241-7244,7246,7248-7251,7253-7255,7257-7259,7261,7263-7264,7266-7267,7269-7270,7272-7273,7275-7276,7278-7284,7286-7287,7289-7292,7294-7295,7297,7299,7301-7304,7306-7307,7309,7311-7314,7316,7318-7322,7324-7328,7330,7332,7334,7336-7338,7340-7342,7344-7346,7348,7361,7364-7367,7369,7371-7372,7374-7377,7382-7384,7386-7387,7389-7391,7393,7395,7397-7401,7403,7405-7409,7411,7413,7415-7416,7418-7419,7421-7423,7425-7426,7428,7430,7432,7434,7436,7439,7441-7442,7444,7446-7448,7450-7458,7460,7462,7464-7466,7468-7469,7471,7473-7474,7476,7478-7479,7481-7484,7486,7488,7490-7491,7493-7496,7498-7505,7508-7510,7512-7518,7521-7530,7532-7534,7538,7542-7543,7545-7547,7549-7553,7555,7558-7565,7567,7570-7572,7574-7579,7581-7584,7587-7588,7591-7592,7594-7596,7598-7600,7602-7603,7607-7611,7613-7614,7616,7618-7622,7624-7629,7631-7635,7638-7640,7642-7648,7650,7652-7665,7667-7685,7689-7697,7700-7709,7711-7714,7716-7723,7725-7734,7736-7741,7743-7755,7757-7758,7760-7770,7772-7773,7775,7777-7780,7782-7785,7788,7791-7796,7799-7804,7806-7807,7809-7811,7813-7814,7816-7817,7819-7822,7824-7827,7829-7831,7833,7835-7838,7840-7846,7848-7850,7854-7856,7858,7860-7863,7865,7867,7869-7871,7873-7874,7876-7877,7879,7881,7883-7885,7887-7888,7890-7892,7894-7896,7898-7905,7907-7911,7913-7915,7919-7925,7927-7931,7933-7934,7936-7937,7939,7941-7946,7948-7949,7951-7961,7963-7971,7973-7978,7980-7981,7983-7984,7986,7988-7996,7998,8000-8002,8004-8008,8010,8012-8017,8019-8036,8038,8040-8046,8048-8049,8052-8054,8056-8059,8061-8063,8066-8068,8070-8073,8075-8076,8078-8079,8081,8083-8084,8088-8090,8092-8093,8095-8101,8103-8104,8106-8109,8111,8113-8116,8118-8121,8123-8124,8126-8127,8129-8135,8137-8138,8140-8141,8143-8145,8147,8149-8151,8153,8155-8156,8158,8161-8162,8164,8167-8170,8173-8174,8176,8178-8187,8189-8190,8192-8193,8197-8198,8200-8201,8203,8205-8206,8208-8219,8221-8223,8225-8226,8228-8233,8235-8239,8241-8246,8250-8251,8253-8263,8265-8269,8271,8273-8277,8279-8282,8284,8286-8287,8289-8290,8292,8294-8298,8300,8302-8303,8305-8306,8308-8309,8311-8316,8318-8320,8322-8324,8326-8327,8329-8330,8332-8333,8335-8336,8338-8348,8350-8360,8362-8364,8366-8372,8374-8377,8380-8391,8393-8404,8406-8413,8415-8416,8418-8421,8423-8429,8431-8432,8435-8439,8441,8443,8445-8449,8451-8455,8457-8461,8463-8466,8468-8469,8471-8478,8480-8484,8486,8488-8495,8497-8500,8503-8512,8515-8534,8537-8547,8550-8552,8555-8561,8563,8566-8568,8570-8571,8573-8575,8577,8579-8580,8582,8584-8589,8592,8594-8597,8599-8603,8605,8607-8610,8613-8615,8618,8620-8623,8625-8627,8629,8631-8635,8637-8643,8645-8646,8648-8650,8652-8654,8656,8658-8660,8662-8663,8665-8666,8668,8670,8672-8673,8676-8677,8680-8686,8688-8691,8693-8695,8697-8706,8708-8710,8712-8713,8715-8721,8723-8724,8726-8728,8730-8735,8737-8739,8741-8747,8749-8751,8753,8755-8758,8760-8766,8768-8769,8771-8776,8778-8784,8786-8787,8790-8801,8804-8806,8808-8810,8812-8815,8817-8820,8822-8827,8829-8833,8835,8837-8838,8840-8845,8847-8849,8851-8854,8856-8857,8859,8861,8863-8871,8873-8877,8879-8880,8882,8884-8885,8887,8889-8891,8893-8903,8905,8907-8908,8910-8912,8914-8917,8921-8922,8924-8925,8927-8929,8931-8934,8936,8938-8939,8941-8942,8944,8946,8948,8950,8952-8958,8960-8961,8964-8968,8970,8972-8975,8977-8990,8992,8994-8999,9001-9005,9007-9008,9010-9011,9013-9027,9029-9033,9035-9036,9038-9039,9041-9045,9047-9050,9052,9054-9056,9058-9059,9061,9063,9069-9071,9074-9075,9077,9079,9081-9086,9088,9090-9095,9097-9098,9100-9101,9103-9104,9107-9108,9110,9112-9113,9115-9117,9119-9128,9130,9132-9136,9138,9142,9144-9145,9147,9149,9151-9153,9155-9160,9162-9163,9165-9167,9169-9171,9173-9175,9177-9179,9181-9183,9185-9186,9188-9189,9191-9193,9195-9198,9201,9203-9207,9209-9211,9213-9215,9217-9218,9220-9221,9223-9224,9226-9227,9229-9230,9232-9233,9235-9236,9238-9240,9242-9243,9245-9246,9248,9250-9252,9254-9257,9259,9261,9263-9264,9266-9269,9271-9275,9277,9279-9282,9284,9288-9289,9291-9300,9302-9303,9305,9307-9312,9314-9315,9317-9318,9320-9321,9323-9324,9326-9327,9329-9330,9332-9339,9341-9342,9344-9354,9356-9358,9360-9362,9365-9367,9369,9371-9372,9374,9376,9378,9380-9381,9383,9385,9387-9389,9391,9393-9396,9398,9400,9402,9404,9406,9408-9409,9411,9413-9414,9416,9418,9420-9421,9423,9425,9427,9429,9431-9434,9436-9437,9442-9443,9445-9447,9449,9451,9453,9455,9457,9459-9463,9465,9467-9470,9472-9482,9484-9486,9488-9489,9493,9495-9496,9498-9500,9502-9513,9523-9528,9530-9533,9536-9547,9549,9551-9561,9563-9564,9566-9573,9575,9577,9579-9580,9583-9584,9586-9587,9589,9591-9594,9596-9598,9600-9608,9612-9613,9615-9621,9623-9624,9626,9628-9631,9633,9635-9636,9638-9639,9641,9643-9664,9666-9672,9674-9675,9677-9679,9681-9685,9687-9690,9692-9693,9695,9697-9700,9702-9703,9705-9707,9711-9712,9714-9735,9737-9740,9742-9750,9752-9771,9773-9780,9782,9784-9790,9793-9798,9800-9803,9805-9809,9811-9812,9814-9820,9823-9833,9835-9838,9840-9844,9847-9855,9858-9869,9872-9875,9877-9893,9895-9897,9899-9903,9905-9908,9910-9913,9915-9918,9920,9922-9923,9925-9926,9928,9931,9936-9937,9943,9945,9947",
+      "entered": "14"
+    },
+    "update.lua": {
+      "lines": "33,138,140,142,147,149,156,158-159,161,163-164,166,168-169,220,222,224-225,227,229,231-232,238-240,242,244,249-250,252-253,255-257,259,261-262,265,268,270-274,277,284,286-289,291-293,296,298,301,357",
+      "entered": "224"
+    },
+    "util.lua": {
+      "lines": "1,18,20,31,33,49,51,71,73-78,83,95,99,105,110,119,121-122,124-125,128-130,133,142,145,151,154,163,169-172,174-175,177-183,185,191,193,200,202,209,213-214,216,218-220,223,233,238-242,246,249-254,256-257,259,278,281,297,301,310,312,320,323-329,332-333,336,344,347,356,359-364,366-369,372,388,391,398,401,409,412,420,424,456,464,482,484,500,504-506,508-511,513-514,526,528,530,532,545,547-549,551,553,555,563,565-567,574,576,578,580-581,583,588,590,598,601,608-612,622,625-628,631-633,635-636,638-640,642-645,647-649,651-652,656,672,691,693-696,706,708,721,731,733,744,746,763,765,781,785,788,791,793,796,799,804,810,816,819,842,844,846,848,850,853,858,860,864,866,873,875,881,883,890,892,904,906-907,909-911,914-922,939,941,943,946-952,956-957,959,965,968,971,973,1025,1031,1036,1041,1043,1050,1058,1060,1064,1067,1076,1079,1091,1093,1099,1101,1114,1121,1131,1133,1135,1137,1142,1144,1153,1159,1162,1164,1176,1178,1200,1202,1204,1206,1208,1210,1213,1215,1222,1224,1269,1271-1275,1277-1279,1281,1326,1329,1344,1346,1365,1367,1382,1384,1412,1414,1426,1428,1432,1434,1439,1441,1443,1445,1447,1449,1451,1456,1472,1475,1490,1492,1513,1516,1523,1525-1527,1529,1531,1542,1544,1563,1569-1574,1578,1581,1584,1586,1589,1591,1593,1597,1599,1603,1605,1618,1621-1628,1630,1635,1637,1639-1640,1643-1645,1650-1651,1655-1657,1660,1663-1664,1667,1671,1673,1677,1679,1683,1685,1688,1690,1693,1695,1697,1699,1701,1703,1712,1714,1716,1718,1724,1726,1735,1739,1752,1760,1768,1770,1777,1779,1781,1784-1785,1799-1800,1812-1813,1875,1883,1891,1896,1899,1958-1959,1963,1968,1974,1976,1979,1981,1991,1993,2000",
+      "entered": "73,76,121,169,177,212,218,238,249,323,359,504,547,555,587,624,631,638,647,906,908,946,1271,1621,1630,1660"
+    },
+    "util/sourcemodifierlist.lua": {
+      "lines": "8-9,12-15,17-18,21-23,25,27,29,31,33,35,38-40,42,44,47,58,64,99,103,122,124,135,139,151,155,165,169,178,180,182,185",
+      "entered": "8,38"
+    },
+    "vector3.lua": {
+      "lines": "1,3-5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,37,39,41,43,45,47,49,51,53,55,57,59,61,63,71,73,75,77,80,82-84,86,88,90,102,104,107",
+      "entered": "3,82"
+    },
+    "versioning.lua": {
+      "lines": "1-4,7-9,11-13,15-17,20-22,24-67,76-80,82",
+      "entered": "10"
+    },
+    "worldtiledefs.lua": {
+      "lines": "1,3,6-9,11-13,15-21,23-28,30-35,37-47,49,51-56,59,61-62,66,68,71,79,81-87,89,202,204,207,210-219",
+      "entered": "7,11,14,50"
+    }
+  }
 }

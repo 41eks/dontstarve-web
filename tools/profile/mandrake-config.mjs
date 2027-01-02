@@ -13,6 +13,7 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 /**
  * prefabs/mandrake_inactive.lua returns `mandrake` (rawfn) and `cookedmandrake` (cookedfn), both from commonfn. Only
@@ -22,6 +23,11 @@ const instance = 'ItemEntity';
 const master = (name, seed, options = {}) => ({ name, master: true, seed, ...options });
 const profile = {
   file: 'prefabs/mandrake_inactive.lua',
+  scenes: standardScenes('mandrake', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/mandrake_inactive.lua', 'prefabs/ash.lua'],
+    animations: { mandrake: ['mandrake.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     // oneaten_raw and oncooked play the death sound on the eater (the cooker here) and schedule its doareasleep half a

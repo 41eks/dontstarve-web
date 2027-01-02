@@ -61,6 +61,9 @@ import { SpawnPrefab } from './SpawnPrefab';
 
 type BunnymanWorld = Pick<PrefabWorldContext, 'physics'> & FootstepWorld & {};
 const LENGTHS = new Map(Object.entries(CONFIG.clipSeconds));
+const FRAME_RATES = new Map(
+  Object.values(CONFIG.clips).map(clip => [clip.name, clip.frames / CONFIG.clipSeconds[clip.name]] as const),
+);
 const normalArchive = `${CONFIG.build}.zip`;
 const beardArchive = `${CONFIG.override[2]}.zip`;
 export class BunnymanInstance extends PrefabInstance {
@@ -134,8 +137,11 @@ function CreateBrainWorld(cycle: ReadonlySignal<WorldPhase>): BrainWorld {
 function DoShadowFx(inst: BunnymanInstance, isnightmare: boolean) {
   SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(1.2, 1.2, 1.2);
   if (!isnightmare) {
-    // Not ported (Lua 47-55): platform local-space attachment, platform lifecycle.
-    SpawnPrefab('shadow_despawn', inst.getPosition());
+    const fx = SpawnPrefab('shadow_despawn', inst.getPosition());
+    // Lua 58-65: entity:SetParent(platform) moves the fx with the platform, and it stays where it is once that is removed.
+    if (fx) {
+      inst.GetCurrentPlatform()?.AddPlatformFollower(fx);
+    }
   }
 }
 // Lua 61-68
@@ -241,8 +247,8 @@ function ShouldAcceptItem(inst: BunnymanInstance, item: ItemEntity): boolean {
   );
 }
 // Lua 161-206
-function OnGetItemFromPlayer(inst: BunnymanInstance, giver: unknown, item: ItemEntity) {
-  const { inventory, combat, sleeper } = inst.components;
+function OnGetItemFromPlayer(inst: BunnymanInstance, giver: PrefabInstance, item: ItemEntity) {
+  const { inventory, combat, follower, sleeper } = inst.components;
   if (item.components.edible) {
     // conventions-allow prefab-id-branch: carrot is the source loyalty food.
     if (
@@ -251,10 +257,18 @@ function OnGetItemFromPlayer(inst: BunnymanInstance, giver: unknown, item: ItemE
         (item.isRemoved &&
           inventory.GetItems().some(obj => obj.prefab === item.prefab && obj.components.stackable.stacksize > 1)))
     ) {
-      if (giver instanceof PrefabInstance && combat.TargetIs(giver)) {
+      if (combat.TargetIs(giver)) {
         combat.SetTarget(undefined);
+      } else if (giver.components.leader !== undefined) {
+        // Not ported (Lua 184): giver.components.minigame_participator; there are no minigames.
+        giver.PushEvent('makefriend');
+        giver.components.leader.AddFollower(inst);
+        follower.AddLoyaltyTime(
+          giver.hasTag('polite')
+            ? CONFIG.tuning.RABBIT_CARROT_LOYALTY + CONFIG.tuning.RABBIT_POLITENESS_LOYALTY_BONUS
+            : CONFIG.tuning.RABBIT_CARROT_LOYALTY,
+        );
       }
-      // Not ported (Lua 183-194): leader:AddFollower, minigame_participator and timed loyalty.
     }
     if (sleeper.IsAsleep()) {
       sleeper.WakeUp();
@@ -401,7 +415,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   }
   inst.AnimState.SetBank(CONFIG.bank);
   inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
-  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name));
+  inst.animstate = new AnimPlayback(LENGTHS, name => inst.PushEvent(name), FRAME_RATES);
   inst.AnimState.BindPlayback(inst.animstate);
   inst.onRemove(() => inst.animstate.dispose());
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
@@ -465,7 +479,7 @@ function fn(world: BunnymanWorld, position: ReadonlyVector3, sprites: SpriteReso
   trader.SetAcceptTest((_, item) => item instanceof ItemEntity && ShouldAcceptItem(inst, item));
   trader.SetOnAccept((_, giver, item) => {
     if (item instanceof ItemEntity) {
-      OnGetItemFromPlayer(inst, giver, item);
+      OnGetItemFromPlayer(inst, giver as PrefabInstance, item);
     }
   });
   trader.SetOnRefuse(() => OnRefuseItem(inst));

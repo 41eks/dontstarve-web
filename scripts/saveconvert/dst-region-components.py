@@ -700,6 +700,17 @@ def herd(max_members):
     return rule
 
 
+def mood(value, context):
+    """Mood:OnSave: whether it is in the mood, the days left over the world setting's multiplier, and its seasons."""
+    state = table(value, context, 'mood', ('inmood', 'daysleft', 'moodseasons', 'version'), ('inmood', 'daysleft'))
+    seasons = state.get('moodseasons', [])
+    if type(state['inmood']) is not bool or not in_range(state['daysleft'], -1, 20) \
+            or state.get('version', 2) != 2 or not isinstance(seasons, list) \
+            or set(seasons) - {'autumn', 'winter', 'spring', 'summer'}:
+        context.fail('mood', value)
+    context.write('mood', dict(state))
+
+
 def spell_targets(value, context):
     """book_horticulture_spell's OnSave: the source GUIDs of the plants left to grow. Those outside the import are
     dropped, as its OnLoadPostPass skips them."""

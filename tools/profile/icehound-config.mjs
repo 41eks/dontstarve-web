@@ -18,6 +18,7 @@ import {
   typeImports,
   waterClips,
 } from './hound-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const { master, replay } = houndScenarios('icehound', ['amphibiouscreature', 'embarker']);
 const meat = { id: 'meat', position: [2, 0, 0], tags: ['edible_MEAT'], food: true, noncombat: true };
@@ -27,6 +28,28 @@ const HAUNT_PREFABS = ['firehound', 'hound'];
 
 const profile = {
   file: 'prefabs/hound.lua',
+  scenes: standardScenes('icehound', {
+    chains: ['combat', 'ignite'],
+    prefabFiles: [
+      'prefabs/hound.lua',
+      'prefabs/meats.lua',
+      'prefabs/houndstooth.lua',
+      'prefabs/gem.lua',
+      'prefabs/shatter.lua',
+    ],
+    animations: {
+      hound: ['hound_basic.zip'],
+      monstermeat: ['meat_monster.zip'],
+      houndstooth: ['hounds_tooth.zip'],
+      gems: ['gems.zip'],
+      frozen_shatter: ['frozen_shatter.zip'],
+    },
+    // Its death chills whoever is within 4.
+    attackerComponents: ['freezable'],
+    calls: { freezable: ['AddColdness', 'Freeze'] },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/follow', 'components/lootdropper'],
+  }),
   requires: houndRequires,
   typeImports,
   brainConstants: {

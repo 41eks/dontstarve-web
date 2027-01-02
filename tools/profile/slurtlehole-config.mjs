@@ -11,6 +11,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'SlurtleholeInstance';
@@ -34,6 +35,38 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/slurtlehole.lua',
+  scenes: standardScenes('slurtlehole', {
+    chains: ['combat', 'ignite', 'sinking'],
+    // MakeLargeBurnable burns for 30 s.
+    burnFor: 960,
+    prefabFiles: [
+      'prefabs/slurtlehole.lua',
+      'prefabs/slurtle.lua',
+      'prefabs/slurtleslime.lua',
+      'prefabs/slurtle_shellpieces.lua',
+      'prefabs/hats.lua',
+      'prefabs/armor_snurtleshell.lua',
+      'prefabs/explode_small.lua',
+      'prefabs/meats.lua',
+      'prefabs/fx.lua',
+    ],
+    animations: {
+      slurtle_mound: ['slurtle_mound.zip'],
+      slurtle: ['slurtle.zip'],
+      slurtle_slime: ['slurtle_slime.zip'],
+      slurtle_shellpieces: ['slurtle_shellpieces.zip'],
+      explode: ['explode.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/standstill',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/useshield',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+    ],
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

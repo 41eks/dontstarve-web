@@ -43,7 +43,9 @@ export type FruitFlyStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded';
 type Name = FruitFlyStateName;
 
 export type FruitFlyGraph = StateGraphInstance<Inst, Name>;
@@ -219,7 +221,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 203-233
   State<Inst, Name>({
     name: 'land',
-    tags: ['flight', 'busy', 'noelectrocute'],
+    tags: ['flight', 'busy', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.AnimState.PlayAnimation(clips.idle.name, true);
       Descend(inst);
@@ -320,6 +322,7 @@ CommonStates.AddSleepStates<Inst, Name, DefaultStateGraphSpec>(
 // Lua 323-324
 CommonStates.AddFrozenStates<Inst, Name, DefaultStateGraphSpec>(states, LandFlyingCreature, RaiseFlyingCreature);
 CommonStates.AddElectrocuteStates<Inst, Name, DefaultStateGraphSpec>(states);
+CommonStates.AddKnockbackStates<Inst, Name, DefaultStateGraphSpec>(states);
 
 /** StateGraph("fruitfly", states, events, "taunt", actionhandlers), Lua 326. */
 export function FruitFlyStateGraph(inst: Inst): FruitFlyGraph {
@@ -335,6 +338,7 @@ export function FruitFlyStateGraph(inst: Inst): FruitFlyGraph {
     CommonHandlers.OnSleep<Inst, Name>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
     CommonHandlers.OnAttack<Inst, Name>(),
     CommonHandlers.OnAttacked<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),

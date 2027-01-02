@@ -14,6 +14,8 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { monkeyScenes } from './nightmare-scenes.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 const instance = 'MonkeyInstance';
 const master = (name, seed, options = {}) => ({
   name,
@@ -73,6 +75,41 @@ const profile = {
     'brains/nightmaremonkeybrain.lua': ['MAX_WANDER_DIST', 'MAX_CHASE_DIST', 'MAX_CHASE_TIME'],
   },
   file: 'prefabs/monkey.lua',
+  scenes: [
+    ...monkeyScenes,
+    // It sinks until it has been washed ashore.
+    ...standardScenes('monkey', {
+      chains: ['combat', 'freeze', 'ignite', 'sinking'],
+      sinkFor: 400,
+      prefabFiles: [
+        'prefabs/monkey.lua',
+        'prefabs/monkeyprojectile.lua',
+        'prefabs/poop.lua',
+        'prefabs/meats.lua',
+        'prefabs/veggies.lua',
+        'prefabs/beardhair.lua',
+        'prefabs/nightmarefuel.lua',
+      ],
+      animations: {
+        kiki: ['kiki_basic.zip'],
+        poop: ['poop.zip'],
+        cave_banana: ['cave_banana.zip'],
+        beardhair: ['beardhair.zip'],
+        nightmarefuel: ['nightmarefuel.zip'],
+        meat_small: ['meat_small.zip'],
+      },
+      extraModules: [
+        'components/lootdropper',
+        'behaviours/follow',
+        'behaviours/faceentity',
+        'behaviours/wander',
+        'behaviours/runaway',
+        'behaviours/doaction',
+        'behaviours/chaseandattack',
+        'behaviours/leash',
+      ],
+    }),
+  ],
   requires: ['class', 'brain', 'behaviourtree', 'util', 'behaviours/faceentity', 'behaviours/follow'],
   typeImports: [
     ['PrefabInstance', '../prefabInstance'],

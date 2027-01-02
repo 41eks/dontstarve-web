@@ -117,7 +117,7 @@ it('restores a saved hole with its Lua clips, tags, layers and surface child', a
       expect(json.queue).toEqual([]);
       // OnGround: flat art fixed in the world. SetEightFaced: the camera heading's facing.
       expect(json.billboard).toBeUndefined();
-      expect(json.facing).toBe(FACING.LEFT);
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.LEFT });
       expect(json.ground).toEqual({ renderOrder: 0, flat: true });
       expect(json.appearance.get(`layer:${hidden}`)).toMatchObject({ layer: hidden, hidden: true });
     }
@@ -131,19 +131,21 @@ it('restores a saved hole with its Lua clips, tags, layers and surface child', a
     s.cameraFacing.set(facingFromHeading(180));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value.facing).toBe(FACING.UP);
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.UP });
     }
     expect(sprite.quaternion.equals(turned)).toBe(true);
     // The left-hand clips are stored as mirror images, so they are drawn flipped.
     s.cameraFacing.set(facingFromHeading(45));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value).toMatchObject({ facing: FACING.DOWNLEFT, animScale: [-1, 1] });
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.DOWNLEFT });
+      expect(inst.sprite.sprite.value.animScale).toEqual([-1, 1]);
     }
     s.cameraFacing.set(facingFromHeading(225));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value).toMatchObject({ facing: FACING.UPRIGHT, animScale: undefined });
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.UPRIGHT });
+      expect(inst.sprite.sprite.value.animScale).toEqual(undefined);
     }
     expect(s.registry.exportRecords().cave_hole).toEqual([record]);
     hole.remove();
@@ -223,7 +225,7 @@ it('sleeping releases both layers and waking rebuilds their declared clip and hi
     s.cameraFacing.set(facingFromHeading(180));
     await turn();
     for (const inst of [hole, surface]) {
-      expect(inst.sprite.sprite.value.facing).toBe(FACING.LEFT);
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.LEFT });
     }
     s.awake.set(true);
     await turn();
@@ -232,7 +234,7 @@ it('sleeping releases both layers and waking rebuilds their declared clip and hi
       [hole, 'surface'],
       [surface, 'hole'],
     ] as const) {
-      expect(inst.sprite.sprite.value.facing).toBe(FACING.UP);
+      expect(inst.transform.facing.peek()).toEqual({ facing: FACING.UP });
       expect(inst.sprite.loaded).toBe(true);
       expect(inst.sprite.currentAnimation).toBe('idle');
       expect(inst.sprite.sprite.value.appearance.get(`layer:${hidden}`)).toMatchObject({ hidden: true });

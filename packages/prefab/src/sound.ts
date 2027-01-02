@@ -6,6 +6,203 @@ import { PrefabDependencies } from './prefabDependencies';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // winona_spotlight.lua: dontstarve.fev common/together/spot_light and catapult, and meta4.fev winona_spotlight.
+  'dontstarve/common/together/catapult/hit': {
+    bank: 'sfx',
+    streams: [595, 596, 597, 598, 599, 600],
+    loop: false,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/electricity': {
+    bank: 'sfx',
+    streams: [960, 961, 962, 963, 964, 965, 966, 967, 968, 969],
+    loop: false,
+    volume: 0.5623413324356079,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/on': {
+    bank: 'sfx',
+    streams: [989, 990, 991],
+    loop: false,
+    volume: 0.5623413324356079,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/on_hum_LP': {
+    bank: 'sfx',
+    streams: [970],
+    loop: true,
+    volume: 0.0467735156416893,
+    pitchOctaves: -0.02083333395421505,
+  },
+  'dontstarve/common/together/spot_light/place': {
+    bank: 'sfx',
+    streams: [992],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'dontstarve/common/together/spot_light/destroy': {
+    bank: 'sfx',
+    streams: [959],
+    loop: false,
+    volume: 0.6569011211395264,
+  },
+  'meta4/winona_spotlight/collapse': { bank: 'meta4', streams: [352], loop: false, volume: 0.6569011211395264 },
+  'meta4/winona_spotlight/deploy': { bank: 'meta4', streams: [353], loop: false, volume: 0.7079457640647888 },
+  'meta4/winona_battery/battery_low_collapse': {
+    bank: 'meta4',
+    streams: [339],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_low_deploy': { bank: 'meta4', streams: [342], loop: false, volume: 0.5623413324356079 },
+  'meta4/winona_battery/battery_level_1_f19': {
+    bank: 'meta4',
+    streams: [343],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_2_f19': {
+    bank: 'meta4',
+    streams: [344],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_3_f19': {
+    bank: 'meta4',
+    streams: [345],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_4_f19': {
+    bank: 'meta4',
+    streams: [346],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_5_f19': {
+    bank: 'meta4',
+    streams: [347],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_6_f19': {
+    bank: 'meta4',
+    streams: [348],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  // winona_battery_low.lua: dontstarve.fev common/together/battery. on_LP's four sounddefs (2820 to 2823)
+  // each cover a range of `intensity` and crossfade where the ranges overlap, linearly here. Its FMOD Lowpass and Highpass
+  // filters (EPRP 367 to 369) are not modelled.
+  'dontstarve/common/together/battery/place': { bank: 'sfx', streams: [478], loop: false, volume: 0.7943282127380371 },
+  'dontstarve/common/together/battery/up': { bank: 'sfx', streams: [994], loop: false, volume: 0.5339492559432983 },
+  'dontstarve/common/together/battery/down': { bank: 'sfx', streams: [993], loop: false, volume: 0.5495408773422241 },
+  'dontstarve/common/together/battery/on_LP': {
+    bank: 'sfx',
+    streams: [473],
+    loop: true,
+    volume: 0.10471285134553909,
+    layers: [
+      { bank: 'sfx', streams: [474] },
+      { bank: 'sfx', streams: [475] },
+      { bank: 'sfx', streams: [476] },
+    ],
+    intensity: [
+      [
+        [0, 1],
+        [0.1215, 1],
+        [0.3, 0],
+      ],
+      [
+        [0.1215, 0],
+        [0.3, 1],
+        [0.4454, 1],
+        [0.6243, 0],
+      ],
+      [
+        [0.4454, 0],
+        [0.6243, 1],
+        [0.7053, 1],
+        [0.8582, 0],
+      ],
+      [
+        [0.7053, 0],
+        [0.8582, 1],
+      ],
+    ],
+  },
+  // Sounddefs 170 and 171; the third layer's 178, add_nightmarefuel, sounds once as the loop starts and is left out.
+  'meta4/winona_battery/nightmarefuel_powered': {
+    bank: 'meta4',
+    streams: [21],
+    loop: true,
+    volume: 0.3981071710586548,
+    fadeOut: 1,
+    layers: [{ bank: 'meta4', streams: [540] }],
+  },
+  // firesuppressor.lua and SGfiresuppressor.lua: dontstarve_DLC001.fev common.
+  'dontstarve_DLC001/common/machine_fuel': {
+    bank: 'lightninggoat',
+    streams: [48, 46, 47],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.223872110247612,
+    layers: [
+      { bank: 'stuff', streams: [33, 34, 35, 36, 37], playMode: 'randomNoRepeat' },
+      { bank: 'bearger', streams: [33, 34, 35], playMode: 'randomNoRepeat' },
+    ],
+  },
+  'dontstarve_DLC001/common/firesupressor_on': {
+    bank: 'stuff',
+    streams: [41],
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve_DLC001/common/firesupressor_off': {
+    bank: 'stuff',
+    streams: [40],
+    loop: false,
+    volume: 0.19498446583747864,
+  },
+  'dontstarve_DLC001/common/firesupressor_idle': {
+    bank: 'stuff',
+    streams: [38],
+    loop: true,
+    volume: 0.07079457491636276,
+  },
+  'dontstarve_DLC001/common/firesupressor_chuff': {
+    bank: 'stuff',
+    streams: [33, 34, 35, 36, 37],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.09015711396932602,
+  },
+  'dontstarve_DLC001/common/firesupressor_warningbell': {
+    bank: 'stuff',
+    streams: [19],
+    loop: false,
+    volume: 0.1798870861530304,
+  },
+  'dontstarve_DLC001/common/firesupressor_spin': {
+    bank: 'stuff',
+    streams: [44],
+    loop: false,
+    volume: 0.1412537544965744,
+  },
+  'dontstarve_DLC001/common/firesupressor_shoot': {
+    bank: 'stuff',
+    streams: [42, 43],
+    playMode: 'randomNoRepeat',
+    loop: false,
+    volume: 0.19952623546123505,
+  },
+  'dontstarve_DLC001/common/firesupressor_craft': {
+    bank: 'stuff',
+    streams: [32],
+    loop: false,
+    volume: 0.17782793939113617,
+  },
   // merm.lua and SGmerm.lua: dontstarve.fev creatures/merm, of merm.fsb and wurt.fsb, and characters/wurt/merm.
   // Nothing plays its sounds.talk (characters/wurt/merm/warrior/talk).
   'dontstarve/creatures/merm/attack': {
@@ -887,6 +1084,15 @@ const sounds = {
   // SGBeefalo.lua → dontstarve.fev → beefalo.fsb (one-based stream IDs).
   'dontstarve/beefalo/walk': { bank: 'beefalo', streams: [60, 61, 62], loop: false, volume: 0.11220184713602066 },
   'dontstarve/beefalo/grunt': { bank: 'beefalo', streams: [56, 57, 58], loop: false, volume: 0.17782793939113617 },
+  'dontstarve/beefalo/yell': { bank: 'beefalo', streams: [63], loop: false, volume: 0.3162277638912201 },
+  'dontstarve/beefalo/angry': { bank: 'beefalo', streams: [48], loop: false, volume: 0.3162277638912201 },
+  'dontstarve/beefalo/tail_swish': {
+    bank: 'beefalo',
+    streams: [88, 89, 90, 91],
+    loop: false,
+    volume: 0.19952623546123505,
+    pitchOctaves: 0.05000000074505806,
+  },
   'dontstarve/beefalo/curious': { bank: 'beefalo', streams: [55], loop: false, volume: 0.3162277638912201 },
   'dontstarve/beefalo/sleep': {
     bank: 'beefalo',
@@ -1064,6 +1270,52 @@ const sounds = {
     pitchOctaves: 0.4166666567325592,
     layers: [{ bank: 'deerclops', streams: [33, 32, 34] }],
   },
+  // deer_fx.lua's loops: dontstarve.fev sounddefs 1857-1859, 2193, 2106 (ice), 2295, 2294, 2292, 2194, 2106 (fire), 1877 (charge), 1879.
+  'dontstarve/creatures/together/deer/fx/ice_circle_LP': {
+    bank: 'together',
+    streams: [721],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+    layers: [
+      { bank: 'together', streams: [720] },
+      { bank: 'together', streams: [719, 721, 720] },
+      { bank: 'common', streams: [186] },
+      { bank: 'together', streams: [1412] },
+    ],
+  },
+  'dontstarve/creatures/together/deer/fx/fire_circle_LP': {
+    bank: 'together',
+    streams: [1411],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+    layers: [
+      { bank: 'together', streams: [1410] },
+      { bank: 'together', streams: [1409] },
+      { bank: 'common', streams: [186] },
+      { bank: 'together', streams: [1412] },
+    ],
+  },
+  'dontstarve/creatures/together/deer/fx/charge_LP': {
+    bank: 'together',
+    streams: [1395],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeIn: 0.2,
+    fadeOut: 0.5,
+  },
+  'dontstarve/creatures/together/deer/fx/steam_LP': {
+    bank: 'together',
+    streams: [1402],
+    loop: true,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.0416666679084301,
+    fadeOut: 0.8,
+  },
   'dontstarve/creatures/together/deer/curious': {
     bank: 'together',
     streams: [1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375],
@@ -1082,6 +1334,20 @@ const sounds = {
     streams: [1380, 1381, 1382, 1383, 1384, 1385, 1386, 1387, 1388],
     loop: false,
     volume: 0.223872110247612,
+  },
+  'dontstarve/creatures/together/deer/grrr': {
+    bank: 'together',
+    streams: [1376, 1377, 1378, 1379],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: 0.1041666641831398,
+  },
+  'dontstarve/creatures/together/deer/scratch': {
+    bank: 'tallbird',
+    streams: [25, 26, 27],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.4166666567325592,
   },
   'dontstarve/creatures/together/deer/huff': {
     bank: 'together',
@@ -1122,6 +1388,13 @@ const sounds = {
     streams: [1353, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1354, 1355, 1356, 1357],
     loop: false,
     volume: 0.14791083335876465,
+  },
+  'dontstarve/creatures/together/deer/chain_idle': {
+    bank: 'together',
+    streams: [1353, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1354, 1355, 1356, 1357],
+    loop: false,
+    volume: 0.15310874581336975,
+    pitchOctaves: 0.1041666641831398,
   },
   // mushroom_light.lua sounds_1 and sounds_2.
   'dontstarve/common/together/mushroom_lamp/lantern_1_on': {
@@ -1425,6 +1698,238 @@ const sounds = {
     volume: 0.223872110247612,
     playMode: 'randomNoRepeat',
   },
+  // The nightmare postinits of knight.lua, rook.lua and bishop.lua → dontstarve.fev, imported by
+  // import-stagehand-sounds.py --prefab nightmare_clockwork.
+  'dontstarve/creatures/knight_nightmare/idle': {
+    bank: 'chess',
+    streams: [52, 53, 54],
+    loop: false,
+    volume: 0.07079457491636276,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/voice': {
+    bank: 'chess',
+    streams: [59, 60, 61],
+    loop: false,
+    volume: 0.3548133969306946,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/pawground': {
+    bank: 'chess',
+    streams: [62, 63, 64],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/hurt': {
+    bank: 'chess',
+    streams: [55, 56, 57, 58],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.25,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/attack': {
+    bank: 'chess',
+    streams: [42, 43, 44, 45],
+    loop: false,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/land': {
+    bank: 'chess',
+    streams: [55, 56, 57, 58],
+    loop: false,
+    volume: 0.1412537544965744,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/bounce': {
+    bank: 'chess',
+    streams: [46, 47, 48, 49],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/liedown': {
+    bank: 'chess',
+    streams: [51],
+    loop: false,
+    volume: 0.3162277638912201,
+  },
+  'dontstarve/creatures/knight_nightmare/sleep': {
+    bank: 'chess',
+    streams: [65, 66, 67],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.0416666679084301,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/knight_nightmare/death': {
+    bank: 'chess',
+    streams: [50],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.0416666679084301,
+  },
+  'dontstarve/creatures/rook_nightmare/idle': {
+    bank: 'chess',
+    streams: [95, 96, 97],
+    loop: false,
+    volume: 0.07079457491636276,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/pawground': {
+    bank: 'chess',
+    streams: [117, 118, 119],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.1666666716337204,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/charge_LP': {
+    bank: 'chess',
+    streams: [102],
+    loop: true,
+    volume: 0.3548133969306946,
+  },
+  'dontstarve/creatures/rook_nightmare/explo': {
+    bank: 'chess',
+    streams: [26],
+    loop: false,
+    volume: 0.223872110247612,
+    pitchOctaves: -0.0833333358168602,
+  },
+  'dontstarve/creatures/rook_nightmare/voice': {
+    bank: 'chess',
+    streams: [113, 114, 115, 116],
+    loop: false,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/bounce': {
+    bank: 'chess',
+    streams: [88, 89, 90, 91],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.125,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/land': {
+    bank: 'chess',
+    streams: [98, 99, 100, 101],
+    loop: false,
+    volume: 0.1412537544965744,
+    pitchOctaves: -0.125,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/hurt': {
+    bank: 'chess',
+    streams: [98, 99, 100, 101],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.125,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/liedown': {
+    bank: 'chess',
+    streams: [94],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: -0.125,
+  },
+  'dontstarve/creatures/rook_nightmare/sleep': {
+    bank: 'chess',
+    streams: [120, 121, 122],
+    loop: false,
+    volume: 0.17782793939113617,
+    pitchOctaves: -0.1666666716337204,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/rook_nightmare/rattle': {
+    bank: 'chess',
+    streams: [103, 105, 106, 107, 108, 109, 110, 111, 112, 104],
+    loop: false,
+    volume: 0.2818382978439331,
+    pitchOctaves: -0.1666666716337204,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/idle': {
+    bank: 'chess',
+    streams: [23, 24, 25],
+    loop: false,
+    volume: 0.08912509679794312,
+    pitchOctaves: -0.0833333358168602,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/voice': {
+    bank: 'chess',
+    streams: [15, 16, 17],
+    loop: false,
+    volume: 0.25118863582611084,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/hurt': {
+    bank: 'chess',
+    streams: [11, 12, 13, 14],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.125,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/charge': {
+    bank: 'chess',
+    streams: [5, 6, 7],
+    loop: false,
+    volume: 0.3981071710586548,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/shoot': {
+    bank: 'chess',
+    streams: [18],
+    loop: false,
+    volume: 0.3981071710586548,
+  },
+  'dontstarve/creatures/bishop_nightmare/land': {
+    bank: 'chess',
+    streams: [11, 12, 13, 14],
+    loop: false,
+    volume: 0.1412537544965744,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/liedown': {
+    bank: 'chess',
+    streams: [22],
+    loop: false,
+    volume: 0.08912509679794312,
+  },
+  'dontstarve/creatures/bishop_nightmare/bounce': {
+    bank: 'chess',
+    streams: [1, 2, 3, 4],
+    loop: false,
+    volume: 0.17782793939113617,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/sleep': {
+    bank: 'chess',
+    streams: [23, 24, 25],
+    loop: false,
+    volume: 0.08912509679794312,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/creatures/bishop_nightmare/death': {
+    bank: 'chess',
+    streams: [50],
+    loop: false,
+    volume: 0.3162277638912201,
+    pitchOctaves: 0.0833333358168602,
+  },
+  'dontstarve/creatures/bishop_nightmare/rattle': {
+    bank: 'chess',
+    streams: [103, 105, 106, 107, 108, 109, 110, 111, 112, 104],
+    loop: false,
+    volume: 0.2818382978439331,
+    playMode: 'randomNoRepeat',
+  },
   // bishop.lua soundpath / effortsound and SGbishop.lua, and bishop_charge.lua's shotexplo → dontstarve.fev, imported by
   // import-stagehand-sounds.py --prefab bishop.
   'dontstarve/creatures/bishop/idle': {
@@ -1639,6 +2144,13 @@ const sounds = {
     streams: [205],
     loop: false,
     volume: 0.4466835856437683,
+  },
+  // nightstick.lua onequip -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab nightstick.
+  'dontstarve_DLC001/common/morningstar': {
+    bank: 'stuff',
+    streams: [26],
+    loop: true,
+    volume: 0.07943282276391983,
   },
   // staff_tornado.lua -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab tornado.
   'dontstarve_DLC001/common/tornado': {
@@ -3973,6 +4485,15 @@ const sounds = {
   },
   // statueruins.lua / atrium_statue.lua DoFx → dontstarve.fev sounddef 908 (ghost_spawn), common file_index 204 + 1.
   'dontstarve/common/ghost_spawn': { bank: 'common', streams: [205], loop: false, volume: 0.3162277638912201 },
+  // statueruins.lua OnEntityWake → dontstarve.fev sounddef 936 (telebase_hum_LP), common file_index 275 + 1.
+  'dontstarve/common/floating_statue_hum': {
+    bank: 'common',
+    streams: [276],
+    loop: true,
+    volume: 0.07943282276391983,
+    pitchOctaves: -0.25,
+    fadeIn: 0.1,
+  },
   // nightmarelight.lua / nightmarefissure.lua → dontstarve.fev sounddefs 984–988 and 1052–1054, cave_mem file_index 3–6 + 1.
   'dontstarve/cave/nightmare_spawner_close': {
     bank: 'cave_mem',
@@ -4089,7 +4610,7 @@ const sounds = {
     pitchOctaves: 0.0,
   },
   // SGlightninggoat.lua / lightninggoat.lua → dontstarve_DLC001.fev creatures/lightninggoat sounddefs 25–37, lightninggoat.fsb
-  // file_index + 1. headbutt (sounddef 67, bank stuff) belongs to the unported attack timeline.
+  // file_index + 1, and headbutt, sounddef 67 of stuff.fsb, by import-stagehand-sounds.py --prefab lightninggoat.
   'dontstarve_DLC001/creatures/lightninggoat/bleet': {
     bank: 'lightninggoat',
     streams: [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -4117,6 +4638,13 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
     pitchOctaves: 0.0,
+  },
+  'dontstarve_DLC001/creatures/lightninggoat/headbutt': {
+    bank: 'stuff',
+    streams: [15, 16, 17, 18],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.125,
   },
   'dontstarve_DLC001/creatures/lightninggoat/hoof': {
     bank: 'lightninggoat',

@@ -14,6 +14,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PrefabInstance';
@@ -63,6 +64,27 @@ const replay = (
  */
 const profile = {
   file: 'prefabs/grassgekko.lua',
+  scenes: standardScenes('grassgekko', {
+    attackerUserid: 'KU_attacker',
+    chains: ['combat', 'freeze', 'ignite', 'sinking'],
+    // Until it has been washed ashore.
+    sinkFor: 400,
+    prefabFiles: [
+      'prefabs/grassgekko.lua',
+      'prefabs/grassgekkoherd.lua',
+      'prefabs/meats.lua',
+      'prefabs/cutgrass.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: { grassgecko: ['grassgecko.zip'], cutgrass: ['cutgrass.zip'], plant_meat: ['plant_meat.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/runaway',
+      'behaviours/leash',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util'],
   // brains/grassgekkobrain.lua: the RunAway distances and the herd wander distance (GetWanderDistFn).
   brainConstants: ['AVOID_PLAYER_DIST', 'AVOID_PLAYER_STOP', 'AVOID_DIST', 'AVOID_STOP', 'MAX_WANDER_DIST'],

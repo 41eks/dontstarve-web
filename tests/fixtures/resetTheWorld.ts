@@ -24,6 +24,8 @@ const LAND = {
     (Math.floor(z / TILE_SIZE) + 0.5) * TILE_SIZE,
   ],
   IsAboveGroundAtPoint: () => true,
+  IsInMapBounds: () => true,
+  IsInvalidTileAtPoint: () => false,
   IsLandTileAtPoint: () => true,
   IsOceanAtPoint: () => false,
   IsOceanTileAtPoint: () => false,
@@ -49,4 +51,5 @@ beforeEach(() => {
   TheWorld.Reset();
   bindWorldContent(createTestWorldSources());
   TheWorld.BindMap(LAND);
+  TheWorld.BindTopology({ nodes: [], GetNodeIdAtPoint: () => 0 });
 });

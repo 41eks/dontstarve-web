@@ -368,7 +368,9 @@ function portal_entrance_fn(world: PocketWatchPortalWorld, at: ReadonlyVector3):
   // Lua 247-248
   inst.AnimState.PlayAnimation('portal_entrance_pre');
   inst.AnimState.PushAnimation('portal_entrance_loop', true);
-  // Not ported (Lua 249): the bloom effect, which no art here renders.
+  // Lua 249
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 250: under everything the world sorts by its foot.
   inst.sprite.setLayer('background');
   inst.sprite.setMeshOrder(WORLD_BACKGROUND_MESH_ORDER);
@@ -423,7 +425,10 @@ function portal_entrance_overlayfn(): PrefabInstance {
   // Lua 330-331
   inst.AnimState.PlayAnimation('portal_entrance_pre');
   inst.AnimState.PushAnimation('portal_entrance_loop', true);
-  // Not ported (Lua 332-333): the bloom effect; SetInheritsSortKey(false), as the layer sorts by its own foot.
+  // Lua 332
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
+  // Not ported (Lua 333): SetInheritsSortKey(false), as the layer sorts by its own foot.
   // Lua 334-335
   inst.AnimState.Hide('back');
   inst.AnimState.Hide('water_shadow');
@@ -531,7 +536,10 @@ function portal_exit_fx_fn(): PortalExitFxInstance {
   // Lua 474-475
   inst.AnimState.PlayAnimation('portal_exit_pre');
   inst.AnimState.PushAnimation('portal_exit_loop', false);
-  // Not ported (Lua 476): the bloom effect. Lua 477
+  // Lua 476
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
+  // Lua 477
   inst.sprite.setDepthOffset(true);
   // Lua 479
   inst.sprite.setAnimScale(0.9, 0.9);

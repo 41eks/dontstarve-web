@@ -451,6 +451,16 @@ class RegionImportTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert(bad)
 
+    def test_a_folded_generator_keeps_its_fuel_by_type(self):
+        item = runpy.run_path(str(SAVECONVERT / 'dst-region-item.py'))
+        convert = lambda data: item['item_components'](
+            'winona_battery_low_item', data, {'maxStack': 1, 'maxFuel': 180, 'savesShadowFuel': True}, 'item', 'id', {}, {})
+        self.assertEqual(convert({'fueled': {'fuel': 100}, 'nightmare': 30, 'horror': 10.5}),
+                         ({'fueled': {'fuel': 100}, 'winonaBatteryLow': {'nightmare': 30, 'horror': 10.5}}, []))
+        for nightmare in (-1, 181, True, '5'):
+            with self.subTest(nightmare=nightmare), self.assertRaisesRegex(ValueError, 'nightmare'):
+                convert({'nightmare': nightmare})
+
     def test_malbatross_sculpture_source_group_imports_as_marble_and_rejects_other_materials(self):
         convert = lambda data: PREFAB['convert_components']('chesspiece_malbatross', data)
         self.assertEqual(convert({'materialid': 1, 'submersible': {'force_no_repositioning': False}}),
@@ -831,7 +841,8 @@ end
             'weather': {'moisture': 2198.4311523438, 'moisturefloor': 279.15209960938,
                         'moistureceil': 11392.370117188, 'preciptype': 'none',
                         'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62,
-                        'wetness': 0, 'lightningmode': 'rain', 'precipmode': 'dynamic', 'temperature': 52.8},
+                        'wetness': 0, 'lightningmode': 'rain', 'minlightningdelay': 5, 'maxlightningdelay': 30.5,
+                        'nextlightningtime': 12.25, 'precipmode': 'dynamic', 'temperature': 52.8},
         }
         systems, elapsed, report = SYSTEMS['convert_systems'](persistdata, 'forest')
         # clock.lua's completed cycles are the project's elapsed cycle count; day 283 is the displayed day.
@@ -842,10 +853,11 @@ end
         self.assertEqual(systems['worldtemperature'], {
             'season': 'autumn', 'seasontemperature': 50, 'phasetemperature': 3.7199605273993,
             'noisetime': 133451.859375, 'daylight': True})
-        # Only the weather fields the project stores survive; unported wetness, lightning and snow thresholds drop.
+        # Only the weather fields the project stores survive; unported wetness, precipmode and snow thresholds drop.
         self.assertEqual(systems['weather'], {
             'moisture': 2198.4311523438, 'moisturefloor': 279.15209960938, 'moistureceil': 11392.370117188,
-            'preciptype': 'none', 'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62})
+            'preciptype': 'none', 'peakprecipitationrate': 0.73351341485977, 'snowlevel': 0.62,
+            'lightningmode': 'rain', 'minlightningdelay': 5, 'maxlightningdelay': 30.5, 'nextlightningtime': 12.25})
         # seasons.lua's own 9/4/3 day is mapped onto the project's 10/4/2 day so the same phase progresses.
         self.assertAlmostEqual(elapsed, 282 * 480 + progress * 300)
         self.assertEqual(report['season'], {'name': 'autumn', 'remainingDays': 18})
@@ -860,6 +872,7 @@ end
                                                                     'israndom': {**persistdata['seasons']['israndom'],
                                                                                  'winter': True}}}),
                              ('forest', {**persistdata, 'weather': {**persistdata['weather'], 'peakprecipitationrate': 2}}),
+                             ('forest', {**persistdata, 'weather': {**persistdata['weather'], 'lightningmode': 'storm'}}),
                              ('forest', {**persistdata, 'weather': persistdata['weather'],
                                          'caveweather': persistdata['weather']})]:
             with self.assertRaises(ValueError):

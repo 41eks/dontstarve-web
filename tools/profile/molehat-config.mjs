@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { animAssets, args, bankClips, ops, tags, written } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const tuning = [
   'MOLEHAT_PERISHTIME',
@@ -22,6 +23,11 @@ const componentMethods = {
 
 const profile = {
   file: 'prefabs/hats.lua',
+  scenes: standardScenes('molehat', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/hats.lua'],
+    animations: { molehat: ['hat_mole.zip'] },
+  }),
   // componentutil.lua defines TryLuckRoll and LuckFormulas; it reads STRINGS while it loads.
   requires: ['strings', 'componentutil'],
   scenarios: [

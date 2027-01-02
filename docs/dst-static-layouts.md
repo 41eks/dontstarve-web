@@ -124,6 +124,8 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `nightmaregrowth` → `nightmareGrowth`：`crack_rotation` 写为 `crackRotation`（度），`storyprogress` 为 1～5 的整数，两者都可缺；其他字段或值报错。`Cluster_65` 最新快照中洞穴有 1 个，地表没有。
 - `campfire` → `building`、`fueled.fuel`（0～270，满燃料时 Lua 不写）、`queued_charcoal`（只接受 `true`）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `nightlight` → `building`、`fueled.fuel`（0～540，满燃料时 Lua 不写）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴各有 1 个。
+- `firesuppressor` → `building`、`fueled.fuel`（0～2400，满燃料时 Lua 不写）、`machine.ison`（布尔）；燃料写在开关之前，因为 `machine.lua` 读档时会调用关机回调，它要判断有没有燃料。其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表有 3 个（都已关机），洞穴没有。
+- `winona_spotlight` → `building`、`winonaSpotlight`；`winona_battery_low` → `building`、`fueled.fuel`（0～180，满燃料时 Lua 不写）、`winonaBatteryLow`；物品 `winona_battery_low_item` → `fueled.fuel`、`winonaBatteryLow`（`nightmare`、`horror`，由 `dst-region-item.py` 转换）。前两者的 Lua 字段逐个转换，字段清单见 `dst-region-entities.py`，其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `oceantree_pillar` → `oceantreePillar`：保留 `droppedvines`（源码只写 `true`）；没有该字段时导入为空状态，其他字段或值报错。
 - `bullkelp_plant` → `pickable`（`caninteractwith`、`picked`、`time` → `regrowSeconds`，上限 1440 秒）。源父株没有自定义的存档回调；随机起始帧和色调在读档时重新取样。水下叶片由父株构造，源设置 `persists = false`，只保存父株。
 - `oceanvine` → `pickable`（`picked`、`time` → `regrowSeconds`、`paused`、`protected_cycles`）。`oceanvine.lua` 的 fn 设 `max_cycles = nil`、`cycles_left = 1`，所以 pickable.lua 的 OnSave 总写 `cycles_left`；藤蔓不会被移栽，周期不会减少，转换器只接受 `cycles_left` 为 1 并交给 fn，同时丢弃默认的 `caninteractwith: true`；`max_cycles` 和其他字段报错。
@@ -197,6 +199,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `farm_plant_randomseed`、`farm_plant_<蔬果>`（`farm_plants.lua`）：`growable`（随机种子 2 个阶段，蔬果 6 个）、`farmplantstress`（`stressors`、`stress_points`、`final_stress_state` 1～4）、`farmsoildrinker`（`time.dry`／`time.wet`、`timer_start_time`）、`farmplanttendable.tendable` 和 `knownlocations.herd` 各自保存；源 `OnSave` 的 `is_oversized`、`no_oversized`、`long_life`、`magic_tending`（为假时省略）、`scale`（0.86～1）、`magicgrowthtime`、`identified_plant_type`（蔬果或 `weed_forgetmelots`） → `components.farmPlant`。未知字段报错。`domesticplantherd` 只有 `herd`（上限 36）。蔬果成熟后的 `pickable` 只写默认的 `caninteractwith`，校验后丢弃。`Cluster_65` 最新地表快照 `0000000333` 有 15 条 `farm_plant_dragonfruit`（都在 `full` 阶段）和 8 条 `domesticplantherd`，全部导入；群的成员还包括移植的草和树苗，未导入的成员被略去。快照 `0000000328` 另有 1 条 `farm_plant_asparagus`；洞穴没有。
 - 农田土壤来自地形的 `persistdata.farming_manager`（版本 2）：`nutrientgrid`（三种养分编码为一个 24 位整数）和 `moisturegrid` → `systems.farming_manager`，每项为 `[col, row, 值]`，格子与地皮用同一镜像；`lordfruitfly_queued_spawn`（果蝇王的计时已结束，等待下一片成熟的农田）原样保留；`remaining_weed_spawns` 未移植，丢弃并记入 `worldSystems.farming_manager.dropped`。两个网格都为空且没有 `lordfruitfly_queued_spawn` 时不写该字段。`persistdata.worldsettingstimer` 只保留 `lordfruitfly_spawntime` → `systems.worldsettingstimer`，其他计时器（如 `deerclops_timetoattack`）记入 `worldSystems.worldsettingstimer.dropped`。`Cluster_65` 最新地表快照 `0000000333` 有 4 格养分、18 格湿度，洞穴为空。没有该字段的存档照常读取，其中已有的农田养分为 0。
 - `beefalo`：组件按 `GetPersistData` 各自保存：`health`（源 `health.lua` OnSave 的当前生命值，补上最大值 1000，与本项目 `Health:OnSave` 一致）、`knownlocations`（源坐标按同一平移／Z 轴映射转换，为空时省略）、`periodicspawner.time`（大于 0 时）、`beard`；源不保存朝向，`rotationY` 为 0。只接受野生默认状态：`tendency` 为 `DEFAULT`、无胡萝卜鼠、无服装、饥饿 0、未命名，这些及 `leader`（追随者为未移植的 `babybeefalo`）、`uniqueid`、`brushable` 校验后丢弃。受伤的牛保留其生命值导入（`Cluster_65` 地表 `0000000310` 有 1 头，998.89／1000），生命值须在 (0, 1000] 内。驯化、骑乘和鞍未移植：`domesticated` 为真的牛按野牛导入，`domesticatable`（连同 `rideable.saddle` 里的鞍）、`TENDENCY` 中的 `tendency`、`eater` 和 `beefalometrics` 校验后丢弃（`Cluster_65` 洞穴 `0000000141`、`0000000142`、`0000000144` 中一头带 `saddle_shadow` 的牛）。`babybeefalo`、`beefaloherd` 不在白名单中。当前地表快照导入 68 头。
+- `beefaloherd`：`herd.members`（成员 GUID 换成导入后的实体 ID）和 `mood`（`mood.lua` OnSave：`inmood`、`daysleft`、`moodseasons`、`version`）。`daysleft` 是剩余天数除以世界设置倍率（发情中 3，否则 20），读档时乘回并四舍五入；未知字段、季节或版本报错。
 - `stafflight`、`staffcoldlight`：`timer` 的 `extinguish` 任务原样保留，`initial_time` 不超过 `tuning.lua` 的时长。
 - `pond`：`plants` 的偏移保留（X 不变、Z 取反，与世界坐标一致），`childspawner`、`worldsettingstimer`（青蛙生成器，未移植）校验后丢弃，鱼数量取默认；小地图图标 `pond.png`。`lava_pond`：`rocks`（`rocktype`、`offset`）→ `lavaPond.rocks`；小地图图标 `lava_pond.png`。
 - `hotspring` → `hotspring`（`delay_refill`／`glassed`／`isbathbombed`／`empty`）和 `workable.workleft`：`hotspring.lua` 的 `OnSave` 只写 `delay_refill`／`glassed`／`isbathbombed`／`empty` 之一，`workable.savestate` 另写 `maxwork`／`workleft`（`TUNING.HOTSPRING_WORK = 6`）。四种状态各自保留为 `true`，同时出现两种时报错；`workable` 只保留 `workleft`（`maxwork` 恒为 -1），旧存档缺少它时为 6。`Cluster_65` 最新地表快照 `0000000315` 有 9 个，均未投入浴弹。
@@ -247,6 +250,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 玻璃刀 `glasscutter` 按交互物品导入。地面记录保留 `finiteuses.uses`（0.5～75，以 0.5 为步长）、可选的 `inventoryitemmoisture` 和白名单内的 `skinname`。省略耐久字段时按原版满耐久 75 读取。最新 `Cluster_65` 的地表 10/10 把、洞穴 4/4 把均已导入，洞穴记录含 49.5 点耐久的玻璃刀。
 
 铥矿棒 `ruins_bat` 按同一规则导入：`finiteuses.uses`（1～200 的整数，省略时按满耐久 200）、可选的 `inventoryitemmoisture` 和皮肤 `ruins_bat_an`／`ruins_bat_arcane`／`ruins_bat_heavy`。`weapon` 和 `shadowlevel` 没有 `OnSave`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。`shadowtentacle` 的 `persists = false`，源档不含它。
+
+晨星锤 `nightstick` 按同一规则导入：`fueled.fuel`（0～360，省略时按满燃料 360）、可选的 `inventoryitemmoisture` 和皮肤 `nightstick_swamp`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。光源 `nightstickfire` 的 `persists = false`，源档不含它。
 
 天气风向标 `staff_tornado` 按同一规则导入：`finiteuses.uses`（1～15 的整数，省略时按满耐久 15）、可选的 `inventoryitemmoisture` 和皮肤 `tornado_stick_crow`。`spellcaster` 没有 `OnSave`。最新 `Cluster_65` 的地表 0/0 把、洞穴 1/1 把已导入。`tornado` 的 `persists = false`，源档不含它。
 
@@ -351,11 +356,13 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 `prefabs/deer.lua` 的 `onsave` 写 `hasantler`（1–3）和 `migrating`（只写 `true`）；组件字段为 `health`（上限 `DEER_HEALTH` 700，缺省为满血）、`knownlocations`（只限 `herdoffset`，它是相对鹿群位置的偏移，只随地图镜像和缩放，不加平移）和 `timer`（只限 `growantler`，至多两天）。未知字段报错。Cluster_1 最新 Master 源与导入均为 11，Caves 均为 0。
 
+`deer_red`、`deer_blue` 没有自己的 `OnSave`，组件字段为 `health`（上限 `DEER_GEMMED_HEALTH` 1500，缺省为满血）、`knownlocations`（只限 `keeperoffset`，同为偏移）、`timer`（只限 `deercast_cd`，至多 10 秒）和 `entitytracker`（只限 `keeper`，保留源 GUID；`klaus` 未导入，读档后没有主人）。未知字段报错。Cluster_1 的 Master 和 Caves 源与导入均为 0。
+
 森林的 `persistdata.deerherding` 与 `persistdata.deerherdspawner` 写入 `world.systems` 的同名字段：前者是 `herdlocation`、可选的 `herdhomelocation`（世界坐标）、`grazetimer` 和 `isgrazing`；后者是 `_prevherdsummonday`、可选的 `_timetospawn`、`_timetomigrate`（剩余秒数）和 `_activedeer`（成员的 GUID 换成导入后的实体 ID，未导入的丢弃）。最新 Master 的鹿群有 5 名成员，全部接上。
 
 ### rook
 
-`prefabs/rook.lua` 没有自己的 `OnSave`。导入器接受 `health`（上限 `ROOK_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`（`components/followermemory.lua` 的 `id`、可选 `char`、只在为真时写出的 `lost`）。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`rook_nightmare` 未加入白名单。
+`prefabs/rook.lua` 没有自己的 `OnSave`。导入器接受 `health`（上限 `ROOK_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`（`components/followermemory.lua` 的 `id`、可选 `char`、只在为真时写出的 `lost`）。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`rook_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 17，Master 均为 0。
 
 ### lavae
 
@@ -387,11 +394,11 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 
 ### bishop
 
-`prefabs/bishop.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `BISHOP_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 2，Caves 均为 0；`bishop_nightmare` 未加入白名单。
+`prefabs/bishop.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `BISHOP_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 2，Caves 均为 0；`bishop_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 22，Master 均为 0。
 
 ### knight
 
-`prefabs/knight.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `KNIGHT_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`knight_nightmare` 与 `knight_yoth` 未加入白名单。
+`prefabs/knight.lua` 没有自己的 `OnSave`，字段与 `rook` 相同：`health`（上限 `KNIGHT_HEALTH` 900，缺省为满血）、`knownlocations`（只限 `home`）和 `followermemory`。未知字段报错。Cluster_1 最新 Master 源与导入均为 1，Caves 均为 0；`knight_nightmare` 的字段与上限相同，最新 Caves 源与导入均为 16，Master 均为 0。`knight_yoth` 未加入白名单。
 
 ### shadowthrall_hands
 

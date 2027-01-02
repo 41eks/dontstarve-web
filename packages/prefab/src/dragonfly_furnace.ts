@@ -39,7 +39,7 @@ interface DragonflyFurnaceComponents extends PrefabComponents {
 
 /**
  * dragonfurnace.lua fn: the hammer workable, the incinerating container, the heater, the light and the fire loop.
- * Not ported: SetBloomEffectHandle, the saladfurnace prefab and its `salad` save flag.
+ * Not ported: the saladfurnace prefab and its `salad` save flag.
  */
 export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, DragonflyFurnaceComponents> {
   /** onbuilt's DoTaskInTime(30 * FRAMES, BuiltTimeLine1). */
@@ -56,6 +56,9 @@ export class DragonflyFurnaceInstance extends PrefabInstance<SpriteState, Dragon
     // SetDeploySmartRadius(1.25): recipe min_spacing / 2.
     this.deploySmartRadius = 1.25 * WORLD_SCALE;
     this.light.set({ radius: 1 * WORLD_SCALE, falloff: 0.9, intensity: 0.5, colour: [235 / 255, 121 / 255, 12 / 255] });
+    // Lua 165
+    this.sprite.setAnimState(this.AnimState.json);
+    this.AnimState.SetBloomEffectHandle();
     this.sprite.setLightOverride(0.4);
 
     for (const tag of ['structure', 'wildfireprotected', 'cooker']) {

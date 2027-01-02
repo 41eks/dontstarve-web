@@ -163,6 +163,10 @@ def main():
     add('willow_ember', 'willow_embers', 'willow_embers', 'idle_loop', 'willow_ember', loop=True)
     # warg_mutated_fx.lua: the bank and build of the lunar flame's breath and embers.
     assets.add('anim/warg_mutated_breath_fx.zip')
+    # deer_fx.lua MakeFX: each effect's bank and build are its own name.
+    assets.update(f'anim/deer_{fx}.zip' for fx in (
+        'ice_circle', 'ice_fx', 'ice_burst', 'ice_flakes', 'fire_circle', 'fire_burst', 'fire_flakes',
+        'ice_charge', 'fire_charge'))
 
     # deer_antler.lua MakeAntler(antlertype, trueklaussackkey): SetPrefabNameOverride names the plain antlers.
     for number, item in enumerate(('deer_antler1', 'deer_antler2', 'deer_antler3', 'klaussackkey'), 1):
@@ -373,6 +377,13 @@ def main():
     # ocean_trawler.lua MakeDeployableKitItem: the trawler's own bank and build at its kit clip; ocean_trawler_kit.ts adds
     # its deployable.
     add('ocean_trawler_kit', 'ocean_trawler', 'ocean_trawler', 'kit', 'ocean_trawler')
+    # winona_battery_low.lua itemfn: the generator's own bank and build, folded; winona_battery_low_item.ts adds its
+    # deployable and fuel.
+    add('winona_battery_low_item', 'winona_battery_low', 'winona_battery_low', 'idle_ground', 'winona_battery_low')
+    items['winona_battery_low_item']['name'] = messages['STRINGS.NAMES.WINONA_BATTERY_LOW']
+    # winona_spotlight.lua itemfn: the spotlight's own bank and build, folded; winona_spotlight_item.ts adds its deployable.
+    add('winona_spotlight_item', 'winona_spotlight', 'winona_spotlight', 'idle_ground', 'winona_spotlight')
+    items['winona_spotlight_item']['name'] = messages['STRINGS.NAMES.WINONA_SPOTLIGHT']
     # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
     assets.add('anim/player_boat_jump.zip')
     # player_common.lua: commonstates.lua AddRowStates' rowing clips.
@@ -509,6 +520,9 @@ def main():
                    'anim/dynamic/tornado_crow.zip', 'anim/dynamic/tornado_crow.dyn'])
     # ruins_bat.lua: the ground bank ruins_bat is drawn with the held build swap_ruins_bat.
     add('ruins_bat', 'ruins_bat', 'swap_ruins_bat', 'idle', 'ruins_bat', animation_archive='ruins_bat.zip')
+    # nightstick.lua: overlaid with the Lua-recorded configuration at runtime.
+    add('nightstick', 'nightstick', 'nightstick', 'idle', 'nightstick')
+    assets.add('anim/swap_nightstick.zip')
     # reskin_tool.lua uses its idle ground pose and a separate held build.
     add('reskin_tool', 'reskin_tool', 'reskin_tool', 'idle', 'reskin_tool')
     assets.add('anim/swap_reskin_tool.zip')

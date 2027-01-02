@@ -3,6 +3,7 @@ import { PrefabDisplayGroup, SpriteResources, SpriteState, type PrefabDisplay } 
 import { PointerRaycaster } from '@dontstarve-web/stategraphs/pointerRaycaster';
 import type { MouseControlPointer, PlayerPlacement } from '@dontstarve-web/stategraphs';
 import { bindActionCancellation } from '@dontstarve-web/stategraphs/actionEvents';
+import { createSignal } from '@dontstarve-web/signals';
 import * as THREE from 'three';
 import { Placer, type PlacerWorld } from '../../componets/src/placer';
 import { BuildCursor, declarePlacer } from './buildCursor';
@@ -18,6 +19,11 @@ export interface PlacerArt {
   initialize?(entity: PrefabInstance): void;
 }
 
+export type LinkedPlacerSpec = Pick<
+  BuildingPlacerSpec,
+  'animation' | 'art' | 'scale' | 'animScale' | 'onground' | 'facing'
+>;
+
 export interface BuildingPlacerSpec {
   readonly buildLabel: string;
   /** The display's name for the placer's sprites. */
@@ -30,12 +36,25 @@ export interface BuildingPlacerSpec {
   art(resources: SpriteResources, skinId?: string): PlacerArt;
   /** MakePlacer's fixedcameraoffset: degrees, or a table `{ offset, nearestangle }`. */
   readonly fixedcameraoffset?: number | { readonly offset: number; readonly nearestangle: number };
-  /** MakePlacer's facing: Transform:SetFourFaced / SetSixFaced / SetEightFaced. */
-  readonly facing?: 'four' | 'six' | 'eight';
+  /** MakePlacer's facing: Transform:SetFourFaced / SetSixFaced / SetEightFaced; a linked entity's fn also sets two. */
+  readonly facing?: 'two' | 'four' | 'six' | 'eight';
+  /** MakePlacer's onground: AnimState:SetOrientation(ANIM_ORIENTATION.OnGround). */
+  readonly onground?: boolean;
+  /** MakePlacer's scale: Transform:SetScale. */
+  readonly scale?: number;
+  /** A postinit_fn's AnimState:SetScale, which leaves the linked entities their own size. */
+  readonly animScale?: number;
+  /** A postinit_fn's inst.deployhelper_key. */
+  readonly deployhelper_key?: string;
+  /** A postinit_fn's other entities: SetParent(inst.entity), then placer:LinkEntity. They take the selected skin. */
+  readonly linked?: readonly LinkedPlacerSpec[];
 }
 
 /** The Transform method of each MakePlacer `facing`. */
-const SET_FACED = { four: 'SetFourFaced', six: 'SetSixFaced', eight: 'SetEightFaced' } as const;
+const SET_FACED = { two: 'SetTwoFaced', four: 'SetFourFaced', six: 'SetSixFaced', eight: 'SetEightFaced' } as const;
+
+/** A linked entity shows while its placer does. */
+const LINKED_SHOWN = createSignal(true);
 
 /** This project draws placers translucent; MakePlacer itself only sets SetLightOverride(1). */
 const PLACER_OPACITY = 0.65;
@@ -48,6 +67,95 @@ export const PLACER_ARCHIVE_OPTIONS = {
   colour: [1, 1, 1],
   instancedAnimations: 'all',
 } as const;
+
+/** MakePlacer's scale and onground, and a postinit_fn's AnimState:SetScale. */
+function declareShape(
+  entity: PrefabInstance,
+  { scale, animScale, onground }: Pick<BuildingPlacerSpec, 'scale' | 'animScale' | 'onground'>,
+): void {
+  if (scale !== undefined) {
+    entity.setScale(scale);
+  }
+  if (animScale !== undefined) {
+    entity.AnimState.SetScale(animScale, animScale);
+  }
+  if (onground) {
+    entity.sprite.setGround(0);
+    entity.sprite.setMeshOrder(-0.5);
+  }
+}
+
+/** A placer entity made from its spec, and the displays of the entities linked to it. */
+export interface SpecPlacer {
+  readonly instance: PrefabInstance;
+  readonly display: PrefabDisplay;
+  readonly linked: readonly PrefabDisplay[];
+}
+
+/** One entity a placer draws: MakePlacer's PlayAnimation(anim, true) with the shared placer declarations. */
+function createSpecEntity(
+  prefab: string,
+  spec: LinkedPlacerSpec,
+  sprites: SpriteResources,
+  skinId: string | undefined,
+  name: string,
+  parent?: PrefabInstance,
+): { instance: PrefabInstance; display: PrefabDisplay } {
+  const art = spec.art(sprites, skinId);
+  const clip = { name: spec.animation, billboard: !spec.onground, ...(parent ? { held: true } : {}) };
+  // Transform:SetFourFaced() and the like make it a faced inst, at rotation 0 until it turns.
+  const instance = new PrefabInstance(prefab, new SpriteState(clip), undefined, parent?.status);
+  if (spec.facing) {
+    instance[SET_FACED[spec.facing]]();
+  }
+  return createArchiveEntity(
+    prefab,
+    sprites.archive(art.archive, { ...PLACER_ARCHIVE_OPTIONS, ...(parent ? { dynamicParent: true } : {}) }),
+    { ...clip, instance },
+    name,
+    entity => {
+      art.initialize?.(entity);
+      declarePlacer(entity);
+      entity.sprite.setOpacity(PLACER_OPACITY);
+      declareShape(entity, spec);
+    },
+  );
+}
+
+/** prefabutil.lua MakePlacer from `spec`, drawn from the art's pivot, as the building it places is. */
+export function createSpecPlacer(
+  prefab: string,
+  spec: BuildingPlacerSpec,
+  sprites: SpriteResources,
+  placerWorld: PlacerWorld,
+  skinId?: string,
+): SpecPlacer {
+  const { instance, display } = createSpecEntity(prefab, spec, sprites, skinId, `${spec.name}Placer`);
+  instance.deployhelper_key = spec.deployhelper_key;
+  // MakePlacer: inst:AddComponent("placer"); no ported building's placer snaps or offsets.
+  const placer = addComponent(instance, 'placer', Placer<PrefabInstance>, placerWorld);
+  const { fixedcameraoffset } = spec;
+  if (typeof fixedcameraoffset === 'object') {
+    placer.fixedcameraoffset_nearestangle = fixedcameraoffset.nearestangle;
+    placer.fixedcameraoffset = fixedcameraoffset.offset;
+  } else {
+    placer.fixedcameraoffset = fixedcameraoffset;
+  }
+  // The linked entities, drawn as the placer's children: they move, show and hide with it, and take its tint.
+  const linked = (spec.linked ?? []).map((link, i) => {
+    const child = createSpecEntity(prefab, link, sprites, skinId, `${prefab}Linked`, instance);
+    instance.AddChild(child.instance);
+    instance.sprite.attachFx(`linked${i}`, {
+      sprite: child.instance.sprite,
+      display: child.display,
+      active: LINKED_SHOWN,
+      sortLayer: link.onground ? 0 : 2,
+    });
+    placer.LinkEntity(child.instance);
+    return child.display;
+  });
+  return { instance, display, linked };
+}
 
 /**
  * The build flow, apart from the buildings it makes: a separate `<name>_placer` entity that only declares its clip, light
@@ -74,6 +182,7 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     skinId?: string;
     instance: PrefabInstance;
     display: PrefabDisplay;
+    linked: readonly PrefabDisplay[];
   };
 
   constructor(
@@ -117,43 +226,17 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     if (this.placer) {
       return;
     }
-    const spec = this.specs(buildId),
-      art = spec.art(this.sprites, skinId);
-    // MakePlacer: PlayAnimation(anim, true) with the shared placer declarations.
-    const prefab = `${buildId}_placer`,
-      plainClip = { name: spec.animation, billboard: true };
-    // MakePlacer: Transform:SetFourFaced() and the like make the placer a faced inst, at rotation 0 until it turns.
-    const faced = spec.facing && new PrefabInstance(prefab, new SpriteState(plainClip));
-    if (faced) {
-      faced[SET_FACED[spec.facing!]]();
-    }
-    const clip = faced ? { ...plainClip, instance: faced } : plainClip;
-    const declare = (entity: PrefabInstance) => {
-      declarePlacer(entity);
-      entity.sprite.setOpacity(PLACER_OPACITY);
-    };
-    // Drawn from the art's pivot, as the building it places is.
-    const { instance, display } = createArchiveEntity(
-      prefab,
-      this.sprites.archive(art.archive, PLACER_ARCHIVE_OPTIONS),
-      clip,
-      `${spec.name}Placer`,
-      entity => {
-        art.initialize?.(entity);
-        declare(entity);
-      },
+    const spec = this.specs(buildId);
+    const { instance, display, linked } = createSpecPlacer(
+      `${buildId}_placer`,
+      spec,
+      this.sprites,
+      this.placerWorld,
+      skinId,
     );
     this.ents?.track(instance);
     this.displays.mount(display);
-    // MakePlacer: inst:AddComponent("placer"); no ported building's placer snaps or offsets.
-    const placer = addComponent(instance, 'placer', Placer<PrefabInstance>, this.placerWorld);
-    const { fixedcameraoffset } = spec;
-    if (typeof fixedcameraoffset === 'object') {
-      placer.fixedcameraoffset_nearestangle = fixedcameraoffset.nearestangle;
-      placer.fixedcameraoffset = fixedcameraoffset.offset;
-    } else {
-      placer.fixedcameraoffset = fixedcameraoffset;
-    }
+    const placer = instance.components.placer!;
     // playercontroller.lua StartBuildPlacementMode: SetBuilder(self.inst, recipe) and the builder's testfn.
     placer.SetBuilder(prefabInstance(this.player), { name: buildId }, undefined);
     placer.testfn = pt => [
@@ -163,7 +246,7 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
     ];
     this.actionEvents?.emit('action:begin', { owner: this, action: 'BUILD' });
     this.cursor.show(`: 建造 ${spec.buildLabel}`, 'left');
-    this.placer = { buildId, skinId, instance, display };
+    this.placer = { buildId, skinId, instance, display, linked };
     // placer:OnUpdate(0) so that its position is accurate on the first frame.
     this.followPointer();
   }
@@ -172,6 +255,7 @@ export class BuildingPlacer<BuildId extends string> implements PlayerPlacement {
   cancel(): void {
     if (this.placer) {
       this.placer.instance.remove();
+      this.placer.linked.forEach(display => display.dispose());
       this.placer.display.dispose();
     }
     this.placer = undefined;

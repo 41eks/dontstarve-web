@@ -495,6 +495,7 @@
     "staff_tornado",
     "multitool_axe_pickaxe",
     "pickaxe_lunarplant",
+    "nightstick",
     "voidcloth_umbrella",
     "bomb_lunarplant",
     "hutch_fishbowl",
@@ -514,6 +515,7 @@
     "fissure_lower",
     "fissure_grottowar",
     "atrium_statue",
+    "atrium_statue_facing",
     "atrium_overgrowth",
     "fossil_piece",
     "sketch",
@@ -549,8 +551,13 @@
     "stone_table_square",
     "sewing_mannequin",
     "punchingbag",
+    "punchingbag_lunar",
+    "punchingbag_shadow",
     "campfire",
     "nightlight",
+    "firesuppressor",
+    "winona_battery_low",
+    "winona_spotlight",
     "magician_chest",
     "tent",
     "siestahut",
@@ -771,8 +778,12 @@
     "mandrake_active",
     "fruitdragon",
     "deer",
+    "deer_red",
+    "deer_blue",
     "rook",
+    "rook_nightmare",
     "bishop",
+    "bishop_nightmare",
     "shadow_leech",
     "lavae",
     "friendlyfruitfly",
@@ -782,6 +793,7 @@
     "fruitfly",
     "ruinsnightmare",
     "knight",
+    "knight_nightmare",
     "shadowthrall_horns",
     "shadowthrall_hands",
     "hound",
@@ -798,6 +810,7 @@
     "beeguard",
     "dragonfly_spawner",
     "amulet",
+    "armor_bramble",
     "axe",
     "backpack",
     "beardhair",
@@ -845,6 +858,7 @@
     "pinecone",
     "pitchfork",
     "poop",
+    "pumpkin_bomb",
     "pumpkin_seeds",
     "purplegem",
     "redgem",
@@ -894,6 +908,10 @@
       "imported": 2
     },
     "pickaxe_lunarplant": {
+      "source": 0,
+      "imported": 0
+    },
+    "nightstick": {
       "source": 0,
       "imported": 0
     },
@@ -972,6 +990,10 @@
     "atrium_statue": {
       "source": 15,
       "imported": 15
+    },
+    "atrium_statue_facing": {
+      "source": 4,
+      "imported": 4
     },
     "atrium_overgrowth": {
       "source": 4,
@@ -1113,6 +1135,14 @@
       "source": 0,
       "imported": 0
     },
+    "punchingbag_lunar": {
+      "source": 0,
+      "imported": 0
+    },
+    "punchingbag_shadow": {
+      "source": 0,
+      "imported": 0
+    },
     "campfire": {
       "source": 0,
       "imported": 0
@@ -1120,6 +1150,18 @@
     "nightlight": {
       "source": 1,
       "imported": 1
+    },
+    "firesuppressor": {
+      "source": 0,
+      "imported": 0
+    },
+    "winona_battery_low": {
+      "source": 0,
+      "imported": 0
+    },
+    "winona_spotlight": {
+      "source": 0,
+      "imported": 0
     },
     "magician_chest": {
       "source": 0,
@@ -2001,13 +2043,29 @@
       "source": 0,
       "imported": 0
     },
+    "deer_red": {
+      "source": 0,
+      "imported": 0
+    },
+    "deer_blue": {
+      "source": 0,
+      "imported": 0
+    },
     "rook": {
       "source": 0,
       "imported": 0
     },
+    "rook_nightmare": {
+      "source": 17,
+      "imported": 17
+    },
     "bishop": {
       "source": 0,
       "imported": 0
+    },
+    "bishop_nightmare": {
+      "source": 22,
+      "imported": 22
     },
     "shadow_leech": {
       "source": 0,
@@ -2044,6 +2102,10 @@
     "knight": {
       "source": 0,
       "imported": 0
+    },
+    "knight_nightmare": {
+      "source": 16,
+      "imported": 16
     },
     "shadowthrall_horns": {
       "source": 0,
@@ -2106,6 +2168,10 @@
       "imported": 0
     },
     "amulet": {
+      "source": 2,
+      "imported": 2
+    },
+    "armor_bramble": {
       "source": 2,
       "imported": 2
     },
@@ -2296,6 +2362,10 @@
     "poop": {
       "source": 71,
       "imported": 71
+    },
+    "pumpkin_bomb": {
+      "source": 7,
+      "imported": 7
     },
     "pumpkin_seeds": {
       "source": 2,
@@ -7815,6 +7885,54 @@
         -378
       ],
       "sourceNode": "AtriumMaze:7:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_118794",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 1,
+      "sourceId": 118794,
+      "sourcePosition": [
+        175,
+        0,
+        -580
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_118795",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 2,
+      "sourceId": 118795,
+      "sourcePosition": [
+        156,
+        0,
+        -587
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_118796",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 3,
+      "sourceId": 118796,
+      "sourcePosition": [
+        168,
+        0,
+        -587
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_118797",
+      "prefab": "atrium_statue_facing",
+      "sourceIndex": 4,
+      "sourceId": 118797,
+      "sourcePosition": [
+        156,
+        0,
+        -561
+      ],
+      "sourceNode": "AtriumMaze:BG_28:AtriumMazeRooms"
     },
     {
       "id": "dst_04E26ADB66396E8D_atrium_overgrowth_index_000001",
@@ -98052,6 +98170,474 @@
       "sourceNode": "CentipedeCaveTask:BG_64:BGVentsRoom"
     },
     {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102003",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 1,
+      "sourceId": 102003,
+      "sourcePosition": [
+        224,
+        0,
+        -416
+      ],
+      "sourceNode": "AtriumMaze:0:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102004",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 2,
+      "sourceId": 102004,
+      "sourcePosition": [
+        441.616,
+        0,
+        -506.095
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102005",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 3,
+      "sourceId": 102005,
+      "sourcePosition": [
+        501.418,
+        0,
+        -569.688
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102006",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 4,
+      "sourceId": 102006,
+      "sourcePosition": [
+        422.414,
+        0,
+        -447.834
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102007",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 5,
+      "sourceId": 102007,
+      "sourcePosition": [
+        425.38,
+        0,
+        -503.682
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102008",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 6,
+      "sourceId": 102008,
+      "sourcePosition": [
+        432.697,
+        0,
+        -511.599
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102009",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 7,
+      "sourceId": 102009,
+      "sourcePosition": [
+        578.041,
+        0,
+        -262.236
+      ],
+      "sourceNode": "MuddySacred:1:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102010",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 8,
+      "sourceId": 102010,
+      "sourcePosition": [
+        -346.833,
+        0,
+        347.101
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102011",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 9,
+      "sourceId": 102011,
+      "sourcePosition": [
+        448.502,
+        0,
+        -529.99
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102012",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 10,
+      "sourceId": 102012,
+      "sourcePosition": [
+        453.633,
+        0,
+        -537.636
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102013",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 11,
+      "sourceId": 102013,
+      "sourcePosition": [
+        432.402,
+        0,
+        -509.133
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102014",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 12,
+      "sourceId": 102014,
+      "sourcePosition": [
+        194,
+        0,
+        -598
+      ],
+      "sourceNode": "AtriumMaze:3:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102015",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 13,
+      "sourceId": 102015,
+      "sourcePosition": [
+        649.08,
+        0,
+        -482.61
+      ],
+      "sourceNode": "TheLabyrinth:3:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102016",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 14,
+      "sourceId": 102016,
+      "sourcePosition": [
+        789.25,
+        0,
+        -454.37
+      ],
+      "sourceNode": "TheLabyrinth:BG_90:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102017",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 15,
+      "sourceId": 102017,
+      "sourcePosition": [
+        -251.916,
+        0,
+        296.956
+      ],
+      "sourceNode": "Military:4:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102018",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 16,
+      "sourceId": 102018,
+      "sourcePosition": [
+        -329,
+        0,
+        343
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102019",
+      "prefab": "rook_nightmare",
+      "sourceIndex": 17,
+      "sourceId": 102019,
+      "sourcePosition": [
+        446.001,
+        0,
+        -570.981
+      ],
+      "sourceNode": "SacredDanger:0:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102284",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 1,
+      "sourceId": 102284,
+      "sourcePosition": [
+        729.42,
+        0,
+        -394.5
+      ],
+      "sourceNode": "TheLabyrinth:1:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102285",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 2,
+      "sourceId": 102285,
+      "sourcePosition": [
+        251.25,
+        0,
+        -547.5
+      ],
+      "sourceNode": "AtriumMaze:BG_30:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102286",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 3,
+      "sourceId": 102286,
+      "sourcePosition": [
+        -307,
+        0,
+        442.06
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102287",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 4,
+      "sourceId": 102287,
+      "sourcePosition": [
+        -343,
+        0,
+        335
+      ],
+      "sourceNode": "Military:0:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102288",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 5,
+      "sourceId": 102288,
+      "sourcePosition": [
+        -268,
+        0,
+        -352
+      ],
+      "sourceNode": "GreenForest:BG_103:BGGreenMush"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102289",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 6,
+      "sourceId": 102289,
+      "sourcePosition": [
+        -260,
+        0,
+        -344
+      ],
+      "sourceNode": "GreenForest:BG_103:BGGreenMush"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102290",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 7,
+      "sourceId": 102290,
+      "sourcePosition": [
+        -259.273,
+        0,
+        319.063
+      ],
+      "sourceNode": "Military:4:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102291",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 8,
+      "sourceId": 102291,
+      "sourcePosition": [
+        260.75,
+        0,
+        -572.5
+      ],
+      "sourceNode": "AtriumMaze:BG_30:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102292",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 9,
+      "sourceId": 102292,
+      "sourcePosition": [
+        257.25,
+        0,
+        -543.38
+      ],
+      "sourceNode": "AtriumMaze:BG_29:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102293",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 10,
+      "sourceId": 102293,
+      "sourcePosition": [
+        -284.69,
+        0,
+        333.359
+      ],
+      "sourceNode": "Military:1:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102294",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 11,
+      "sourceId": 102294,
+      "sourcePosition": [
+        -219.637,
+        0,
+        321.552
+      ],
+      "sourceNode": "Military:BG_92:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102295",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 12,
+      "sourceId": 102295,
+      "sourcePosition": [
+        -300.69,
+        0,
+        438.18
+      ],
+      "sourceNode": "SacredAltar:2:Altar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102296",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 13,
+      "sourceId": 102296,
+      "sourcePosition": [
+        259.62,
+        0,
+        -543.82
+      ],
+      "sourceNode": "AtriumMaze:BG_29:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102297",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 14,
+      "sourceId": 102297,
+      "sourcePosition": [
+        553.798,
+        0,
+        -243.143
+      ],
+      "sourceNode": "MuddySacred:3:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102298",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 15,
+      "sourceId": 102298,
+      "sourcePosition": [
+        431.807,
+        0,
+        -456.454
+      ],
+      "sourceNode": "Sacred:4:SacredBarracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102299",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 16,
+      "sourceId": 102299,
+      "sourcePosition": [
+        254.75,
+        0,
+        -576.63
+      ],
+      "sourceNode": "AtriumMaze:BG_30:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102300",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 17,
+      "sourceId": 102300,
+      "sourcePosition": [
+        230,
+        0,
+        -410
+      ],
+      "sourceNode": "AtriumMaze:0:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102301",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 18,
+      "sourceId": 102301,
+      "sourcePosition": [
+        476.619,
+        0,
+        -597.912
+      ],
+      "sourceNode": "SacredDanger:BG_51:BGSacred"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102302",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 19,
+      "sourceId": 102302,
+      "sourcePosition": [
+        252.37,
+        0,
+        -576.19
+      ],
+      "sourceNode": "AtriumMaze:BG_30:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102303",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 20,
+      "sourceId": 102303,
+      "sourcePosition": [
+        -385.361,
+        0,
+        263.31
+      ],
+      "sourceNode": "Military:BG_91:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102304",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 21,
+      "sourceId": 102304,
+      "sourcePosition": [
+        -412.388,
+        0,
+        301.446
+      ],
+      "sourceNode": "Military:BG_91:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102305",
+      "prefab": "bishop_nightmare",
+      "sourceIndex": 22,
+      "sourceId": 102305,
+      "sourcePosition": [
+        218,
+        0,
+        -422
+      ],
+      "sourceNode": "AtriumMaze:0:AtriumMazeRooms"
+    },
+    {
       "id": "dst_04E26ADB66396E8D_ruinsnightmare_id_129260",
       "prefab": "ruinsnightmare",
       "sourceIndex": 1,
@@ -98076,6 +98662,198 @@
       "sourceNode": "LichenLand:BG_82:BGWilds"
     },
     {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102532",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 1,
+      "sourceId": 102532,
+      "sourcePosition": [
+        190.62,
+        0,
+        -599.32
+      ],
+      "sourceNode": "AtriumMaze:3:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102533",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 2,
+      "sourceId": 102533,
+      "sourcePosition": [
+        230,
+        0,
+        -422
+      ],
+      "sourceNode": "AtriumMaze:0:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102534",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 3,
+      "sourceId": 102534,
+      "sourcePosition": [
+        621.753,
+        0,
+        -413.949
+      ],
+      "sourceNode": "TheLabyrinth:5:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102535",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 4,
+      "sourceId": 102535,
+      "sourcePosition": [
+        577.915,
+        0,
+        -379.481
+      ],
+      "sourceNode": "TheLabyrinth:6:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102536",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 5,
+      "sourceId": 102536,
+      "sourcePosition": [
+        -219.729,
+        0,
+        332.997
+      ],
+      "sourceNode": "Military:BG_92:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102537",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 6,
+      "sourceId": 102537,
+      "sourcePosition": [
+        192.93,
+        0,
+        -601.13
+      ],
+      "sourceNode": "AtriumMaze:3:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102538",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 7,
+      "sourceId": 102538,
+      "sourcePosition": [
+        -244.813,
+        0,
+        319.36
+      ],
+      "sourceNode": "Military:BG_92:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102539",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 8,
+      "sourceId": 102539,
+      "sourcePosition": [
+        218,
+        0,
+        -410
+      ],
+      "sourceNode": "AtriumMaze:0:AtriumMazeRooms"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102540",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 9,
+      "sourceId": 102540,
+      "sourcePosition": [
+        -374.549,
+        0,
+        263.533
+      ],
+      "sourceNode": "Military:2:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102541",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 10,
+      "sourceId": 102541,
+      "sourcePosition": [
+        710.44,
+        0,
+        -509.66
+      ],
+      "sourceNode": "TheLabyrinth:BG_88:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102542",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 11,
+      "sourceId": 102542,
+      "sourcePosition": [
+        601.51,
+        0,
+        -525.55
+      ],
+      "sourceNode": "TheLabyrinth:BG_85:Labyrinth"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102543",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 12,
+      "sourceId": 102543,
+      "sourcePosition": [
+        -412.364,
+        0,
+        290.751
+      ],
+      "sourceNode": "Military:BG_91:MilitaryMaze"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102544",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 13,
+      "sourceId": 102544,
+      "sourcePosition": [
+        464.336,
+        0,
+        -607.298
+      ],
+      "sourceNode": "SacredDanger:BG_51:BGSacred"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102545",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 14,
+      "sourceId": 102545,
+      "sourcePosition": [
+        429.979,
+        0,
+        -508.188
+      ],
+      "sourceNode": "SacredDanger:2:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102546",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 15,
+      "sourceId": 102546,
+      "sourcePosition": [
+        444.439,
+        0,
+        -547.131
+      ],
+      "sourceNode": "SacredDanger:1:Barracks"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102547",
+      "prefab": "knight_nightmare",
+      "sourceIndex": 16,
+      "sourceId": 102547,
+      "sourcePosition": [
+        476.03,
+        0,
+        -420.395
+      ],
+      "sourceNode": "MoreAltars:0:BrokenAltar"
+    },
+    {
       "id": "dst_04E26ADB66396E8D_amulet_index_000001",
       "prefab": "amulet",
       "sourceIndex": 1,
@@ -98096,6 +98874,28 @@
         79.403
       ],
       "sourceNode": "CaveExitTask8:0:GrasslandSinkhole"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_armor_bramble_index_000001",
+      "prefab": "armor_bramble",
+      "sourceIndex": 1,
+      "sourcePosition": [
+        476.572,
+        0,
+        -384.043
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_armor_bramble_index_000002",
+      "prefab": "armor_bramble",
+      "sourceIndex": 2,
+      "sourcePosition": [
+        473.466,
+        0,
+        -382.347
+      ],
+      "sourceNode": "MoreAltars:2:PitRoom"
     },
     {
       "id": "dst_04E26ADB66396E8D_axe_id_111814",
@@ -105728,6 +106528,89 @@
       "sourceNode": "CentipedeCaveTask:COVE_5:Blank"
     },
     {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103319",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 1,
+      "sourceId": 103319,
+      "sourcePosition": [
+        388.247,
+        0,
+        480.022
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103321",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 2,
+      "sourceId": 103321,
+      "sourcePosition": [
+        388.247,
+        0,
+        480.022
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103323",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 3,
+      "sourceId": 103323,
+      "sourcePosition": [
+        387.057,
+        0,
+        479.032
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103325",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 4,
+      "sourceId": 103325,
+      "sourcePosition": [
+        468.362,
+        0,
+        -416.058
+      ],
+      "sourceNode": "MoreAltars:0:BrokenAltar"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_index_000005",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 5,
+      "sourcePosition": [
+        277.348,
+        0,
+        169.623
+      ],
+      "sourceNode": "RabbitTown:0:RabbitTown"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103329",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 6,
+      "sourceId": 103329,
+      "sourcePosition": [
+        410.962,
+        0,
+        492.455
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
+      "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103331",
+      "prefab": "pumpkin_bomb",
+      "sourceIndex": 7,
+      "sourceId": 103331,
+      "sourcePosition": [
+        410.962,
+        0,
+        492.455
+      ],
+      "sourceNode": "CentipedeCaveTask:5:RockTreeRoom"
+    },
+    {
       "id": "dst_04E26ADB66396E8D_pumpkin_seeds_id_102528",
       "prefab": "pumpkin_seeds",
       "sourceIndex": 1,
@@ -110656,6 +111539,11 @@
       "quantity": 2,
       "sourceComponents": []
     },
+    "armor_bramble": {
+      "entities": 2,
+      "quantity": 2,
+      "sourceComponents": []
+    },
     "axe": {
       "entities": 1,
       "quantity": 1,
@@ -110966,6 +111854,13 @@
     "poop": {
       "entities": 71,
       "quantity": 80,
+      "sourceComponents": [
+        "stackable"
+      ]
+    },
+    "pumpkin_bomb": {
+      "entities": 7,
+      "quantity": 75,
       "sourceComponents": [
         "stackable"
       ]

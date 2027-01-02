@@ -56,14 +56,6 @@ export class MastMalbatrossInstance extends PrefabInstance {
   };
 }
 
-/**
- * Transform:GetRotation. The eight-faced mast keeps the rotation on its sprite declaration, which the display turns
- * into a facing against the camera, as the fence does.
- */
-function GetRotation(inst: MastMalbatrossInstance): number {
-  return inst.sprite.sprite.value.facingRotation ?? 0;
-}
-
 /** onsave. The lamp and lightning rod upgrades are not ported, so neither of their branches saves. */
 function onsave(inst: MastMalbatrossInstance, data: EntityPersistData): void {
   const saved: MastMalbatrossSaveState = {};
@@ -72,7 +64,7 @@ function onsave(inst: MastMalbatrossInstance, data: EntityPersistData): void {
   }
   // On a boat the rudder sets the rotation, and the sail is closed when the boat loads.
   if (inst.components.mast.boat === undefined) {
-    saved.rotation = GetRotation(inst);
+    saved.rotation = inst.rotation;
     saved.is_sail_raised = inst.components.mast.is_sail_raised;
   }
   data.mastMalbatross = saved;

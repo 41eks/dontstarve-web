@@ -14,6 +14,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'RabbitInstance';
@@ -23,6 +24,14 @@ const crazyGuy = 'RabbitObserver | undefined';
 const master = (name, seed, options = {}) => ({ name, master: true, seed, stategraph: true, ...options });
 const profile = {
   file: 'prefabs/rabbit.lua',
+  scenes: standardScenes('rabbit', {
+    chains: ['combat', 'freeze', 'ignite', 'sinking'],
+    // Until it has been washed ashore.
+    sinkFor: 400,
+    prefabFiles: ['prefabs/rabbit.lua', 'prefabs/meats.lua', 'prefabs/ash.lua'],
+    animations: { rabbit: ['ds_rabbit_basic.zip'], meat_small: ['meat_small.zip'] },
+    extraModules: ['components/lootdropper', 'behaviours/wander', 'behaviours/runaway'],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util'],
   brainConstants: [
     'STOP_RUN_DIST',

@@ -187,7 +187,7 @@ function onattack_red(
     } else if (!fueled || (fueled.fueltype !== 'BURNABLE' && fueled.secondaryfueltype !== 'BURNABLE')) {
       // Does not take burnable fuel, so just burn it.
       if (burnable.canlight || combat) {
-        burnable.Ignite(true, inst, attacker);
+        burnable.Ignite(true, attacker);
       }
     } else if (fueled.accepting) {
       // Takes burnable fuel, so fuel it.
@@ -208,6 +208,8 @@ function onattack_red(
   if (sleeper?.IsAsleep()) {
     sleeper.WakeUp();
   }
+  // The attacker is the player inst, a combat entity itself.
+  combat?.SuggestTarget(attacker as CombatInst | undefined);
   target.PushEvent?.('attacked', { attacker, damage: 0, weapon: inst });
 }
 

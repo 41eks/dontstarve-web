@@ -21,7 +21,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
  stackable, inventory_item_moisture, perishable, submersible, scenario_runner, entity_tracker, world_migrator,
  object_spawner, teleporter, empty_table, fishable, construction_site, saved_rotation, true_flags, petrifiable, shaveable,
  periodic_spawner, beard, domesticatable, unnamed, leader, leader_followers, creature_moisture, ramping_spawner, exclusive,
- together, burnt_structure, linked_teleporter, empty_inventory, herd, spell_targets, furniture_decor_taker) = (C[name] for name in (
+ together, burnt_structure, linked_teleporter, empty_inventory, herd, mood, spell_targets, furniture_decor_taker) = (C[name] for name in (
     'flag', 'boolean', 'fixed', 'integer', 'number', 'choice', 'text', 'ignored', 'keep', 'table', 'is_count',
     'in_range', 'needs_items', 'pickable', 'witherable', 'growable', 'workable', 'work_left', 'lunar_hail_buildup',
     'timers', 'ordered', 'remaining', 'running', 'defaulted', 'fraction', 'partial', 'anything', 'health', 'childspawner',
@@ -30,7 +30,7 @@ C = runpy.run_path(str(Path(__file__).with_name('dst-region-components.py')))
     'empty_table', 'fishable', 'construction_site', 'saved_rotation', 'true_flags', 'petrifiable', 'shaveable',
     'periodic_spawner', 'beard', 'domesticatable', 'unnamed', 'leader', 'leader_followers', 'creature_moisture',
     'ramping_spawner', 'exclusive', 'together', 'burnt_structure', 'linked_teleporter', 'empty_inventory',
-    'herd', 'spell_targets', 'furniture_decor_taker'))
+    'herd', 'mood', 'spell_targets', 'furniture_decor_taker'))
 
 DEFINITIONS = json.loads((ROOT / 'packages/prefab/src/definitions.json').read_text())
 ANIMATED_BUILDINGS = DEFINITIONS['animatedBuildings']
@@ -226,11 +226,52 @@ def campfire_fuel(value, context):
     context.write('fueled', {'fuel': value['fuel']})
 
 
+def nightstick_fuel(value, context):
+    """fueled.lua OnSave: the fuel below TUNING.NIGHTSTICK_FUEL; out of it the morning star is removed."""
+    if (not isinstance(value, dict) or set(value) != {'fuel'} or value['fuel'] == 0
+            or not in_range(value['fuel'], 0, EQUIPMENT['nightstick']['maxFuel'])):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
 def voidcloth_umbrella_fuel(value, context):
     """fueled.lua OnSave: the fuel below TUNING.VOIDCLOTH_UMBRELLA_PERISHTIME (7200), 0 when broken."""
     if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 7200):
         context.fail('fueled', value)
     context.write('fueled', {'fuel': value['fuel']})
+
+
+def firesuppressor_fuel(value, context):
+    """fueled.lua OnSave: the fuel below FIRESUPPRESSOR_MAX_FUEL, total_day_time * 5."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 2400):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
+def winona_battery_fuel(value, context):
+    """fueled.lua OnSave: the fuel below TUNING.WINONA_BATTERY_LOW_MAX_FUEL_TIME, seg_time * 6."""
+    if not isinstance(value, dict) or set(value) != {'fuel'} or not in_range(value['fuel'], 0, 180):
+        context.fail('fueled', value)
+    context.write('fueled', {'fuel': value['fuel']})
+
+
+def own_state(key, rules):
+    """The prefab's own OnSave fields, kept under `key`: each one is checked by its rule."""
+    def field(name, valid):
+        def rule(value, context):
+            if not valid(value):
+                context.fail(name, value)
+            context.write((key, name), value)
+        return rule
+    return {name: field(name, valid) for name, valid in rules.items()}
+
+
+def saved_true(value):
+    return value is True
+
+
+def user_id(value):
+    return isinstance(value, str) and value != ''
 
 
 def machine_switch(value, context):
@@ -963,6 +1004,9 @@ ENTITIES = {
     'staff_tornado': equipment_entity('staff_tornado'),
     'multitool_axe_pickaxe': equipment_entity('multitool_axe_pickaxe'),
     'pickaxe_lunarplant': equipment_entity('pickaxe_lunarplant'),
+    # nightstick.lua has no OnSave: the fuel while it is not full, and the moisture. burnable and batteryuser save nothing.
+    'nightstick': entity({'fueled': nightstick_fuel, 'inventoryitemmoisture': inventory_item_moisture('clamped')},
+                         empty=True, skins=set(EQUIPMENT['nightstick']['skinArchives']), height='raised'),
     # voidcloth_umbrella.lua has no OnSave: the MAGIC fuel while it is not full, the dome's switch and the moisture.
     'voidcloth_umbrella': entity({'fueled': voidcloth_umbrella_fuel, 'machine': machine_switch,
                                   'inventoryitemmoisture': inventory_item_moisture('source')},
@@ -1033,6 +1077,7 @@ ENTITIES = {
        for prefab in ('fissure', 'fissure_lower', 'fissure_grottowar')},
     # atrium_statue.lua MakeStatue("atrium_statue", false) has no OnSave; only the _facing variant saves savedrotation.
     'atrium_statue': stateless(),
+    'atrium_statue_facing': entity({'savedrotation': saved_rotation}),
     # atrium_overgrowth.lua rune_onsave: storyprogress is written once an inspection assigned it.
     'atrium_overgrowth': entity({'storyprogress': integer(1, 5, ('atriumOvergrowth', 'storyprogress'))}),
     # fossil_piece.lua always saves its type. The mound's legacy wrong flag maps to form 2 in OnLoad.
@@ -1166,6 +1211,35 @@ ENTITIES = {
                        skins=building_skins()),
     # nightlight.lua has no OnSave; fueled.lua saves fuel when it is not full (NIGHTLIGHT_FUEL_MAX).
     'nightlight': entity({'fueled': nightlight_fuel}, base={'building': {}}, skins=building_skins()),
+    # firesuppressor.lua onsave writes burnt only for a burnable it does not have. machine.lua saves its switch and
+    # fueled.lua the fuel when it is not full (FIRESUPPRESSOR_MAX_FUEL): the fuel first, which the switch's OnLoad reads.
+    'firesuppressor': entity({'fueled': firesuppressor_fuel, 'machine': machine_switch}, base={'building': {}},
+                             skins=building_skins()),
+    # winona_battery_low.lua OnSave: burnt alone, or the two kinds of nightmare fuel in it and its engineer's skills.
+    'winona_battery_low': entity({
+        'burnt': flag(('building', 'burnt')), 'fueled': winona_battery_fuel,
+        **own_state('winonaBatteryLow', {
+            'nightmare': lambda value: in_range(value, 0, 180),
+            'horror': lambda value: in_range(value, 0, 180),
+            'noidledrain': saved_true,
+            'efficiency': lambda value: type(value) is int and 1 <= value <= 3,
+            'engineerid': user_id,
+        }),
+    }, base={'building': {}}, skins=building_skins()),
+    # winona_spotlight.lua OnSave: destroyed alone, burnt with its heading, or where it points (DST units, degrees), the
+    # power left in ms and its engineer's skills.
+    'winona_spotlight': entity({
+        'burnt': flag(('building', 'burnt')),
+        **own_state('winonaSpotlight', {
+            'lightdist': lambda value: in_range(value, 0, 26),
+            'lightdir': lambda value: in_range(value, -180, 180),
+            'power': lambda value: in_range(value, 0, float('inf')),
+            'heated': saved_true,
+            'ranged': saved_true,
+            'engineerid': user_id,
+            'destroyed': saved_true,
+        }),
+    }, base={'building': {}}, skins=building_skins()),
     'magician_chest': entity({'burnt': flag(('building', 'burnt')), 'lunarhailbuildup': lunar_hail_buildup(3, keep=True)},
                             base={'building': {}}, skins=building_skins()),
     # tent.lua (both prefabs) saves burnt, finiteuses.lua the uses left (TUNING.TENT_USES and SIESTA_CANOPY_USES, both 15)
@@ -1709,8 +1783,8 @@ ENTITIES = {
     'book_horticulture_spell': entity({'targets': spell_targets, 'count': integer(0, 15, 'count'),
                                        'maximize': ignored}, required=('targets', 'count')),
     # The herd prefabs save only their component OnSaves: herd (the members, linked to the imported ones), beefaloherd's
-    # mood and lightninggoatherd's periodicspawner, which are not ported (no mating season or baby spawns) and dropped.
-    'beefaloherd': entity({'herd': herd(12), 'mood': ignored}),
+    # mood, and lightninggoatherd's periodicspawner, which is not ported (no baby spawns) and dropped.
+    'beefaloherd': entity({'herd': herd(12), 'mood': mood}),
     'domesticplantherd': entity({'herd': herd(36)}),
     'lightninggoatherd': entity({'herd': herd(6), 'periodicspawner': ignored}),
     'grassgekkoherd': entity({'herd': herd(12)}),
@@ -1811,14 +1885,29 @@ ENTITIES = {
                     'timer': timers({'growantler': ordered(2 * 480)}, into='timer', write_empty=False),
                     'hasantler': integer(1, 3, 'hasantler'), 'migrating': flag('migrating')},
                    defaults={'health': {'health': 700}}),
+    # deer.lua redfn and bluefn have no OnSave: health (TUNING.DEER_GEMMED_HEALTH), the keeper (klaus.lua is not ported)
+    # with the place beside it, an offset, and the cooldown of the cast (TUNING.DEER_ICE_CAST_CD is the longer).
+    **dict.fromkeys(('deer_red', 'deer_blue'), entity({
+        'health': health(1500, shape='max', positive=True),
+        'knownlocations': known_locations(names=('keeperoffset',), unique=True, plus_zero=True,
+                                          relative=('keeperoffset',)),
+        'timer': timers({'deercast_cd': ordered(10)}, into='timer', write_empty=False),
+        'entitytracker': entity_tracker(('keeper',), keep=True)},
+        defaults={'health': {'health': 1500}})),
     # rook.lua has no OnSave of its own: health (TUNING.ROOK_HEALTH), the home position and followermemory.lua's player.
     'rook': entity({'health': health(900, shape='max', positive=True),
                     'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                    defaults={'health': {'health': 900}}),
+    'rook_nightmare': entity({'health': health(900, shape='max', positive=True),
+                              'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                             defaults={'health': {'health': 900}}),
     # bishop.lua, as rook.lua: health (TUNING.BISHOP_HEALTH), the home position and followermemory.lua's player.
     'bishop': entity({'health': health(900, shape='max', positive=True),
                       'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                      defaults={'health': {'health': 900}}),
+    'bishop_nightmare': entity({'health': health(900, shape='max', positive=True),
+                                'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                               defaults={'health': {'health': 900}}),
     # shadow_leech.lua has no OnSave: health (TUNING.SHADOW_LEECH_HEALTH) and the daywalker it tracks (daywalker.lua is
     # not ported).
     'shadow_leech': entity({'health': health(100, shape='max', positive=True),
@@ -1861,6 +1950,9 @@ ENTITIES = {
     'knight': entity({'health': health(900, shape='max', positive=True),
                       'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
                      defaults={'health': {'health': 900}}),
+    'knight_nightmare': entity({'health': health(900, shape='max', positive=True),
+                                'knownlocations': known_locations(names=('home',)), 'followermemory': follower_memory},
+                               defaults={'health': {'health': 900}}),
     # shadowthrall_horns.lua has no OnSave: health (TUNING.SHADOWTHRALL_HORNS_HEALTH), the spawn point its brain wanders
     # around and the hands and wings of its team (shadowthrall_wings is not ported).
     'shadowthrall_horns': entity({'health': health(1200, shape='max', positive=True),

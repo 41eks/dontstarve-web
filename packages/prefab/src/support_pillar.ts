@@ -341,7 +341,7 @@ function OnEnableHelper(inst: SupportPillarInstance, enabled: boolean): void {
 
 /**
  * support_pillar.lua MakePillar("support_pillar", ...) fn. Not ported, for want of what calls it: the quake watching
- * (the quaker's startquake), OnConstructed (the CONSTRUCT action), MakeReinforced (the scaffold) and onsink (the antlion sinkhole).
+ * (the quaker's startquake), OnConstructed (the CONSTRUCT action) and MakeReinforced (the scaffold).
  */
 function fn(): SupportPillarInstance {
   const inst = new SupportPillarInstance(
@@ -373,6 +373,9 @@ function fn(): SupportPillarInstance {
   workable.SetOnWorkCallback((_inst, worker, workleft, numworks) => onhit(inst, worker, workleft, numworks));
   workable.SetOnFinishCallback(() => onhammered(inst));
   workable.SetRequiresToughWork(CONFIG.workable.tough);
+
+  // Lua 606
+  inst.ListenForEvent('onsink', onhammered);
 
   inst.OnSave = OnSave;
   inst.OnLoad = (_inst, data) => OnLoad(inst, data, undefined);

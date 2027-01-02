@@ -10,6 +10,7 @@ import type { ShadowCreatureTarget } from '../../brains/src/shadowcreaturebrain'
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { HomeSeeker } from '../../componets/src/homeseeker';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -361,7 +362,21 @@ function fn(id: NightmareCreatureId): NightmareCreatureInstance {
 
   addComponent(inst, 'sanityaura', SanityAura).aura = CONFIG.sanity.aura;
 
-  addComponent(inst, 'health', Health).SetMaxHealth(creature.health);
+  const health = addComponent(inst, 'health', Health);
+  health.SetMaxHealth(creature.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death, if its death state has not removed it.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetDefaultDamage(creature.combat.damage);

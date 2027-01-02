@@ -27,6 +27,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua moon_assets: ds_spider_basic, the spider_moon bank and ds_spider_moon build, and its boat hop. */
@@ -51,6 +52,26 @@ const tuning = [
   'SANITYAURA_MED',
 ];
 
+/** What its standard scenes load. */
+const sceneOptions = {
+  prefabFiles: [
+    'prefabs/spider.lua',
+    'prefabs/meats.lua',
+    'prefabs/silk.lua',
+    'prefabs/spidergland.lua',
+    'prefabs/moonspider_spike.lua',
+  ],
+  animations: {
+    spider_moon: ['ds_spider_basic.zip', 'ds_spider_moon.zip'],
+    monstermeat: ['meat_monster.zip'],
+    silk: ['silk.zip'],
+    spider_gland: ['spider_gland.zip'],
+    spider_spike: ['spider_spike.zip'],
+  },
+  // Its brain uses behaviours that other brains load.
+  extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+};
+
 /**
  * prefabs/spider.lua: create_moon → create_common("spider_moon", "ds_spider_moon", "spider_moon",
  * spider_moon_common_init) (spider_white's web symbol, scale 1.25, lunar_aligned and soulless), then the moon spider's
@@ -61,6 +82,25 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: [
+    ...standardScenes('spider_moon', {
+      chains: ['combat', 'freeze', 'setOnFire', 'sinking'],
+      sinkFor: 400,
+      ...sceneOptions,
+    }),
+    ...standardScenes('spider_moon', {
+      chains: ['hiredCombat'],
+      // Its spikes come up around what is out of its reach, and most miss: with this seed enough of them hit.
+      seed: 5,
+      // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+      gift: 'monstermeat',
+      leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+      nearAt: [-16, 0, 0],
+      // Six spikes of 10, up to three of them each 3 s, before it gives up the chase.
+      fight: 720,
+      ...sceneOptions,
+    }),
+  ],
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

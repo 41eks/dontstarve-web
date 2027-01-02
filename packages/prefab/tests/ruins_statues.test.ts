@@ -1,3 +1,4 @@
+import { bloomedSprites } from '@dontstarve-web/animation/bloomedSprites';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
 import { readFile } from 'node:fs/promises';
@@ -14,6 +15,7 @@ import {
 } from '../src/ruins_statue_mage';
 import { PrefabEntityManager, prefabInstance, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
+import { SoundEmitter } from '../src/soundEmitter';
 import { PREFAB_DEFINITIONS } from '../../../src/prefabDefinitions';
 import { EntityRegistry } from '../../../src/entityRegistry';
 import { executeDebugCommand } from '../../../src/debugCommands';
@@ -171,11 +173,44 @@ it('releases a statue while its tile sleeps and redraws the declared idle_full a
     await settle();
     await prefabDisplay(model)!.artLoaded();
     expect(model.parent).toBe(s.scene);
+    // The wild phase's bloom reaches what is drawn, and leaves with it.
+    expect(bloomedSprites(s.scene)).toEqual([]);
+    inst.AnimState.SetBloomEffectHandle();
+    await settle();
+    expect(bloomedSprites(s.scene)).toHaveLength(1);
+    inst.AnimState.ClearBloomEffectHandle();
+    await settle();
+    expect(bloomedSprites(s.scene)).toEqual([]);
     expect(inst.sprite.sprite.value.clip).toEqual(declared);
     expect(inst.sprite.currentAnimation).toBe('idle_full');
     expect(inst.sprite.sprite.value.appearance.get('archive-symbol:swap_gem')).toMatchObject({
       sourceSymbol: 'purplegem',
     });
+  } finally {
+    s.dispose();
+  }
+});
+
+it.each([
+  [RUINS_STATUE_HEAD_ID, true],
+  [RUINS_STATUE_MAGE_ID, false],
+] as const)('%s hums while it is awake: %s', async (id, hums) => {
+  const s = setup();
+  // Without audio nothing is ever playing, so the calls are followed.
+  const calls: string[] = [];
+  vi.spyOn(SoundEmitter.prototype, 'PlaySound').mockImplementation((path, name) => void calls.push(`${path} ${name}`));
+  vi.spyOn(SoundEmitter.prototype, 'KillSound').mockImplementation(name => void calls.push(`kill ${name}`));
+  const HUM = 'dontstarve/common/floating_statue_hum hoverloop';
+  try {
+    const inst = s.spawn(id, new THREE.Vector3(1, 0, 4));
+    await settle();
+    s.awake.set(false);
+    await settle();
+    s.awake.set(true);
+    await settle();
+    expect(calls).toEqual(hums ? [HUM, 'kill hoverloop', HUM] : []);
+    // What the stalker calls it, whether or not it has a gem.
+    expect(inst.components.stalkerinspectable.GetName(undefined)).toBe(id);
   } finally {
     s.dispose();
   }

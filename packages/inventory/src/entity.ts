@@ -324,6 +324,7 @@ export interface ItemComponents {
   /** lucy.lua. */
   possessedaxe?: import('../../componets/src/possessedaxe').PossessedAxe;
   /** pocketwatch_parts.lua: takes a watch apart. */
+  batteryuser?: import('../../componets/src/batteryuser').BatteryUser<ItemEntity>;
   pocketwatch_dismantler?: import('../../componets/src/pocketwatch_dismantler').PocketWatch_Dismantler<ItemEntity>;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
 }
@@ -810,6 +811,15 @@ export class ItemEntity extends PrefabInstance<SpriteState, ItemComponents> {
    */
   MakeMoistureAtLeast(min: number): void {
     if (min > MOISTURE_DRY_THRESHOLD) {
+      this.setWet(true);
+    }
+  }
+  /**
+   * inventoryitemmoisture:DoDelta(delta) from a dry item: wet when `delta` alone reaches TUNING.MOISTURE_WET_THRESHOLD; as
+   * above, only whether it is wet is kept.
+   */
+  AddMoisture(delta: number): void {
+    if (delta >= MOISTURE_WET_THRESHOLD) {
       this.setWet(true);
     }
   }

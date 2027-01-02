@@ -6,6 +6,9 @@ import type { EventEmitter, WorldContentContext } from '@dontstarve-web/signals'
 
 /** Discrete requests emitted by prefabs; the running scene owns the handlers. */
 export interface WorldEvents {
+  /** skilltreeupdater.lua's skills of Winona's machines changed for this user; nothing pushes them while no character has skills. */
+  winona_batteryskillchanged: import('./prefabInstance').PrefabInstance & { readonly userid?: string };
+  winona_spotlightskillchanged: import('./prefabInstance').PrefabInstance & { readonly userid?: string };
   ms_playerdespawnanddelete: import('./player_common').PlayerWithInventory;
   ms_newplayerspawned: import('./player_common').PlayerWithInventory;
   ms_playerjoined: import('./player_common').PlayerInstance;
@@ -73,6 +76,7 @@ export interface WorldComponents {
    */
   mermkingmanager?: MermKingManager;
   klaussackloot?: import('../../componets/src/klaussackloot').KlausSackLoot;
+  playerspawner?: Pick<import('../../componets/src/playerspawner').PlayerSpawner, 'GetAnySpawnPoint'>;
   /** Not ported: no world has one yet. */
   riftspawner?: { IsShadowPortalActive(): boolean };
   /**
@@ -174,8 +178,6 @@ export function plantWorldServices(world: PlantPrefabWorld): Readonly<Partial<Pr
 }
 
 export interface PlantPrefabWorld {
-  /** TheCamera heading in degrees, for two- and four-facing art. */
-  readonly cameraHeading?: import('@dontstarve-web/signals').ReadonlySignal<number>;
   /** Rain belongs to the injected world. */
   rain?: import('@dontstarve-web/signals').ReadonlySignal<'none' | 'rain' | 'snow'>;
   /** Without it every plant is active. */

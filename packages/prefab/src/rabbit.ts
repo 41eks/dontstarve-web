@@ -6,17 +6,16 @@ import {
   createMemo,
   createRenderEffect,
   untrack,
-  watchSignal,
   WorldContentKey,
   type ReadonlySignal,
 } from '@dontstarve-web/signals';
-import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { addComponent } from './components';
 import type { EntityTask } from './prefabInstance';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
+import { Drownable } from '../../componets/src/drownable';
 import { Eater } from '../../componets/src/eater';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -56,11 +55,6 @@ const RABBIT_ANIMATION_LENGTHS: ReadonlyMap<string, number> = new Map(Object.ent
 /** inventoryitem:ChangeImageName's images: both are in images/inventoryimages.xml. */
 const INVENTORY_ATLAS = 'images/inventoryimages.xml';
 
-/** TheWorld as the rabbits reach it: the camera heading their facing follows. */
-export interface RabbitWorld {
-  readonly cameraHeading: ReadonlySignal<number>;
-}
-
 type RabbitSounds = typeof CONFIG.sounds | typeof CONFIG.winterSounds;
 
 type RabbitComponents = ItemEntity['components'] & {
@@ -75,6 +69,7 @@ type RabbitComponents = ItemEntity['components'] & {
   burnable: Burnable;
   propagator: Propagator;
   freezable: Freezable;
+  drownable: Drownable;
   inspectable: Inspectable;
   sleeper?: Sleeper;
   hauntable: Hauntable;
@@ -90,7 +85,7 @@ export interface RabbitObserver {
 /**
  * rabbit.lua's inst: an inventory item whose stategraph (SGrabbit.lua) and brain (rabbitbrain.lua) are its own.
  * Not ported: the beardling (shadow_trap's ms_forcenightmarestate, the forcenightmare timer and the insane observer's
- * clientside build and image overrides), the beardling loot and sanity aura, drownable and the quagmire branch.
+ * clientside build and image overrides), the beardling loot and sanity aura and the quagmire branch.
  */
 export class RabbitInstance extends ItemEntity implements RabbitBrainInst, RabbitStateInst, LocoMotorInst {
   declare readonly components: RabbitComponents;
@@ -99,9 +94,8 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   declare sg: ReturnType<typeof RabbitStateGraph>;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
   declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
-  DropDeathLoot!: (inst: RabbitInstance) => void;
+  DropDeathLoot!: () => void;
   animstate!: AnimPlayback;
-  rabbitWorld?: RabbitWorld;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
   sounds: RabbitSounds = CONFIG.sounds;
   /** inst.incineratesound: getincineratesound, which an incinerator plays for the rabbit. */
@@ -125,6 +119,11 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
     return GetTime();
+  }
+
+  // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
+  GetDeathLootLevel(): number {
+    return 0;
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -314,9 +313,9 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
   if (inst.components.health) {
     return;
   }
-  inst.rabbitWorld = world.rabbitWorld;
   inst.world = CreateBrainWorld(inst);
   inst.AddSoundEmitter();
+  inst.SetFourFaced();
   // Lua 335, 340
   inst.AddDynamicShadow().SetSize(1, 0.75);
   MakeCharacterPhysics(inst, CONFIG.physics.mass, CONFIG.physics.radius);
@@ -325,13 +324,15 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
     arriveDistance: 0.15 * WORLD_SCALE,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
+  // Lua 377
+  addComponent(inst, 'drownable', Drownable);
   inst.animstate = new AnimPlayback(RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices) {
     inst.BindWorld(itemWorldServices(world));
   }
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
-  inst.DropDeathLoot = DropDeathLoot;
+  inst.DropDeathLoot = () => DropDeathLoot(inst);
   inst.SetStateGraph(entity => RabbitStateGraph(entity));
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.
@@ -470,8 +471,6 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
         configureRabbitEntity(inst);
         const rabbit = inst,
           sprite = inst.sprite;
-        // Camera heading only shapes the drawn rabbit and follows tile activity.
-        const awake = createMemo(() => inst.status.get() === 'active');
         if (world.physics) {
           inst.physics.SetActive(inWorld(rabbit));
           inst.bindPhysics(world.physics, () => inst.getPosition());
@@ -481,22 +480,13 @@ export function rabbitPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
             inst.physics.SetActive(true);
           });
         }
-        const heading = world.rabbitWorld
-          ? watchSignal(world.rabbitWorld.cameraHeading, stop => inst.onRemove(stop), awake)
-          : undefined;
-        // Released after the bridges that read it.
-        inst.onRemove(() => awake.dispose());
-        let facing: number | undefined, erosion: number | undefined;
+        let erosion: number | undefined;
         inst.StartUpdatingComponent({
           OnUpdate: dt => {
             if (inst.status.value !== 'active') {
               return;
             }
             UpdateRabbit(rabbit, dt);
-            const nextFacing = fourFacingFromRotation(rabbit.facing, heading?.value ?? 0);
-            if (nextFacing !== facing) {
-              sprite.setFacing((facing = nextFacing));
-            }
             if (rabbit.erosionAmount !== erosion) {
               sprite.setErosion((erosion = rabbit.erosionAmount));
             }

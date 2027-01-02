@@ -19,7 +19,10 @@ function pocketwatch_nodecon(inst: { hasTag(tag: string): boolean }): boolean {
 const recipes = new Map<string, DeconstructionRecipe>();
 for (const entry of [...catalog.recipes, ...catalog.deconstructionRecipes]) {
   const config = entry.config as Record<string, unknown>;
-  const rawIngredients = 'ingredients' in entry ? entry.ingredients : entry.returnIngredients;
+  // Recipe keeps what the builder pays of itself in character_ingredients and tech_ingredients: neither is salvaged.
+  const rawIngredients = ('ingredients' in entry ? entry.ingredients : entry.returnIngredients).filter(
+    ({ type }) => typeof type === 'string' || !/^(CHARACTER|TECH)_INGREDIENT\./.test(type.lua),
+  );
   // Runtime Lua ingredient functions belong to prefabs outside the supported source branches.
   if (rawIngredients.some(ingredient => typeof ingredient.type !== 'string' || typeof ingredient.amount !== 'number')) {
     continue;
@@ -30,7 +33,7 @@ for (const entry of [...catalog.recipes, ...catalog.deconstructionRecipes]) {
     noDeconstruction:
       (config.no_deconstruction as { lua?: string } | undefined)?.lua === 'pocketwatch_nodecon'
         ? pocketwatch_nodecon
-        : !!config.no_deconstruction,
+        : !!configField(config, 'no_deconstruction'),
     ignoresFiniteUses: config.decon_ignores_finiteuses === true,
   });
 }

@@ -171,8 +171,10 @@ function ShouldAcceptItem(inst: PigmanInstance, item: ItemEntity) {
   if (inst.components.eater.CanEat(item)) {
     const foodtype = item.components.edible?.foodtype;
     if (foodtype === 'MEAT' || foodtype === 'HORRIBLE') {
-      // Not ported (Lua 60): loyalty percentage for an existing leader.
-      return !inst.components.follower.GetLeader();
+      return (
+        inst.components.follower.GetLeader() === undefined ||
+        inst.components.follower.GetLoyaltyPercent() <= CONFIG.tuning.PIG_FULL_LOYALTY_PERCENT
+      );
     }
     if (foodtype === 'VEGGIE' || foodtype === 'RAW') {
       const last_eat_time = inst.components.eater.TimeSinceLastEating();
@@ -185,8 +187,9 @@ function ShouldAcceptItem(inst: PigmanInstance, item: ItemEntity) {
   }
   return false;
 }
-function OnGetItemFromPlayer(inst: PigmanInstance, giver: unknown, item: ItemEntity) {
-  const { inventory, combat, sleeper } = inst.components;
+// Lua 80-127
+function OnGetItemFromPlayer(inst: PigmanInstance, giver: PrefabInstance, item: ItemEntity) {
+  const { inventory, combat, follower, sleeper } = inst.components;
   if (item.components.edible) {
     const foodtype = item.components.edible.foodtype;
     if (
@@ -195,10 +198,20 @@ function OnGetItemFromPlayer(inst: PigmanInstance, giver: unknown, item: ItemEnt
         (item.isRemoved &&
           inventory.GetItems().some(i => i.prefab === item.prefab && i.components.stackable.stacksize > 1)))
     ) {
-      if (giver instanceof PrefabInstance && combat.TargetIs(giver)) {
+      if (combat.TargetIs(giver)) {
         combat.SetTarget(undefined);
+      } else if (
+        giver.components.leader !== undefined &&
+        !(inst.hasTag('guard') || giver.hasTag('monster') || giver.hasTag('merm'))
+      ) {
+        // Not ported (Lua 102): giver.components.minigame_participator; there are no minigames.
+        giver.PushEvent('makefriend');
+        giver.components.leader.AddFollower(inst);
+        follower.AddLoyaltyTime(item.components.edible.GetHunger() * CONFIG.tuning.PIG_LOYALTY_PER_HUNGER);
+        follower.maxfollowtime = giver.hasTag('polite')
+          ? CONFIG.tuning.PIG_LOYALTY_MAXTIME + CONFIG.tuning.PIG_LOYALTY_POLITENESS_MAXTIME_BONUS
+          : CONFIG.tuning.PIG_LOYALTY_MAXTIME;
       }
-      // Not ported (Lua 92-103): leader.AddFollower and loyalty bonuses.
     }
     if (sleeper.IsAsleep()) {
       sleeper.WakeUp();
@@ -634,7 +647,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
   if (!moonbeast) {
     AddWereBeast(inst, world);
   }
-  addComponent(inst, 'follower', Follower<PrefabInstance>);
+  addComponent(inst, 'follower', Follower<PrefabInstance>).maxfollowtime = CONFIG.tuning.PIG_LOYALTY_MAXTIME;
   addComponent(inst, 'inventory', Inventory, 15);
   inst.OpenEquipmentView = createInventoryEquipmentViews(inst, sprites);
   addComponent(inst, 'lootdropper', LootDropper);
@@ -644,7 +657,7 @@ function common(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
     trader.SetAcceptTest((_, item) => item instanceof ItemEntity && ShouldAcceptItem(inst, item));
     trader.SetOnAccept((_, giver, item) => {
       if (item instanceof ItemEntity) {
-        OnGetItemFromPlayer(inst, giver, item);
+        OnGetItemFromPlayer(inst, giver as PrefabInstance, item);
       }
     });
     trader.SetOnRefuse(() => OnRefuseItem(inst));

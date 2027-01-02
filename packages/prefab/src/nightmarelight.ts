@@ -1,10 +1,12 @@
 import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/signals';
-import { ChildSpawner } from '../../componets/src/childspawner';
+import { ChildSpawner, type ChildSpawnerTimerName } from '../../componets/src/childspawner';
 import { Inspectable } from '../../componets/src/inspectable';
 import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
 import { SanityAura } from '../../componets/src/sanityaura';
+import { StalkerInspectable } from '../../componets/src/stalkerinspectable';
+import type { WorldSettingsTimer } from '../../componets/src/worldsettingstimer';
 import { addComponent } from './components';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { spawnNightmareFx } from './nightmarelightfx';
@@ -16,11 +18,17 @@ import {
   type NightmareChild,
   type NightmareChildWorld,
 } from './nightmarePhase';
-import { PrefabInstance, type EntityTask, type NewEnts, type PrefabEntityDefinition } from './prefabInstance';
+import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
 import type { SoundEmitter } from './soundEmitter';
 import type { EntityPersistData } from './saveRecord';
 import { MakeObstaclePhysics } from './standardcomponents';
+import { TheWorld } from './TheWorld';
+import {
+  WorldSettings_ChildSpawner_PreLoad,
+  WorldSettings_ChildSpawner_RegenPeriod,
+  WorldSettings_ChildSpawner_SpawnPeriod,
+} from './worldsettingsutil';
 
 export const NIGHTMARELIGHT_ID = 'nightmarelight' as const;
 export const NIGHTMARELIGHT_ARCHIVES = ['rock_light.zip', 'rock_light_fx.zip'];
@@ -29,6 +37,10 @@ const RELEASE_TIME = 30;
 const REGEN_TIME = 5;
 const MINCHILDREN = 1;
 export const NIGHTMARELIGHT_MAXCHILDREN = 2;
+const NIGHTMARELIGHT_ENABLED = true;
+/** TUNING.RUINSNIGHTMARE_SPAWN_CHANCE and RUINSNIGHTMARE_SPAWN_CHANCE_RIFTS. */
+const RUINSNIGHTMARE_SPAWN_CHANCE = 0.4;
+const RUINSNIGHTMARE_SPAWN_CHANCE_RIFTS = 0.9;
 /** TUNING.SANITY_SMALL / SANITY_MED. */
 const SANITY_SMALL = 10;
 const SANITY_MED = 15;
@@ -42,8 +54,10 @@ export class NightmareLightInstance extends PrefabInstance implements FadingLigh
   declare readonly components: PrefabInstance['components'] & {
     sanityaura: SanityAura;
     childspawner: ChildSpawner<NightmareLightInstance, NightmareLightChild>;
+    worldsettingstimer: WorldSettingsTimer<ChildSpawnerTimerName>;
     inspectable: Inspectable;
     roseinspectable: RoseInspectable;
+    stalkerinspectable: StalkerInspectable;
   };
   readonly lightSettings = LIGHT;
   _lightframe = LIGHT.offFrames;
@@ -165,21 +179,19 @@ function OnEntityWake(inst: NightmareLightInstance): void {
   }
 }
 
-/** EntityScript:LoadPostPass's childspawner part: the saved children outside, found among the loaded entities. */
-function OnLoadPostPass(
-  inst: NightmareLightInstance,
-  world: NightmareLightWorld,
-  newents: NewEnts,
-  data: EntityPersistData,
-): void {
-  const ids = data.childspawner?.childrenoutside ?? [];
-  inst.components.childspawner.TakeSavedChildren(id => world.resolveChild?.(newents(id)), ids);
+/** Lua 209-211 */
+function OnPreLoad(inst: NightmareLightInstance, data: EntityPersistData): void {
+  WorldSettings_ChildSpawner_PreLoad(inst, data, RELEASE_TIME, REGEN_TIME);
 }
 
-/**
- * Not ported: childspawner's SetRareChild (nightmarebeak and ruinsnightmare), so every child is a crawlingnightmare, and
- * the WorldSettings_ChildSpawner_* calls (worldsettingsutil.ts): their save parser in src/prefabDefinitions.ts keeps neither the worldsettingstimer record nor the childspawner's spawning / regening / timetonext* fields, so the timers would not survive a save.
- */
+/** Lua 213-220. TryLuckRoll is the plain chance: the project has no luck stat. */
+function GetRareChildFn(): string {
+  const rift_active = TheWorld.components.riftspawner?.IsShadowPortalActive() ?? false;
+  const ruinsnightmare_chance = rift_active ? RUINSNIGHTMARE_SPAWN_CHANCE_RIFTS : RUINSNIGHTMARE_SPAWN_CHANCE;
+
+  return Math.random() <= ruinsnightmare_chance ? 'ruinsnightmare' : 'nightmarebeak';
+}
+
 function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLightInstance {
   const inst = new NightmareLightInstance(
     NIGHTMARELIGHT_ID,
@@ -195,18 +207,25 @@ function fn(world: NightmareLightWorld, sprites: SpriteResources): NightmareLigh
   childspawner.SetRegenPeriod(REGEN_TIME);
   childspawner.SetSpawnPeriod(RELEASE_TIME);
   childspawner.SetMaxChildren(MINCHILDREN + Math.floor(Math.random() * (NIGHTMARELIGHT_MAXCHILDREN - MINCHILDREN + 1)));
+  WorldSettings_ChildSpawner_SpawnPeriod(inst, RELEASE_TIME, NIGHTMARELIGHT_ENABLED);
+  WorldSettings_ChildSpawner_RegenPeriod(inst, REGEN_TIME, NIGHTMARELIGHT_ENABLED);
+  if (!NIGHTMARELIGHT_ENABLED) {
+    childspawner.childreninside = 0;
+  }
   childspawner.childname = 'crawlingnightmare';
-  // inst.components.childspawner:SetRareChild(GetRareChildFn, .35) — not ported (option: crawlingnightmare only).
-  childspawner.ConfigureSpawning(
-    () => spawnNightmareChild<NightmareLightChild>(inst, childspawner.childname!),
-    RELEASE_TIME,
-  );
-  inst.OnLoadPostPass = (_inst, newents, data) => OnLoadPostPass(inst, world, newents, data);
+  childspawner.SetRareChild(GetRareChildFn, 0.35);
+  childspawner.ConfigureRelease({
+    valid: () => inst.isValid(),
+    spawn: prefab => spawnNightmareChild<NightmareLightChild>(inst, prefab),
+    resolve: child => world.resolveChild?.(child),
+  });
   addComponent(inst, 'inspectable', Inspectable);
+  addComponent(inst, 'stalkerinspectable', StalkerInspectable);
   inst._nightmarephase = followNightmarePhase(inst, OnNightmarePhaseChanged).phase;
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
   inst.OnEntityWake = OnEntityWake;
   inst.OnEntitySleep = OnEntitySleep;
+  inst.OnPreLoad = OnPreLoad;
   MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
   return inst;
 }

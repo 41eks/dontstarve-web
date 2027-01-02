@@ -58,8 +58,8 @@ export class AlterguardianHatEquipped {
       owner.status,
     );
     this.instance = instance;
-    // SetBloomEffectHandle: approximated by a local halo of p4_piece, drawn just behind it.
-    anim.SetSymbolBloom('p4_piece');
+    // Lua 70
+    anim.SetBloomEffectHandle();
     // Lua 71: inst.AnimState:SetSymbolMultColour("flame_swap", 1, 1, 1, 0.2)
     anim.SetSymbolMultColour('flame_swap', 1, 1, 1, 0.2);
     anim.SetSymbolLightOverride('flame_swap', 0.5);

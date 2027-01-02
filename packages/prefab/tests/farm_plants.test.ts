@@ -63,7 +63,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   });
   TheWorld.AddComponent('farming_manager', farming_manager);
   turf.plow(new THREE.Vector3(1, 0, 1));
-  prefabs.register(herdPrefabs({}));
+  prefabs.register(herdPrefabs({ secondsUntilNextDay: () => 480 }));
   prefabs.register(
     farmPlantPrefabs({
       GetEntitiesOnTileAtPoint: position => prefabs.GetEntitiesOnTileAtPoint(position),

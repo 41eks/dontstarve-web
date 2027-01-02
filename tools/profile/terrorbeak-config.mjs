@@ -1,6 +1,7 @@
 import { bankClips } from './config-helpers.mjs';
 import { assertChecks, attacked, reader } from './hound-profile.mjs';
 import { creature, creatureSignatures, creatureTypes, firstFacingSeconds, tuning } from './shadowcreature-config.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const clips = () => bankClips('anim/shadow_insanity2_basic.zip', 'shadowcreature2');
 
@@ -76,6 +77,22 @@ const graph = { stategraphOnly: true };
  */
 const profile = {
   file: 'prefabs/shadowcreature.lua',
+  scenes: standardScenes('terrorbeak', {
+    // It cannot be struck while it appears.
+    settle: 40,
+    attackerTags: ['crazy'],
+    chains: ['combat'],
+    prefabFiles: ['prefabs/queen_torch.lua', 'prefabs/shadowcreature.lua', 'prefabs/nightmarefuel.lua'],
+    animations: { shadowcreature2: ['shadow_insanity2_basic.zip'], nightmarefuel: ['nightmarefuel.zip'] },
+    extraModules: [
+      'behaviours/doaction',
+      'behaviours/runaway',
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/follow',
+    ],
+  }),
   // shadowcreaturebrain.lua uses DoAction without requiring it: other brains have loaded it.
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/doaction'],
   replayAnimationSeconds: () => firstFacingSeconds(clips()).clipSeconds,

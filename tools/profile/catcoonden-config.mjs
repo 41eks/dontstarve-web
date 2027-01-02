@@ -8,6 +8,7 @@ import {
   snapshotClips,
   tags,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'CatcoonDenInstance';
@@ -30,6 +31,24 @@ const tuning = [
 const profile = {
   file: 'prefabs/catcoonden.lua',
   requires: ['class', 'util'],
+  scenes: standardScenes('catcoonden', {
+    chains: ['blast', 'fire', 'sinking'],
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/doaction',
+      'behaviours/leash',
+      'behaviours/follow',
+      'behaviours/faceentity',
+      'behaviours/chaseandattack',
+    ],
+    prefabFiles: ['prefabs/catcoonden.lua', 'prefabs/log.lua', 'prefabs/ash.lua', 'prefabs/catcoon.lua'],
+    animations: {
+      catcoon_den: ['catcoon_den.zip'],
+      log: ['log.zip'],
+      ashes: ['ash.zip'],
+      catcoon: ['catcoon_basic.zip', 'catcoon_actions.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

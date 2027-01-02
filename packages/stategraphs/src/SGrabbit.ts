@@ -4,6 +4,17 @@ import type { PhysicsState } from '../../componets/src/physicsState';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Sleeper } from '../../componets/src/sleeper';
 import type { Health } from '../../componets/src/health';
+import type { Combat } from '../../componets/src/combat';
+import type { Drownable } from '../../componets/src/drownable';
+import type { Vector3 } from 'three';
+import {
+  CommonHandlers,
+  CommonStates,
+  type FallHost,
+  type FallMem,
+  type KnockbackHost,
+  type KnockbackMem,
+} from './commonstates';
 import type { EventData } from '../../componets/src/entityEvents';
 import { RABBIT_CONFIG as CONFIG } from '../../prefab/src/generated/rabbit.schema';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
@@ -11,6 +22,7 @@ import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
 import { RemovePhysicsColliders } from '../../prefab/src/standardcomponents';
 import { WORLD_SCALE } from '../../prefab/src/tile';
 import {
+  type StateGraphMem,
   type StateGraphOwner,
   ActionHandler,
   EventHandler,
@@ -23,8 +35,7 @@ import {
 
 /**
  * SGrabbit.lua with commonstates.lua's AddSleepStates and AddFrozenStates. Not ported:
- * CommonHandlers.OnElectrocute / AddElectrocuteStates and
- * TryElectrocuteOnAttacked, OnSink / AddSinkAndWashAshoreStates (no drownable), OnFallInVoid / AddVoidFallStates, and
+ * CommonHandlers.OnElectrocute / AddElectrocuteStates and TryElectrocuteOnAttacked, and
  * the corpse states and handlers (rabbitcorpse is not ported, so the death state never becomes a corpse).
  */
 type RabbitStateName =
@@ -45,30 +56,47 @@ type RabbitStateName =
   | 'sleeping'
   | 'wake'
   | 'frozen'
-  | 'thaw';
+  | 'thaw'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop';
 
 /** The clips of rabbit.lua's bank. */
 type RabbitClip = keyof typeof CONFIG.clips;
 
-export interface RabbitStateInst extends StateGraphOwner {
+export interface RabbitStateInst
+  extends StateGraphOwner,
+    Omit<FallHost, 'sg' | 'components' | 'AnimState' | 'DynamicShadow' | 'physics' | 'getPosition'>,
+    Omit<KnockbackHost, 'sg' | 'components' | 'AnimState' | 'SoundEmitter' | 'physics' | 'getPosition'> {
+  readonly sg: SG;
   readonly components: {
     locomotor: LocoMotor;
-    inventoryitem: { IsHeld(): boolean; canbepickedup: boolean };
+    inventoryitem: NonNullable<KnockbackHost['components']['inventoryitem']> & {
+      IsHeld(): boolean;
+      canbepickedup: boolean;
+    };
     health: Health;
     sleeper?: Sleeper;
     freezable: Freezable;
+    drownable: Drownable;
+    combat: Combat;
   };
-  readonly sounds: typeof CONFIG.sounds | typeof CONFIG.winterSounds;
+  /** commonstates.lua's hit state would play inst.sounds.hit, which these tables leave nil. */
+  readonly sounds: (typeof CONFIG.sounds | typeof CONFIG.winterSounds) & { readonly hit?: undefined };
   readonly SoundEmitter: SoundEmitter;
   readonly DynamicShadow: DynamicShadow;
   readonly physics: PhysicsState;
   readonly AnimState: InstanceAnimState;
   /** Transform:GetWorldPosition / SetPosition in world units. */
-  getPosition(): { readonly x: number; readonly y: number; readonly z: number };
-  setPosition(x: number, y: number, z: number): void;
+  getPosition(): Vector3;
   PerformBufferedAction(): boolean | undefined;
   ClearBufferedAction(): void;
-  DropDeathLoot(inst: this): void;
+  DropDeathLoot(): void;
+  GetDeathLootLevel(): number;
+  getTime(): number;
   random(): number;
 }
 
@@ -91,7 +119,9 @@ function overrideFrozenSymbol(inst: RabbitStateInst, frozen: boolean): void {
 }
 
 interface RabbitSpec {
-  mem: { lookingup: boolean; donelooking: boolean; thawing: boolean };
+  mem: { lookingup: boolean; donelooking: boolean; thawing: boolean } & Required<
+    FallMem & KnockbackMem & StateGraphMem
+  >;
   data: { idle: RabbitClip | undefined; death: EventData<'death'> | undefined };
   action: import('./bufferedaction').BufferedAction;
 }
@@ -252,7 +282,7 @@ const states: State[] = [
       play(inst, 'death');
       inst.physics.Stop();
       RemovePhysicsColliders(inst);
-      inst.DropDeathLoot(inst);
+      inst.DropDeathLoot();
     },
     // CommonHandlers.OnCorpseDeathAnimOver: health.is_corpsing is never set without rabbitcorpse.
   }),
@@ -301,7 +331,7 @@ const states: State[] = [
   },
   {
     name: 'trapped',
-    tags: ['busy', 'trapped', 'noelectrocute'],
+    tags: ['busy', 'trapped', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.ClearBufferedAction();
@@ -390,6 +420,11 @@ const states: State[] = [
   },
 ];
 
+// Lua 315-317
+CommonStates.AddKnockbackStates(states);
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
+
 const actionhandlers = [
   ActionHandler<RabbitStateInst, RabbitStateName, RabbitSpec>('EAT', 'eat'),
   ActionHandler<RabbitStateInst, RabbitStateName, RabbitSpec>('GOHOME', 'action'),
@@ -398,20 +433,20 @@ const actionhandlers = [
 /** StateGraph("rabbit", states, events, "init", actionhandlers). */
 export function RabbitStateGraph(inst: RabbitStateInst): SG {
   const sg = new StateGraphInstance(inst, states, actionhandlers);
-  // CommonHandlers.OnSleep: no drownable, so never sink or abyss_fall; the electrocute states are not ported.
-  sg.listenForEvent('gotosleep', inst => {
-    if (!inst.components.health.IsDead()) {
-      inst.sg.goToState(inst.sg.hasStateTag('sleeping') ? 'sleeping' : 'sleep');
-    }
-  });
-  // CommonHandlers.OnFreeze.
-  sg.listenForEvent('freeze', inst => {
-    if (!inst.components.health.IsDead()) {
-      inst.sg.goToState('frozen');
-    }
-  });
+  // Lua 11-14. The electrocute states are not ported.
+  for (const event of [
+    CommonHandlers.OnSleep<RabbitStateInst, RabbitStateName, RabbitSpec>(),
+    CommonHandlers.OnFreeze<RabbitStateInst, RabbitStateName, RabbitSpec>(),
+    CommonHandlers.OnKnockback<RabbitStateInst, RabbitStateName, RabbitSpec>(),
+  ]) {
+    sg.listenForEvent(event.name, event.fn);
+  }
   sg.listenForEvent('attacked', inst => {
-    if (!inst.components.health.IsDead()) {
+    if (
+      !inst.components.health.IsDead() &&
+      // Not ported (Lua 17, 19): TryElectrocuteOnAttacked and the electrocute tag.
+      (!inst.sg.hasStateTag('knockback') || inst.sg.hasStateTag('caninterrupt'))
+    ) {
       inst.sg.goToState('hit');
     }
   });
@@ -432,6 +467,13 @@ export function RabbitStateGraph(inst: RabbitStateInst): SG {
       inst.sg.goToState('hop');
     }
   });
+  // Lua 43-44
+  for (const event of [
+    CommonHandlers.OnSink<RabbitStateInst, RabbitStateName, RabbitSpec>(),
+    CommonHandlers.OnFallInVoid<RabbitStateInst, RabbitStateName, RabbitSpec>(),
+  ]) {
+    sg.listenForEvent(event.name, event.fn);
+  }
   sg.listenForEvent('stunbomb', inst => inst.sg.goToState('stunned'));
   // CommonHandlers.OnDeath: the rabbit's death state has no "dead" tag, and no file_load corpse state.
   sg.listenForEvent('death', (inst, data) => {

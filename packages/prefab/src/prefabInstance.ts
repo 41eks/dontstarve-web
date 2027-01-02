@@ -85,6 +85,8 @@ export type ActionEntity = PrefabInstance<ArchiveSpriteCommands, ActionComponent
 /** Components owned by a world prefab, beyond the capabilities used to select actions. */
 export interface PrefabComponents extends ActionComponents {
   deployhelper?: import('../../componets/src/deployhelper').DeployHelper;
+  circuitnode?: import('../../componets/src/circuitnode').CircuitNode;
+  powerload?: import('../../componets/src/powerload').PowerLoad;
   hunger?: import('../../componets/src/hunger').Hunger;
   /** debuffable.lua, which EntityScript:AddDebuff adds to any inst that lacks it. */
   debuffable?: import('./debuffs').EntityDebuffable;
@@ -190,6 +192,7 @@ export interface PrefabComponents extends ActionComponents {
       | 'nobounce'
       | 'cangoincontainer'
       | 'pushlandedevents'
+      | 'AddMoisture'
     >;
   equippable?: ActionComponents['equippable'] &
     Pick<
@@ -1046,7 +1049,6 @@ export class PrefabInstance<
   setRotation(degrees: number): void {
     const turn = degrees - this.transform.rotation;
     this.transform.setRotation(degrees);
-    this.drawFacing(degrees);
     if (turn === 0 || !this.platformfollowers?.size) {
       return;
     }
@@ -1070,11 +1072,7 @@ export class PrefabInstance<
   /** The heading of a save record, in radians (Transform.setSavedRotation), drawn with the facings fn has set. */
   setSavedRotation(radians: number): void {
     this.transform.setSavedRotation(radians);
-    this.drawFacing(this.rotation);
   }
-
-  /** The facings of the last Transform:Set*Faced, 0 for SetNoFaced; undefined when the prefab declares its own facing. */
-  private facings?: 0 | FacingMode;
 
   /** Transform:SetNoFaced: one view, whatever the heading. */
   SetNoFaced(): void {
@@ -1098,19 +1096,7 @@ export class PrefabInstance<
   }
 
   private setFacings(facings: 0 | FacingMode): void {
-    this.facings = facings;
-    if (facings === 0) {
-      this.sprite.setFacing(0);
-    } else {
-      this.drawFacing(this.rotation);
-    }
-  }
-
-  /** Declares the heading to the display, which picks the view of it from the facings and the camera. */
-  private drawFacing(degrees: number): void {
-    if (this.facings) {
-      this.sprite.setFacingRotation(degrees, this.facings);
-    }
+    this.transform.facing.setFaces(facings, this.transform.rotation);
   }
 
   /**
@@ -1983,6 +1969,7 @@ export function createArchiveDisplay(
     art: { archive },
     sprite: instance.sprite,
     light: instance.light,
+    facing: instance.transform.facing,
   });
   bindInstance(display.model, instance);
   return display;
@@ -2018,6 +2005,7 @@ export function createEmptyEntity<Instance extends PrefabInstance<SpriteState, o
     art: { empty: true },
     sprite: instance.sprite,
     light: instance.light,
+    facing: instance.transform.facing,
   });
   bindInstance(display.model, instance);
   return { instance, display };
@@ -2397,6 +2385,7 @@ export class PrefabEntityManager<Id extends string, Instance extends PrefabInsta
         art,
         sprite: instance.sprite,
         light: instance.light,
+        facing: instance.transform.facing,
       });
     } catch (error) {
       stopActivity();

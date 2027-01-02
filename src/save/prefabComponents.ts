@@ -995,6 +995,14 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       const fueled = object(c.fueled, `${path}.fueled`, ['fuel']);
       components.fueled = { fuel: number(fueled.fuel, `${path}.fueled.fuel`, 0, schema.maxFuel) };
     }
+    // machine.lua OnLoad runs the prefab's TurnOn or TurnOff, which read the fuel: it is written, and so loaded, after it.
+    if (keys.includes('machine') && c.machine !== undefined) {
+      const machine = object(c.machine, `${path}.machine`, ['ison']);
+      if (typeof machine.ison !== 'boolean') {
+        return fail(`${path}.machine.ison`, 'expected boolean');
+      }
+      components.machine = { ison: machine.ison };
+    }
     if (keys.includes('queued_charcoal') && c.queued_charcoal !== undefined) {
       if (c.queued_charcoal !== true) {
         fail(`${path}.queued_charcoal`, 'expected true');
@@ -1180,6 +1188,29 @@ export function componentParser(schema: PrefabComponentSchema): PrefabComponentP
       // herd.lua SetMaxSize: no herd prefab holds more than beefaloherd's default 12.
       components.herd = {
         members: array(herd.members, `${p}.members`, 36).map((id, i) => string(id, `${p}.members[${i}]`)),
+      };
+    }
+    // mood.lua OnSave: daysleft is divided by the world setting's multiplier, and is at most a season's length.
+    if (keys.includes('mood') && c.mood !== undefined) {
+      const p = `${path}.mood`,
+        mood = object(c.mood, p, ['inmood', 'daysleft', 'moodseasons', 'version']);
+      if (typeof mood.inmood !== 'boolean') {
+        fail(`${p}.inmood`, 'expected a boolean');
+      }
+      if (mood.version !== undefined && mood.version !== 2) {
+        fail(`${p}.version`, 'expected 2');
+      }
+      components.mood = {
+        inmood: mood.inmood,
+        daysleft: number(mood.daysleft, `${p}.daysleft`, -1, 20),
+        ...(mood.moodseasons === undefined
+          ? {}
+          : {
+              moodseasons: array(mood.moodseasons, `${p}.moodseasons`, 4).map((season, i) =>
+                choice(season, `${p}.moodseasons[${i}]`, ['autumn', 'winter', 'spring', 'summer']),
+              ),
+            }),
+        ...(mood.version === undefined ? {} : { version: mood.version }),
       };
     }
     // knownlocations.lua, periodicspawner.lua and beard.lua OnSave.

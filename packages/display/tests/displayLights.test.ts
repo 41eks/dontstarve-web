@@ -4,7 +4,8 @@ import { createEmptyEntity } from '../../prefab/src/prefabInstance';
 import { spawnLightEntity } from '../../prefab/src/localLight';
 import { displayLights } from '../src/displaySprites';
 import { DstLocalLighting, sampleLightLevel } from '../src/localLighting';
-import { injectOceanShading, oceanShadingMaterialUniforms } from '../../animation/src/oceanShading';
+import { SpriteMaterialDresser } from '../../animation/src/spriteDressing';
+import { SpriteStyle } from '../../animation/src/spriteStyle';
 
 const NO_AMBIENT = new THREE.Vector3();
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -89,7 +90,7 @@ it('renders and samples only the lights displays list for active entities in the
   expect(displayLights().size).toBe(0); // Removed entities release their listing.
 });
 
-it("lights a depth-offset or ocean copy compiled through its lit source once, with the copy's own override", () => {
+it("lights a depth-offset copy compiled through its lit, styled source once, by the style's light override", () => {
   const lighting = new DstLocalLighting(),
     renderer = {
       autoClear: false,
@@ -97,7 +98,6 @@ it("lights a depth-offset or ocean copy compiled through its lit source once, wi
       setRenderTarget: vi.fn(),
       render: vi.fn(),
     } as unknown as THREE.WebGLRenderer;
-  const object = new THREE.Object3D();
   const basicShader = () =>
     ({
       vertexShader: THREE.ShaderLib.basic.vertexShader,
@@ -107,16 +107,14 @@ it("lights a depth-offset or ocean copy compiled through its lit source once, wi
   const count = (text: string, part: string) => text.split(part).length - 1;
   try {
     lighting.renderLightmap(renderer, new THREE.Scene());
-    const source = new THREE.MeshBasicMaterial();
-    lighting.prepareDrawnMaterial(source, object, renderer);
-    // animationAssets copyOffset: the copy compiles through the source's callback, then adds the ocean shading.
-    const copy = new THREE.MeshBasicMaterial().copy(source),
-      ocean = oceanShadingMaterialUniforms({ float: [0, 1, 1], blend: 1 });
-    copy.onBeforeCompile = (shader, gl) => {
-      source.onBeforeCompile(shader, gl);
-      injectOceanShading(shader, ocean);
-    };
-    lighting.prepareDrawnMaterial(copy, object, renderer);
+    const style = new SpriteStyle(),
+      dresser = new SpriteMaterialDresser(style, true);
+    const [source] = dresser.dress([new THREE.MeshBasicMaterial()]);
+    lighting.prepareDrawnMaterial(source, renderer);
+    // animationAssets copyOffset: the copy compiles through its source's callback, here a sprite's own styled material.
+    const copy = new THREE.MeshBasicMaterial().copy(source);
+    copy.onBeforeCompile = source.onBeforeCompile;
+    lighting.prepareDrawnMaterial(copy, renderer);
     const shader = basicShader();
     copy.onBeforeCompile(shader, renderer);
     expect(count(shader.vertexShader, 'varying vec2 vDstWorldXZ')).toBe(1);
@@ -124,10 +122,11 @@ it("lights a depth-offset or ocean copy compiled through its lit source once, wi
     expect(count(shader.fragmentShader, 'uniform sampler2D dstLightmap')).toBe(1);
     expect(count(shader.fragmentShader, 'vec3 dstDisplay')).toBe(1);
     expect(count(shader.vertexShader, 'varying vec3 vDstOceanWorld')).toBe(1);
-    // The override the copy is drawn with is the copy's, not its source's.
-    const sourceShader = basicShader();
-    source.onBeforeCompile(sourceShader, renderer);
-    expect(shader.uniforms.dstLightOverride).not.toBe(sourceShader.uniforms.dstLightOverride);
+    // The lighting takes the light override from the style's varying and declares none of its own.
+    expect(count(shader.vertexShader, 'attribute float spriteLightOverride')).toBe(1);
+    expect(count(shader.fragmentShader, 'varying float vSpriteLightOverride')).toBe(1);
+    expect(shader.fragmentShader).toContain('dstLight = max(dstLight, vec3(vSpriteLightOverride));');
+    dresser.dispose();
   } finally {
     lighting.dispose();
   }

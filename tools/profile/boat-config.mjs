@@ -1,5 +1,6 @@
 import { animAssets, archiveName, args, bankClips, facings, firstArgs, ops, tags, written } from './config-helpers.mjs';
 import { clipCatalog } from './clip-scan.mjs';
+import { boatScenes } from './boat-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'BoatInstance';
@@ -34,6 +35,7 @@ const profile = {
   file: 'prefabs/boat.lua',
   requires: ['util', 'prefabutil'],
   prefabFiles: [LIP_FILE, PLANK_FILE],
+  scenes: boatScenes,
   scenarios: [
     { name: 'client', master: false, seed: 42, constants: CONSTANTS },
     master('master', 42, {

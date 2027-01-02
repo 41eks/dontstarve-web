@@ -23,7 +23,6 @@ import { SpiderInstance } from '../../packages/prefab/src/spider';
 import { SPIDERDEN_ID, SpiderdenInstance, spiderdenPrefabs } from '../../packages/prefab/src/spiderden';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { BindTileMapSize } from '../../packages/componets/src/tileManager';
-import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -172,7 +171,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    { cameraHeading: createSignal(0) },
     () => 0,
   );
   const groundCreep = new GroundCreep({ cellRange: () => ({ min: -64, max: 64 }), canHoldCreep: () => true });

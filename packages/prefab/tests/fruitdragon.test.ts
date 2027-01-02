@@ -44,7 +44,7 @@ function setup(position: Vector3) {
   });
   prefabs.register(fruitDragonPrefabs({}));
   prefabs.register(grassGekkoPrefabs({}));
-  prefabs.register(herdPrefabs({}));
+  prefabs.register(herdPrefabs({ secondsUntilNextDay: () => 480 }));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.fruitDragons);
   const dragon = (at: Vector3) => {

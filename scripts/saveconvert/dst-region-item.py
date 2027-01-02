@@ -137,6 +137,12 @@ def item_components(
             if type(value) is not int or value < 1:
                 raise ValueError(f'{path}: invalid {prefab} harvested_on_day {value}')
             components['harvested_on_day'] = value
+        elif component in ('nightmare', 'horror') and spec.get('savesShadowFuel'):
+            # winona_battery_low.lua Item_OnSave, kept together as the generator's.
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= spec['maxFuel']:
+                raise ValueError(f'{path}: invalid {prefab} {component} {value}')
+            shadow = cast(dict[str, JsonValue], components.setdefault('winonaBatteryLow', {}))
+            shadow[component] = value
         elif component == 'container' and 'containerSlots' in spec:
             slots = convert_slots(value.get('items', {}), f'{path}.container', spec['containerSlots'],
                                   entity_id, catalog, report)

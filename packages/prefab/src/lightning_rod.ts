@@ -122,7 +122,7 @@ class LightningRod {
     }
     this.daytask?.Cancel();
     this.daytask = undefined;
-    // AnimState:ClearBloomEffectHandle has no renderer here; the light is the visible charge.
+    this.inst.AnimState.ClearBloomEffectHandle();
     this.charged = false;
     this.chargeleft = undefined;
     this.inst.light.set(null);
@@ -141,6 +141,7 @@ class LightningRod {
 
   setcharged(charges: number): void {
     if (!this.charged) {
+      this.inst.AnimState.SetBloomEffectHandle();
       this.inst.light.set(LIGHT);
       this.charged = true;
       this.armDay();
@@ -184,6 +185,8 @@ export class LightningRodInstance extends PrefabInstance {
 
   constructor(world: PrefabWorldContext) {
     super(LIGHTNING_ROD_ID, new SpriteState({ name: declaration.idleAnimation ?? 'idle', billboard: true }));
+    // A charged one blooms.
+    this.sprite.setAnimState(this.AnimState.json);
     this.BindWorld(world);
     MakeBuildingPersist(this);
     const { OnSave: saveBuilding } = this;

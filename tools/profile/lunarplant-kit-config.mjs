@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { animAssets, archiveName, args, facings, ops, snapshotClips, tags, written } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // forge_repair_kits.lua registers three kits from MakeKit; only lunarplant_kit is recorded. The voidcloth_kit and
 // wagpunkbits_kit branches (their scrapbook info and materials) do not apply.
@@ -10,6 +11,11 @@ const file = 'prefabs/forge_repair_kits.lua';
 
 const profile = {
   file,
+  scenes: standardScenes('lunarplant_kit', {
+    chains: ['sinking'],
+    prefabFiles: [file],
+    animations: { lunarplant_kit: ['lunarplant_kit.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

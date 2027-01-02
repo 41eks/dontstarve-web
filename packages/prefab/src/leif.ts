@@ -7,6 +7,7 @@ import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
+import { Drownable } from '../../componets/src/drownable';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -77,6 +78,7 @@ export class LeifInstance extends PrefabInstance {
     freezable: Freezable;
     hauntable: Hauntable;
     health: Health;
+    drownable: Drownable;
     inspectable: Inspectable;
     locomotor: LocoMotor;
     lootdropper: LootDropper;
@@ -317,6 +319,7 @@ function common_fn(prefab: LeifId, position: ReadonlyVector3, sprites: SpriteRes
 
   // Lua 187. Not ported (Lua 188): inspectable:RecordViews(), which fills the scrapbook's recorded views.
   addComponent(inst, 'inspectable', Inspectable);
+  addComponent(inst, 'drownable', Drownable);
 
   // Not ported (Lua 191): drownable.
 

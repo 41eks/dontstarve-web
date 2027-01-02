@@ -64,6 +64,8 @@ import {
 } from './config-helpers.mjs';
 import { archives, attacked, over, pigClips, player, sharedStates, werepigReplay } from './werepig-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'PrefabInstance';
 const clips = pigClips;
@@ -143,10 +145,18 @@ const profile = {
       'SEE_LIGHT_DIST',
       'COMFORT_LIGHT_LEVEL',
       'SEE_FOOD_DIST',
+      'SEE_TREE_DIST',
+      'KEEP_CHOPPING_DIST',
     ],
     'brains/werepigbrain.lua': ['MAX_WANDER_DIST', 'MAX_CHASE_TIME', 'MAX_CHASE_DIST', 'SEE_FOOD_DIST'],
   },
   file: 'prefabs/pigman.lua',
+  scenes: standardScenes('pigman', {
+    chains: ['combat', 'freeze', 'hiredCombat', 'hiredWork', 'ignite'],
+    gift: 'meat',
+    prefabFiles: ['prefabs/pigman.lua', 'prefabs/meats.lua', 'prefabs/pigskin.lua'],
+    animations: { ...pigmanAnimations, meat: ['meat.zip'], pigskin: ['pigskin.zip'] },
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'worldtiledefs', 'behaviours/follow', 'behaviours/faceentity'],
   typeImports: [
     [instance, '../prefabInstance'],
@@ -169,6 +179,7 @@ const profile = {
         'PIG_TOKEN_CHANCE_YOTP',
         'SEG_TIME',
         'PIG_LOYALTY_MAXTIME',
+        'PIG_LOYALTY_POLITENESS_MAXTIME_BONUS',
         'HAUNT_CHANCE_OCCASIONAL',
         'TOTAL_DAY_TIME',
         'PIG_MAX_STUN_LOCKS',

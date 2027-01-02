@@ -29,6 +29,12 @@ import {
 } from './pickaxe_lunarplant';
 import { PICKAXE_LUNARPLANT_CONFIG } from './generated/pickaxe_lunarplant.schema';
 import { MULTITOOL_AXE_PICKAXE_CONFIG } from './generated/multitool_axe_pickaxe.schema';
+import {
+  configureNightstickEntity,
+  createNightstickLifecycle,
+  NIGHTSTICK_CONFIG,
+  nightstickVisual,
+} from './nightstick';
 import { configureNightswordEntity, nightswordVisual } from './nightsword';
 import { configureLucyEntity, lucyVisual } from './lucy';
 import { configurePickaxeEntity, PICKAXE_USES, pickaxeVisual } from './pickaxe';
@@ -188,6 +194,13 @@ const definitions: Record<PlayerCarryItem, HandEquipmentDefinition> = {
     tags: ['shadow', 'sharp'],
     weapon: { damage: WILSON_ATTACK * 2 },
     configureEntity: configureNightswordEntity,
+  },
+  // nightstick.lua: its electric weapon, fuel and charging are configured at spawn; the last of its fuel removes it.
+  nightstick: {
+    visual: nightstickVisual,
+    maxFuel: NIGHTSTICK_CONFIG.fueled.maxFuel,
+    configureEntity: configureNightstickEntity,
+    createLifecycle: createNightstickLifecycle,
   },
   // pocketwatch_weapon.lua: only a pocketwatchcaster equips it; its weapon and nightmare fuel are configured at spawn.
   pocketwatch_weapon: {

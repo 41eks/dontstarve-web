@@ -15,6 +15,7 @@ import {
 import { assertChecks, player, reader } from './hound-profile.mjs';
 import { entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'LordFruitFlyInstance';
 const minion = 'FruitFlyInstance';
@@ -113,6 +114,30 @@ const run = (component, setter, ...rest) => ({ run: [component, setter, 'self', 
  */
 const profile = {
   file: 'prefabs/fruitfly.lua',
+  scenes: standardScenes('lordfruitfly', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/fruitfly.lua', 'prefabs/veggies.lua', 'prefabs/meats.lua'],
+    animations: {
+      fruitfly: ['fruitfly.zip'],
+      plant_meat: ['plant_meat.zip'],
+      fruitflyfruit: ['fruitflyfruit.zip'],
+      seeds: ['seeds.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/follow',
+      'behaviours/minperiod',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/findfarmplant',
+      'behaviours/chaseandattack',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/leash',
+      'behaviours/panic',
+      'behaviours/standstill',
+    ],
+  }),
   requires: [
     'class',
     'brain',

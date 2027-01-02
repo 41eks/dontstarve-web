@@ -82,7 +82,9 @@ function commonfn(position: ReadonlyVector3): FireInstance {
   inst.AnimState.BindPlayback(animstate);
   inst.onRemove(() => animstate.dispose());
   inst.AddSoundEmitter();
-  // Not ported (Lua 100): inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh"), which has no renderer here.
+  // Lua 100
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 102: SetFinalOffset(FINALOFFSET_MAX)
   inst.sprite.setDepthOffset(true);
   inst.addTag('FX');

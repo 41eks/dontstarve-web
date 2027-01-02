@@ -39,6 +39,8 @@ export type GlommerStateName =
   | 'wake'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
   | 'init'
   | 'corpse';
 type Name = GlommerStateName;
@@ -206,7 +208,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 195-213
   State<Inst, Name>({
     name: 'flyaway',
-    tags: ['flight', 'busy', 'noelectrocute'],
+    tags: ['flight', 'busy', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.DynamicShadow.Enable(false);
@@ -281,8 +283,9 @@ CommonStates.AddSleepStates<Inst, Name, DefaultStateGraphSpec>(
     onwake: RaiseFlyingCreature,
   },
 );
-// Lua 263
+// Lua 260-261
 CommonStates.AddElectrocuteStates<Inst, Name, DefaultStateGraphSpec>(states);
+CommonStates.AddKnockbackStates<Inst, Name, DefaultStateGraphSpec>(states);
 // Lua 265-266
 CommonStates.AddInitState<Inst, Name, DefaultStateGraphSpec>(states, 'idle');
 CommonStates.AddCorpseStates<Inst, Name, DefaultStateGraphSpec>(states);
@@ -296,6 +299,7 @@ export function GlommerStateGraph(inst: Inst): GlommerGraph {
     CommonHandlers.OnSleep<Inst, Name>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
     CommonHandlers.OnAttack<Inst, Name>(),
     CommonHandlers.OnAttacked<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),

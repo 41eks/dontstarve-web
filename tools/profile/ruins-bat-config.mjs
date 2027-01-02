@@ -3,6 +3,7 @@ import { heldItemArt, heldItemGround, launchHaunt } from './held-item.mjs';
 import { assertChecks } from './hound-profile.mjs';
 import { byName } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const TENTACLE = 'shadowtentacle';
 /** Where the struck target and the owner stand, in DST units. */
@@ -29,6 +30,11 @@ const attack = (name, { random = CHANCE, target = `target:${TARGET}`, ...options
 
 const profile = {
   file: 'prefabs/ruins_bat.lua',
+  scenes: standardScenes('ruins_bat', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/ruins_bat.lua'],
+    animations: { ruins_bat: ['ruins_bat.zip'] },
+  }),
   // componentutil.lua defines TryLuckRoll and LuckFormulas; it reads STRINGS while it loads.
   requires: ['strings', 'componentutil', 'simutil'],
   scenarios: [

@@ -569,7 +569,9 @@ export const CreateFlame = luaFunction(
     inst.AnimState.SetMultColour(...flame.colour);
     inst.sprite.setLightOverride(flame.lightOverride);
     inst.sprite.setFrameAt(Math.random());
-    // Not ported (Lua 410): SetBloomEffectHandle("shaders/anim.ksh"); there is no bloom pass.
+    // Lua 410
+    inst.sprite.setAnimState(inst.AnimState.json);
+    inst.AnimState.SetBloomEffectHandle();
     createArchiveDisplay(
       inst,
       sprites.archive(

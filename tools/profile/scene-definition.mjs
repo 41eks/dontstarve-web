@@ -37,12 +37,46 @@ const modules = [
 /**
  * A scene of runtime/scene.lua named `name`. `prefabFiles` are the files whose prefabs it spawns, besides the classified
  * ones of the inventory replicas; `extraModules`, top-level modules few scenes need; `calls`, the component methods it
- * records besides the hits; `positions`, to keep where each entity stands after a step.
+ * records besides the hits; `quiet`, the events it leaves out besides the usual; `positions`, to keep where each entity
+ * stands after a step; `clock`, for a world whose days pass, from its `phase` and a new moon on; `engineCalls`, the
+ * setters to record by engine component; `ocean`, for open ocean instead of grass, on which a boat is a platform;
+ * `cave`, for a cave with its quaker; `gravity`, the pull per second squared on what has a mass, which hangs in the air
+ * without it; `worldEvents`, the events pushed on the world to record; `worldComponents`, more original components of the
+ * world; `season`, that of a world without `clock`, autumn if not given; `light`, how light it is everywhere, 1 if not given,
+ * whatever the hour; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on; `noEvent`, for a world without a special event, whose loot everything killed
+ * would roll for; `fields`, paths into an entity to keep after each step, by its prefab (`_lightinst.Light.GetRadius`);
+ * `frames`, for clips that start at the frame AnimState:SetFrame gives, which other scenes ignore;
+ * `returns`, for what the calls of `calls` return;
+ * `offsets`, for children that stand beside their parent, where other scenes put them on it.
  */
 export const defineScene = (
   name,
   seed,
-  { entities, steps, prefabFiles = [], animations = {}, calls = {}, extraModules = [], positions = false },
+  {
+    entities,
+    steps,
+    prefabFiles = [],
+    animations = {},
+    calls = {},
+    extraModules = [],
+    quiet = [],
+    positions = false,
+    clock,
+    engineCalls,
+    ocean,
+    cave,
+    gravity,
+    worldEvents,
+    worldComponents,
+    season,
+    light,
+    nightmare,
+    noEvent,
+    fields,
+    frames,
+    offsets,
+    returns,
+  },
 ) => ({
   name,
   seed,
@@ -51,8 +85,23 @@ export const defineScene = (
   animations,
   // combat:GetAttacked and DoAttack both settle the hit in GetAttacked_Internal.
   calls: { combat: ['DoAttack', 'GetAttacked_Internal'], armor: ['TakeDamage'], ...calls },
-  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover'],
+  quiet: ['entitywake', 'locomote', 'newstate', 'animqueueover', ...quiet],
   positions,
+  clock,
+  engineCalls,
+  ocean,
+  cave: cave ?? (nightmare ? true : undefined),
+  gravity,
+  worldEvents,
+  worldComponents,
+  season,
+  light,
+  nightmare,
+  noEvent,
+  fields,
+  frames,
+  offsets,
+  returns,
   entities,
   steps,
 });

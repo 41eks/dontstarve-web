@@ -124,16 +124,16 @@ it('loads the tables with their Lua clip, tags, facings and art, and keeps them 
       round = s.table('wood_table_round'),
       shell = s.table('stone_table_round');
     const json = square.sprite.sprite.value;
-    expect(json).toMatchObject({ clip: { name: 'idle', loop: false }, queue: [], behindFoot: true, facingMode: 4 });
-    expect(json.facingRotation).toBeCloseTo(90);
+    expect(json).toMatchObject({ clip: { name: 'idle', loop: false }, queue: [], behindFoot: true });
+    expect(square.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(90) });
     // SetNoFaced keeps the saved rotation on the transform only.
     expect(round.transform.rotation).toBeCloseTo(90);
-    expect(round.sprite.sprite.value.facingRotation).toBeUndefined();
+    expect(round.transform.facing.peek()).not.toHaveProperty('rotation');
     // stone_table_round_init_fn(inst, "stonetable_round_shell", 8); clearing the skin faces the camera again.
     expect(STONE_TABLE_ROUND_CONFIG.skinFacings.stonetable_round_shell).toBe(8);
-    expect(shell.sprite.sprite.value).toMatchObject({ facingMode: 8, facingRotation: 0 });
+    expect(shell.transform.facing.peek()).toEqual({ faces: 8, rotation: 0 });
     shell.skinId = undefined;
-    expect(shell.sprite.sprite.value.facingRotation).toBeUndefined();
+    expect(shell.transform.facing.peek()).not.toHaveProperty('rotation');
 
     expect([...square.listTags()].sort()).toEqual(
       [
@@ -297,7 +297,7 @@ it('keeps a spawned table and the item on it through c_save and a reload, and re
     expect(vase.id).toBe(item.id);
     expect(vase.prefab).toBe(VASE);
     expect(restored.hasTag('furnituredecortaker')).toBe(false);
-    expect(restored.sprite.sprite.value.facingRotation).toBeCloseTo(90);
+    expect(restored.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(90) });
     expect(second.registry.exportRecords().stone_table_square).toEqual(records.stone_table_square);
 
     // A burnt table is burnt in the post pass, and its save rejects what only a wooden table has.

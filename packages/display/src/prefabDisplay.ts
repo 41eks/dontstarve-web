@@ -1,7 +1,6 @@
 import { sampleColourTween } from '../../componets/src/colourtweener';
 import type { CameraDepth } from '../../componets/src/distancefade';
 import * as THREE from 'three';
-import { NO_OCEAN_SHADING } from '@dontstarve-web/animation/oceanShading';
 import {
   createEffect,
   createMemo,
@@ -20,7 +19,7 @@ import type { InstancedSprite } from '@dontstarve-web/animation/instancedArchive
 import { AnimationFollower } from './animationFollower';
 import { FxAttachments, type FxRenderEntry } from './fxAttachments';
 import { ArchiveEngine, NoArtEngine, type ArchiveSpriteSource, type DisplayEngine } from './displayEngine';
-import { DisplaySprite, listDisplayLight, type DisplayLight } from './displaySprites';
+import { ListedInstance, listDisplayLight, type DisplayLight } from './displaySprites';
 import type { LightJson, LightState } from './lightState';
 import { listDisplayShadow, type DynamicShadowJson } from './dynamicShadow';
 import {
@@ -46,13 +45,9 @@ import {
   type AnimStateArt,
   type AnimStateJson,
 } from '@dontstarve-web/animation/animState';
-import {
-  facingFromRotation,
-  fourFacingFromRotation,
-  sixFacingFromRotation,
-  twoFacingFromRotation,
-  selectsFacing,
-} from '@dontstarve-web/animation/facing';
+import type { SpriteDrawing } from '@dontstarve-web/animation/spriteDrawing';
+import { applySpriteLook } from './spriteLook';
+import { resolveFacing, type FacingState } from './facingState';
 
 const isDefined = <T>(value: T | undefined): value is T => value !== undefined;
 
@@ -82,6 +77,8 @@ export interface PrefabDisplayOptions {
   readonly sprite: SpriteState;
   /** The entity's inst.Light declaration, listed for the renderer while the entity is active. */
   readonly light?: LightState;
+  /** The facings of the entity's Transform, followed once it declares them. */
+  readonly facing?: FacingState;
 }
 
 const displaysByModel = new WeakMap<THREE.Object3D, PrefabDisplay>();
@@ -116,8 +113,9 @@ function needsBaseBuild(declaration: SkinJson, id: string | undefined): boolean 
 export class PrefabDisplay {
   private readonly engine: DisplayEngine;
   /** This display in the display layer's sprite list: its drawn instance and its sprite json. */
-  private readonly listed: DisplaySprite;
+  private readonly listed = new ListedInstance();
   private readonly state: SpriteState;
+  private readonly facings?: FacingState;
   private readonly json: ReturnType<typeof watchSignal<SpriteJson>>;
   readonly status: ReadonlySignal<PrefabStatus>;
   private readonly cleanups: (() => void)[] = [];
@@ -158,7 +156,6 @@ export class PrefabDisplay {
   private facing: THREE.Quaternion | undefined;
   /** The root's world rotation that the visual was last turned against. */
   private readonly alignedRoot = new THREE.Quaternion();
-  private readonly cameraDirection = new THREE.Vector3();
   private asleep = false;
   private lastOpacity?: number;
   private home: THREE.Object3D | undefined;
@@ -168,34 +165,17 @@ export class PrefabDisplay {
       this.sleep();
     }
   };
-  // What the controller has been given, so that each snapshot only sends what changed.
-  private applied: {
+  /** The json last given to the drawn sprite, so that the next one only sends what changed. */
+  private drawn?: SpriteJson;
+  /** What the controller has been given of the parts that can wait for art, apart from `drawn`. */
+  private readonly applied: {
     clip: ClipJson | undefined;
     queue: number;
     frame?: SpriteJson['frame'];
-    transient?: SpriteJson['transient'];
-    facing?: number;
-    facingRotation?: number;
-    facingMode?: SpriteJson['facingMode'];
-    mirrored?: boolean;
-    colour?: readonly number[];
-    opacity?: number;
-    distanceFade?: SpriteJson['distanceFade'];
     paused?: boolean;
-    playbackRate?: number;
-    erosion?: number;
-    animScale?: SpriteJson['animScale'];
-    oceanShading?: SpriteJson['oceanShading'];
-    ground?: SpriteJson['ground'];
-    meshOrder?: number;
-    depthOffset?: boolean;
-    visualHeight?: number;
     /** The DynamicShadow listed now: undefined while the entity is hidden or asleep. */
     shadow?: DynamicShadowJson;
-    skinId?: string;
     source?: SpriteJson['source'];
-    tint?: SpriteJson['tint'];
-    appearance: ReadonlyMap<string, AppearanceJson>;
   };
   /** The bank each json clip was declared in: a clip names an animation of that bank only. */
   private declaredClip?: { readonly clip: ClipJson; readonly bank: string | number | undefined };
@@ -229,6 +209,7 @@ export class PrefabDisplay {
   constructor(options: PrefabDisplayOptions) {
     const { art: drawWith, sprite: state } = options;
     this.state = state;
+    this.facings = options.facing;
     this.empty = 'empty' in drawWith;
     const first = state.sprite.value;
     const held = first.clip.finished && !first.clip.loop;
@@ -267,7 +248,6 @@ export class PrefabDisplay {
     this.applied = {
       clip: plain ? first.clip : undefined,
       queue: 0,
-      appearance: new Map(),
       source: this.archiveDeclares,
     };
     const controller = this.engine;
@@ -287,7 +267,7 @@ export class PrefabDisplay {
       update: dt => {
         this.alignVisual(false);
         controller.update(dt);
-        this.fx?.update(dt, this.json.value);
+        this.fx?.update(dt);
         if (this.fx?.hasComposites) {
           controller.setComposites?.(this.fx.compositeFrames());
         }
@@ -348,7 +328,6 @@ export class PrefabDisplay {
         }),
       );
     }
-    this.listed = new DisplaySprite(this.model, json);
     const art = watchSignal(this.engine.art, stop => this.cleanups.push(stop));
     this.cleanups.push(createRenderEffect(() => this.applyStatus(status.get())));
     state.displayStarted();
@@ -374,6 +353,7 @@ export class PrefabDisplay {
         const fx = (this.fx = new FxAttachments(
           this.model,
           () => this.engine.setComposites?.(fx.compositeFrames()),
+          this.drawnFacing,
           (symbol, x, y, target, frames) => this.getSymbolPosition(symbol, x, y, target, frames),
         ));
         this.cleanups.push(fx.placedFollowers.whenDeclared(() => this.followCameraForSymbols(fx)));
@@ -385,11 +365,23 @@ export class PrefabDisplay {
         art.get();
         this.listed.setSprite(this.engine.instanced);
         this.applySprite(this.json.value);
-        this.dress(json.value);
         state.artChanged();
       }),
     );
     this.followWorldPresentation(first);
+    // Only a billboard turns to the camera, whose world is the one bound now.
+    const world = first.billboard ? getBoundWatchWorldContent() : undefined;
+    let followed = false;
+    const followFacing = () => {
+      if (!followed && !this.disposed) {
+        followed = true;
+        this.followFacing(world);
+      }
+    };
+    this.cleanups.push(this.ownerFacing.whenDeclared(followFacing));
+    if (options.facing) {
+      this.cleanups.push(options.facing.whenDeclared(followFacing));
+    }
     // mushtree.lua CLIENT_OnSmokeNumberDirty / CLIENT_OnBloomedDirty's other half: the globs the smoke follows.
     const globs = first.acidGlobs;
     if (globs) {
@@ -514,6 +506,11 @@ export class PrefabDisplay {
     }
   }
 
+  /** How this display's sprite is drawn, and what keeps it out of the shared batches. */
+  get drawing(): SpriteDrawing | undefined {
+    return this.engine.drawing;
+  }
+
   /** Whether the shared batches drew this display's last frame. */
   get drawnInstanced(): boolean {
     return this.engine.drawnInstanced ?? false;
@@ -529,14 +526,8 @@ export class PrefabDisplay {
     watchWorldContent: NonNullable<ReturnType<typeof getBoundWatchWorldContent>>,
   ): void {
     const batched = this.engine.facesCameraInBatch;
-    const readsTurn = createMemo(() => {
-      return this.json.get().facingRotation !== undefined;
-    });
-    const following = createMemo(() => active.get() && (!batched?.get() || readsTurn.get()));
-    this.cleanups.push(
-      () => readsTurn.dispose(),
-      () => following.dispose(),
-    );
+    const following = createMemo(() => active.get() && !batched?.get());
+    this.cleanups.push(() => following.dispose());
     const camera = watchWorldContent(WorldContentKey.CameraRotation, stop => this.cleanups.push(stop), {
       active: following,
     });
@@ -587,7 +578,6 @@ export class PrefabDisplay {
     }
     (this.facing ??= new THREE.Quaternion()).copy(rotation);
     this.alignVisual(true);
-    this.applyFacing(this.json.value);
   }
 
   /**
@@ -609,35 +599,53 @@ export class PrefabDisplay {
     this.engine.faceCamera(localFacing.copy(rootRotation).invert().multiply(this.facing));
   }
 
-  private applyFacing(json: SpriteJson): void {
-    if (json.facingRotation !== undefined && this.facing) {
-      const direction = this.cameraDirection.set(0, 0, -1).applyQuaternion(this.facing);
-      const character = json.facingMode !== undefined && json.facingMode !== 8;
-      const heading = THREE.MathUtils.radToDeg(Math.atan2(-direction.z, -direction.x));
-      const facing = (
-        json.facingMode === 2
-          ? twoFacingFromRotation
-          : json.facingMode === 4
-            ? fourFacingFromRotation
-            : json.facingMode === 6
-              ? sixFacingFromRotation
-              : facingFromRotation
-      )(json.facingRotation, heading);
-      const source = this.resolveSource(json.source);
-      const clips = source?.animations.animations.filter(
-        clip => clip.name === json.clip.name && clip.bankHash === source.bank,
-      );
-      const clip =
-        clips?.find(clip => clip.facing === facing) ?? clips?.find(clip => selectsFacing(clip.facing, facing).matches);
-      this.engine.setFacing(
-        facing,
-        clip
-          ? selectsFacing(clip.facing, facing).flipped
-          : character && (facing === 4 || facing === 32 || facing === 128),
-      );
-    } else if (json.facing !== undefined) {
-      this.engine.setFacing(json.facing, json.mirrored);
-    }
+  /**
+   * The facing its clips are drawn in, resolved from the entity's own facings and the camera, or its owner's while it
+   * follows a symbol of it. Undefined, and with no subscription, until either is declared.
+   */
+  readonly drawnFacing = new LazySignal<number | undefined>(undefined);
+  private readonly ownerFacing = new LazySignal<ReadonlySignal<number | undefined> | undefined>(undefined);
+
+  /** Set by the owner whose symbol this effect follows: it is drawn in the owner's facing unless it is SetNoFaced. */
+  followOwnerFacing(facing: ReadonlySignal<number | undefined> | undefined): void {
+    this.ownerFacing.set(facing);
+  }
+
+  /** Transform:SetNoFaced: one facing, whatever its owner's. */
+  get isNoFaced(): boolean {
+    const own = this.facings?.peek();
+    return own !== undefined && 'facing' in own && own.facing === 0;
+  }
+
+  /** Resolves the facing apart from the sprite json: a turn reaches the sprite only when the view of it changes. */
+  private followFacing(watchWorldContent: ReturnType<typeof getBoundWatchWorldContent>): void {
+    const own = this.facings?.json;
+    const turns = createMemo(() => {
+      const json = own?.get();
+      return json !== undefined && 'faces' in json && this.status.get() === 'active';
+    });
+    this.cleanups.push(() => turns.dispose());
+    const camera = watchWorldContent?.(WorldContentKey.CameraRotation, stop => this.cleanups.push(stop), {
+      active: turns,
+    });
+    const facing = createMemo(() => {
+      const json = own?.get();
+      const owner = this.ownerFacing.get()?.get();
+      if (json === undefined || (owner !== undefined && !this.isNoFaced)) {
+        return owner;
+      }
+      return resolveFacing(json, 'faces' in json ? camera?.get() : undefined);
+    });
+    this.cleanups.push(() => facing.dispose());
+    this.cleanups.push(
+      createRenderEffect(() => {
+        const drawn = facing.get();
+        this.drawnFacing.set(drawn);
+        if (drawn !== undefined) {
+          this.engine.setFacing(drawn);
+        }
+      }),
+    );
   }
 
   /** Follow a declared pose input, with subscriptions owned by this display. */
@@ -719,40 +727,89 @@ export class PrefabDisplay {
     }
   }
 
+  /**
+   * Gives the drawn sprite what changed in the json, in one fixed order: art, skin, clip, queue and frame, look, named
+   * appearance, AnimStates. A newly drawn sprite starts undressed, so the same pass gives it everything again; its clip
+   * is carried over by the engine.
+   */
   private applySprite(json: SpriteJson): void {
     // A removed entity's display is released by its status, whichever of the two follows the json first.
     if (json.status === 'removed') {
       return;
     }
-    const { engine: controller, applied, state } = this;
+    const { engine: controller, applied } = this;
     if (json.clip !== this.declaredClip?.clip) {
       this.declaredClip = { clip: json.clip, bank: json.source?.bank };
     }
-    const clipInBank = this.declaredClip.bank === json.source?.bank;
     this.followFrameSource(json.frameSource);
-    if (json.visible !== undefined) {
-      this.model.visible = json.visible;
-    }
-    const shadow = json.status === 'active' && json.visible !== false ? json.shadow : undefined;
-    if (shadow !== applied.shadow) {
-      applied.shadow = shadow;
-      listDisplayShadow(this.model, shadow);
-    }
+    this.applyPresence(json);
     // The declaration the archive was made from needs no art of its own: its sprites already draw it.
     const declared = json.source === this.archiveDeclares;
     const source = declared ? undefined : this.resolveSource(json.source);
     if (json.source && !declared && !source) {
       return;
     }
-    if (json.source !== applied.source) {
+    const last = this.drawn;
+    const fresh = controller.loaded && this.dressedVersion !== controller.art.value;
+    if (fresh) {
+      this.dressedVersion = controller.art.value;
+    }
+    this.drawn = json;
+    if (fresh || json.source !== applied.source) {
       applied.source = json.source;
       if (source) {
         controller.setArtSource?.(source);
       }
     }
+    const skinned =
+      (fresh || json.skinId !== last?.skinId || json.appearance.get('skin') !== last?.appearance.get('skin')) &&
+      this.dressSkin(json);
+    this.applyClip(json, last, fresh);
+    this.applyLook(json, last, fresh || skinned);
+    this.applyFrameSource(json, fresh);
+    for (const [key, op] of json.appearance) {
+      if (op.kind !== 'skin' && op.kind !== 'anim-state' && (fresh || last?.appearance.get(key) !== op)) {
+        this.dressOne(op);
+      }
+    }
+    if (fresh && this.snow) {
+      this.dressSnow(this.snow.value);
+    }
+    if (fresh && this.acid) {
+      this.dressAcidGlobs(this.acid.value);
+    }
+    if (this.followAnimStates(json) || fresh) {
+      this.dressAnimStates(json);
+    }
+  }
+
+  /** `redrawn`: the sprite was newly drawn or put in another skin, whose materials start without the look. */
+  private applyLook(json: SpriteJson, last: SpriteJson | undefined, redrawn: boolean): void {
+    applySpriteLook(this.engine, json, last, redrawn);
+    if (redrawn || json.opacity !== last?.opacity || json.distanceFade !== last?.distanceFade) {
+      // The fade is worked out again from the opacity just given.
+      this.lastOpacity = undefined;
+    }
+  }
+
+  /** What is shown of the entity whatever its art: its visibility and its shadow. */
+  private applyPresence(json: SpriteJson): void {
+    if (json.visible !== undefined) {
+      this.model.visible = json.visible;
+    }
+    const shadow = json.status === 'active' && json.visible !== false ? json.shadow : undefined;
+    if (shadow !== this.applied.shadow) {
+      this.applied.shadow = shadow;
+      listDisplayShadow(this.model, shadow);
+    }
+  }
+
+  /** The clip, its queue and frame, and a brief feedback clip: commands to the player, which owns the playback. */
+  private applyClip(json: SpriteJson, last: SpriteJson | undefined, fresh: boolean): void {
+    const { engine: controller, applied, state } = this;
     // A clip whose bank's art never arrived is not played in the bank that replaced it; its next clip is, as
     // AnimState:SetBank leaves nothing to play until PlayAnimation names a clip of the new bank.
-    if (json.clip !== applied.clip && clipInBank) {
+    if (json.clip !== applied.clip && this.declaredClip?.bank === json.source?.bank) {
       const clip = json.clip;
       if (clip.none) {
         if (!controller.clearAnimation) {
@@ -777,9 +834,13 @@ export class PrefabDisplay {
       const entry = json.queue[applied.queue];
       controller.pushAnimation(entry.name, entry.loop);
     }
-    if (json.clip === applied.clip && json.frame !== applied.frame) {
+    if (
+      fresh
+        ? controller.currentAnimation === json.clip.name
+        : json.clip === applied.clip && json.frame !== applied.frame
+    ) {
       const frame = this.frameIndex(json.frame);
-      // A fractional frame waits for the clip's art; dressing the drawn sprite applies it.
+      // A fractional frame waits for the clip's art; the newly drawn sprite gets it.
       if (frame !== undefined || json.frame === undefined) {
         applied.frame = json.frame;
       }
@@ -787,94 +848,8 @@ export class PrefabDisplay {
         controller.setFrame(frame);
       }
     }
-    if (json.transient !== applied.transient) {
-      applied.transient = json.transient;
-      if (json.transient) {
-        controller.playTransient(json.transient.name);
-      }
-    }
-    if (
-      json.facing !== applied.facing ||
-      json.mirrored !== applied.mirrored ||
-      json.facingRotation !== applied.facingRotation ||
-      json.facingMode !== applied.facingMode
-    ) {
-      applied.facing = json.facing;
-      applied.mirrored = json.mirrored;
-      applied.facingRotation = json.facingRotation;
-      applied.facingMode = json.facingMode;
-      this.applyFacing(json);
-    }
-    if (json.colour !== applied.colour) {
-      applied.colour = json.colour;
-      if (json.colour) {
-        controller.setColour(json.colour);
-      }
-    }
-    if (json.opacity !== applied.opacity || json.distanceFade !== applied.distanceFade) {
-      applied.opacity = json.opacity;
-      applied.distanceFade = json.distanceFade;
-      this.lastOpacity = json.opacity ?? 1;
-      controller.setOpacity(this.lastOpacity);
-    }
-    if (json.tint !== applied.tint) {
-      applied.tint = json.tint;
-      if (json.tint) {
-        controller.setTint?.(json.tint);
-      }
-    }
-    if (json.playbackRate !== applied.playbackRate) {
-      applied.playbackRate = json.playbackRate;
-      controller.setPlaybackRate?.(json.playbackRate ?? 1);
-    }
-    this.applyFrameSource(json);
-    if (json.erosion !== applied.erosion) {
-      applied.erosion = json.erosion;
-      if (json.erosion !== undefined) {
-        controller.setErosion?.(json.erosion);
-      }
-    }
-    if (json.animScale !== applied.animScale) {
-      applied.animScale = json.animScale;
-      controller.setAnimScale?.(...(json.animScale ?? [1, 1]));
-    }
-    if (json.oceanShading !== applied.oceanShading) {
-      applied.oceanShading = json.oceanShading;
-      controller.setOceanShading?.(json.oceanShading ?? NO_OCEAN_SHADING);
-    }
-    if (json.ground !== applied.ground) {
-      applied.ground = json.ground;
-      if (json.ground) {
-        controller.setGround?.(json.ground.renderOrder, json.ground.flat);
-      }
-    }
-    if (json.meshOrder !== applied.meshOrder) {
-      applied.meshOrder = json.meshOrder;
-      if (json.meshOrder !== undefined) {
-        controller.setMeshOrder?.(json.meshOrder);
-      }
-    }
-    if (json.depthOffset !== applied.depthOffset) {
-      applied.depthOffset = json.depthOffset;
-      controller.setDepthOffset?.(json.depthOffset ?? false);
-    }
-    if (json.visualHeight !== applied.visualHeight) {
-      applied.visualHeight = json.visualHeight;
-      controller.setVisualHeight(json.visualHeight ?? 0);
-    }
-    if (json.skinId !== applied.skinId || json.appearance.get('skin') !== applied.appearance.get('skin')) {
-      applied.skinId = json.skinId;
-      this.dress(json);
-    }
-    for (const [key, op] of json.appearance) {
-      if (op.kind !== 'skin' && op.kind !== 'anim-state' && applied.appearance.get(key) !== op) {
-        this.dressOne(op);
-      }
-    }
-    applied.appearance = json.appearance;
-    this.refreshAnimStates(json);
-    if (this.dressedVersion !== controller.art.value) {
-      this.dress(json);
+    if (json.transient && json.transient !== last?.transient) {
+      controller.playTransient(json.transient.name);
     }
   }
 
@@ -885,80 +860,6 @@ export class PrefabDisplay {
     }
     const frames = this.engine.loaded ? this.engine.numFrames : 0;
     return frames > 0 ? Math.min(frames - 1, Math.floor(frame.at * frames)) : undefined;
-  }
-
-  /** Every sprite that is drawn starts undressed: give it the entity's appearance again. */
-  private dress(json: SpriteJson): void {
-    const controller = this.engine;
-    if (!controller.loaded) {
-      return;
-    }
-    const declared = json.source === this.archiveDeclares;
-    const source = declared ? undefined : this.resolveSource(json.source);
-    if (json.source && !declared && !source) {
-      return;
-    }
-    const fresh = this.dressedVersion !== controller.art.value;
-    this.lastOpacity = undefined;
-    this.dressedVersion = controller.art.value;
-    const skin = json.appearance.get('skin');
-    if (skin?.kind === 'skin') {
-      this.dressSkin(skin.skin, json.skinId);
-    }
-    if (source) {
-      controller.setArtSource?.(source);
-    }
-    this.applyFacing(json);
-    const frame = this.frameIndex(json.frame);
-    if (
-      frame !== undefined &&
-      controller.currentAnimation === json.clip.name &&
-      (fresh || this.applied.frame !== json.frame)
-    ) {
-      controller.setFrame(frame);
-      this.applied.frame = json.frame;
-    }
-    if (json.colour) {
-      controller.setColour(json.colour);
-    }
-    if (json.opacity !== undefined) {
-      controller.setOpacity(json.opacity);
-    }
-    if (json.tint) {
-      controller.setTint?.(json.tint);
-    }
-    controller.setPlaybackRate?.(json.playbackRate ?? 1);
-    this.applyFrameSource(json, fresh);
-    if (json.erosion !== undefined) {
-      controller.setErosion?.(json.erosion);
-    }
-    if (json.animScale) {
-      controller.setAnimScale?.(...json.animScale);
-    }
-    if (json.oceanShading) {
-      controller.setOceanShading?.(json.oceanShading);
-    }
-    if (json.ground) {
-      controller.setGround?.(json.ground.renderOrder, json.ground.flat);
-    }
-    if (json.meshOrder !== undefined) {
-      controller.setMeshOrder?.(json.meshOrder);
-    }
-    if (json.depthOffset) {
-      controller.setDepthOffset?.(true);
-    }
-    for (const op of json.appearance.values()) {
-      if (op.kind !== 'skin' && op.kind !== 'anim-state') {
-        this.dressOne(op);
-      }
-    }
-    if (this.snow) {
-      this.dressSnow(this.snow.value);
-    }
-    if (this.acid) {
-      this.dressAcidGlobs(this.acid.value);
-    }
-    this.dressAnimStates(json);
   }
 
   /** The snow layer's look as drawn on a SnowCovered entity; undefined for any other. */
@@ -998,9 +899,6 @@ export class PrefabDisplay {
   private dressOne(op: AppearanceJson): void {
     const controller = this.engine;
     switch (op.kind) {
-      case 'skin':
-        this.dressSkin(op.skin, this.json.value.skinId);
-        break;
       case 'archive-symbol':
         controller.setSymbolOverride?.(op.symbol, op.archive, op.sourceSymbol);
         break;
@@ -1094,11 +992,13 @@ export class PrefabDisplay {
 
   /**
    * Skin assets belong to the declared owner; loading rechecks the current json before dressing anything. Until the new
-   * skin's art has loaded, and the base build it needs, the sprite keeps the appearance it has.
+   * skin's art has loaded, and the base build it needs, the sprite keeps the appearance it has. Returns whether the sprite
+   * was given its skin.
    */
-  private dressSkin(declaration: SkinJson, id: string | undefined): void {
-    if (!this.engine.loaded) {
-      return;
+  private dressSkin(json: SpriteJson): boolean {
+    const { declaration, id } = declaredSkin(json);
+    if (!declaration || !this.engine.loaded) {
+      return false;
     }
     const skin = id === undefined ? undefined : this.resolveSkin(declaration, id);
     const base = needsBaseBuild(declaration, id) ? this.engine.loadBaseBuild?.() : undefined;
@@ -1114,7 +1014,7 @@ export class PrefabDisplay {
           () => {
             this.loadingArt.delete(key);
             if (!this.disposed && this.engine.loaded) {
-              this.dress(this.json.value);
+              this.redressSkin(this.json.value);
             }
           },
           (error: unknown) => {
@@ -1125,9 +1025,17 @@ export class PrefabDisplay {
           },
         );
       }
-      return;
+      return false;
     }
     this.engine.setSkin(skin);
+    return true;
+  }
+
+  /** The skin's art has loaded: the drawn sprite is put in it. */
+  private redressSkin(json: SpriteJson): void {
+    if (this.dressSkin(json)) {
+      this.applyLook(json, json, true);
+    }
   }
 
   /** The skin's art as a sprite draws it, or undefined until it has loaded. */
@@ -1206,9 +1114,10 @@ export class PrefabDisplay {
 
   /**
    * Follows each declared AnimState's own signal, as FxAttachments follows an effect's `active`: a declaration that changes
-   * redraws the merged state, and one taken away stops being followed. A frame also catches a change its effect has not run for yet.
+   * redraws the merged state, and one taken away stops being followed. A frame also catches a change its effect has not run for yet. Returns whether
+   * what is drawn is out of date.
    */
-  private refreshAnimStates(json: SpriteJson): void {
+  private followAnimStates(json: SpriteJson): boolean {
     const declared = new Map(animStateDeclarations(json.appearance));
     let changed = false;
     for (const [key, entry] of [...this.animStates]) {
@@ -1242,9 +1151,7 @@ export class PrefabDisplay {
       });
       changed = true;
     }
-    if (changed) {
-      this.dressAnimStates(json);
-    }
+    return changed;
   }
 
   /**
@@ -1392,7 +1299,8 @@ export class PrefabDisplay {
       }
       if (requests.length === 0) {
         this.applySprite(json);
-        this.dress(json);
+        this.redressSkin(json);
+        this.dressAnimStates(json);
         return;
       }
       await Promise.all(requests);
@@ -1421,7 +1329,7 @@ export class PrefabDisplay {
     this.fx?.dispose();
     this.state.bind(undefined);
     this.engine.dispose();
-    this.listed.dispose();
+    this.listed.setSprite(undefined);
     listDisplayShadow(this.model, undefined);
     this.model.removeFromParent();
     for (const dispose of this.disposalHandlers) {

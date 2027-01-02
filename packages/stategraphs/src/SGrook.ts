@@ -6,13 +6,12 @@ import { FindAOETargetsAtXZ, sgTryClearBefriendable, sgTrySetBefriendable } from
 import { ROOK_CONFIG as CONFIG } from '../../prefab/src/generated/rook.schema';
 import type { RookInstance as Inst } from '../../prefab/src/rook';
 import { DiffAngle } from '../../prefab/src/simutil';
-import { CommonHandlers, CommonStates } from './commonstates';
+import { CommonHandlers, CommonStates, type FallMem } from './commonstates';
 import { FRAMES, State, StateGraphInstance, TimeEvent, EventHandler, type StateDefinition } from './stategraph';
 
 /**
  * stategraphs/SGrook.lua. Not ported: ruinsrespawn (Lua 435-458), which only rook_nightmare's ruinsrespawner enters;
- * CommonHandlers.OnHop with AddHopStates (no common hop states), and OnSink / OnFallInVoid with
- * AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable).
+ * CommonHandlers.OnHop with AddHopStates (no common hop states).
  */
 export type RookStateName =
   | 'idle'
@@ -67,7 +66,7 @@ interface RookSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem>;
   data: {
     idle: string | undefined;
     run: boolean | undefined;
@@ -748,12 +747,15 @@ CommonStates.AddElectrocuteStates(
   },
 );
 
-// Not ported (Lua 825-858): AddSinkAndWashAshoreStates and AddVoidFallStates (no drownable), and AddHopStates.
+// Lua 825-826
+CommonStates.AddSinkAndWashAshoreStates<Inst, Name, RookSpec>(states);
+CommonStates.AddVoidFallStates<Inst, Name, RookSpec>(states);
+// Not ported (Lua 827-858): AddHopStates.
 
 /** StateGraph("rook", states, events, "idle"), Lua 860. */
 export function RookStateGraph(inst: Inst): RookStateGraph {
   const sg = new StateGraphInstance<Inst, Name, RookSpec>(inst, states, []);
-  // Lua 10-86. Not ported (Lua 12-14): OnHop, OnSink and OnFallInVoid.
+  // Lua 10-86. Not ported (Lua 12): OnHop.
   for (const event of [
     CommonHandlers.OnSleepEx<Inst, Name, RookSpec>(),
     CommonHandlers.OnWakeEx<Inst, Name, RookSpec>(),
@@ -761,6 +763,8 @@ export function RookStateGraph(inst: Inst): RookStateGraph {
     CommonHandlers.OnElectrocute<Inst, Name, RookSpec>(),
     CommonHandlers.OnAttacked<Inst, Name, RookSpec>(undefined, Infinity), // hit delay only for projectiles
     CommonHandlers.OnDeath<Inst, Name, RookSpec>(),
+    CommonHandlers.OnSink<Inst, Name, RookSpec>(),
+    CommonHandlers.OnFallInVoid<Inst, Name, RookSpec>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

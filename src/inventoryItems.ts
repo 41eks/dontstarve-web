@@ -33,6 +33,15 @@ import { configureDeerAntlerEntity, isDeerAntler } from '../packages/prefab/src/
 import { configureNightmareFuelEntity, NIGHTMAREFUEL_ID } from '../packages/prefab/src/nightmarefuel';
 import { BEDROLL_STRAW_CONFIG, configureBedrollStrawEntity } from '../packages/prefab/src/bedroll';
 import { BUNDLE_CONFIG, BUNDLE_CONTAINER_SLOTS, BUNDLEWRAP_CONFIG } from '../packages/prefab/src/bundle';
+import { WINONA_BATTERY_LOW_FUEL_MAX } from '../packages/prefab/src/winona_battery_low';
+import {
+  configureWinonaBatteryLowItemEntity,
+  WINONA_BATTERY_LOW_ITEM_ID,
+} from '../packages/prefab/src/winona_battery_low_item';
+import {
+  configureWinonaSpotlightItemEntity,
+  WINONA_SPOTLIGHT_ITEM_ID,
+} from '../packages/prefab/src/winona_spotlight_item';
 import { configureOceanTrawlerKitEntity, OCEAN_TRAWLER_KIT_CONFIG } from '../packages/prefab/src/ocean_trawler_kit';
 import { configureLunarplantKitEntity, LUNARPLANT_KIT_CONFIG } from '../packages/prefab/src/lunarplant_kit';
 import { BANDAGE_ID, configureBandageEntity } from '../packages/prefab/src/bandage';
@@ -73,6 +82,7 @@ import { FOSSIL_PIECE_CONFIG } from '@dontstarve-web/prefab/fossil_piece';
 import { PONDFISH_ID } from '../packages/prefab/src/pondfish';
 import { isMoonAltarPiece } from '../packages/prefab/src/moon_altar_pieces';
 import { isOversizedVeggie, POTATO_OVERSIZED_CONFIG } from '../packages/prefab/src/veggies_oversized';
+import { configureGearsEntity, GEARS_ID } from '../packages/prefab/src/gears';
 import { configureMoonrockNugget } from '../packages/prefab/src/moonrocknugget';
 import { configureHeatRockEntity, HEATROCK_FUEL, HEATROCK_ID } from '@dontstarve-web/prefab/heatrock';
 import { configureNightmareTimepieceEntity, NIGHTMARE_TIMEPIECE_ID } from '@dontstarve-web/prefab/nightmare_timepiece';
@@ -134,6 +144,12 @@ function withTradable(
     }
     if (itemId === OCEAN_TRAWLER_KIT_CONFIG.prefab) {
       configureOceanTrawlerKitEntity(entity);
+    }
+    if (itemId === WINONA_BATTERY_LOW_ITEM_ID) {
+      configureWinonaBatteryLowItemEntity(entity);
+    }
+    if (itemId === WINONA_SPOTLIGHT_ITEM_ID) {
+      configureWinonaSpotlightItemEntity(entity);
     }
     if (itemId === ARMOR_BRAMBLE_ID) {
       configureArmorBrambleEntity(entity);
@@ -252,12 +268,14 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
                                                         ? configureLunarplantKitEntity
                                                         : itemId === GUNPOWDER_ID
                                                           ? configureGunpowderEntity
-                                                          : handEquipment
-                                                            ? configureEquipmentEntity
-                                                            : itemId !== BLUEPRINT_ID && // Its prefab decides whether it burns.
-                                                                Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
-                                                              ? configureBurnableItemEntity
-                                                              : undefined,
+                                                          : itemId === GEARS_ID
+                                                            ? configureGearsEntity
+                                                            : handEquipment
+                                                              ? configureEquipmentEntity
+                                                              : itemId !== BLUEPRINT_ID && // Its prefab decides whether it burns.
+                                                                  Object.hasOwn(BURNABLE_ITEM_DEFINITIONS, itemId)
+                                                                ? configureBurnableItemEntity
+                                                                : undefined,
           ),
           ...(handEquipment ? { equippable: 'hand' } : {}),
           ...(itemId === TRAP_ID ? { maxUses: TRAP_CONFIG.maxUses } : {}),
@@ -314,6 +332,9 @@ export const INVENTORY_ITEM_SPECS: Readonly<Record<string, InventoryItemSpec>> =
           ...(itemId === PANFLUTE_ID ? { maxUses: PANFLUTE_USES } : {}),
           ...(isLightStaff(itemId) ? { maxUses: LIGHT_STAFF_USES[itemId] } : {}),
           ...(itemId === ONEMANBAND_ID ? { maxFuel: ONEMANBAND_FUEL, maxStack: 1 } : {}),
+          ...(itemId === WINONA_BATTERY_LOW_ITEM_ID
+            ? { maxFuel: WINONA_BATTERY_LOW_FUEL_MAX, savesShadowFuel: true as const }
+            : {}),
           ...(itemId === 'torch' ? { maxFuel: TORCH_FUEL } : {}),
           ...(isPocketWatch(itemId) ? { savesCharge: true as const } : {}),
           ...(itemId === 'pocketwatch_recall' || itemId === 'pocketwatch_portal'

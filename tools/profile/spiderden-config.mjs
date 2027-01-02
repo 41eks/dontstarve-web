@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderdenInstance';
 const call = (...values) => ({ call: values });
@@ -96,6 +97,26 @@ const master = (name, seed, { state = {}, queries = {}, ...options } = {}) => ({
  */
 const profile = {
   file: 'prefabs/spiderden.lua',
+  scenes: standardScenes('spiderden', {
+    chains: ['combat', 'freeze', 'ignite', 'sinking'],
+    // MakeMediumBurnable burns for 20 s.
+    burnFor: 720,
+    prefabFiles: [
+      'prefabs/spiderden.lua',
+      'prefabs/spider.lua',
+      'prefabs/silk.lua',
+      'prefabs/spidereggsack.lua',
+      'prefabs/meats.lua',
+      'prefabs/spidergland.lua',
+    ],
+    animations: {
+      spider_cocoon: ['spider_cocoon.zip'],
+      spider: ['ds_spider_basic.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+    },
+    extraModules: ['components/lootdropper', 'behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: ['class', 'util', 'mathutil', 'simutil', 'componentutil'],
   scenarios: [
     {

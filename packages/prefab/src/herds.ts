@@ -2,9 +2,11 @@ import { SpriteState } from '@dontstarve-web/display';
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Herd, type HerdMemberEntity } from '../../componets/src/herd';
 import type { HerdSpawn } from '../../componets/src/herdmember';
+import { Mood } from '../../componets/src/mood';
 import { addComponent } from './components';
 import { PrefabInstance, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
 import { definePrefabIds } from './prefabRegistration';
+import { BEEFALO_CONFIG } from './generated/beefalo.schema';
 import { FARM_PLANTS_CONFIG } from './generated/farm_plants.schema';
 import { ROCKY_CONFIG } from './generated/rocky.schema';
 import { SpringGrowthMod } from './simutil';
@@ -41,11 +43,13 @@ const DOMESTICPLANTHERD_RANGE = 40;
 export interface HerdWorld {
   /** math.random. */
   random?: () => number;
+  /** Seconds from game time `now` to the world's next day boundary, which the beefalo herd's mood counts. */
+  secondsUntilNextDay(now: number): number;
 }
 
 /** A herd prefab: a non-networked transform with the herd component. */
 export class HerdInstance extends PrefabInstance {
-  declare readonly components: PrefabComponents & { herd: Herd; periodicspawner?: PeriodicSpawner };
+  declare readonly components: PrefabComponents & { herd: Herd; mood?: Mood; periodicspawner?: PeriodicSpawner };
 
   constructor(prefab: HerdPrefabId, world: HerdWorld, position: ReadonlyVector3) {
     super(prefab, new SpriteState({ name: '', billboard: false }));
@@ -58,10 +62,44 @@ export class HerdInstance extends PrefabInstance {
   }
 }
 
-/**
- * beefaloherd.lua fn: the herd of beefalo. Its mood (the mating season), periodicspawner of babybeefalo and the YOTC
- * carrat are not ported: babybeefalo and mood are not.
- */
+// beefaloherd.lua 6-28. Not ported: spawncarrat, of the YOTC event.
+
+// beefaloherd.lua 30-39
+const InMood = luaFunction('InMood', (inst: HerdInstance): void => {
+  // Not ported (Lua 31-33): inst.components.periodicspawner:SafeStart(); babybeefalo is not ported.
+  if (inst.components.herd !== undefined) {
+    for (const k of [...inst.components.herd.members.keys()]) {
+      k.PushEvent('entermood');
+    }
+  }
+});
+
+// beefaloherd.lua 41-51
+const LeaveMood = luaFunction('LeaveMood', (inst: HerdInstance): void => {
+  // Not ported (Lua 42-44): inst.components.periodicspawner:Stop(); babybeefalo is not ported.
+  if (inst.components.herd !== undefined) {
+    for (const k of [...inst.components.herd.members.keys()]) {
+      k.PushEvent('leavemood');
+    }
+  }
+  inst.components.mood!.CheckForMoodChange();
+});
+
+// beefaloherd.lua 53-57
+const AddMember = luaFunction('AddMember', (inst: HerdInstance, member: HerdMemberEntity): void => {
+  if (inst.components.mood !== undefined) {
+    member.PushEvent(inst.components.mood.IsInMood() ? 'entermood' : 'leavemood');
+  }
+});
+
+// Not ported (beefaloherd.lua 59-96): SpawnableParent, CanSpawn and OnSpawned, of the periodicspawner of babybeefalo.
+
+// beefaloherd.lua 98-100
+const OnInit = luaFunction('OnInit', (inst: HerdInstance): void => {
+  inst.components.mood!.ValidateMood();
+});
+
+/** beefaloherd.lua fn: the herd of beefalo, in the mood for the mating season. */
 function beefaloherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance {
   const inst = new HerdInstance(BEEFALOHERD_ID, world, position);
   const { herd } = inst.components;
@@ -69,6 +107,19 @@ function beefaloherd(world: HerdWorld, position: ReadonlyVector3): HerdInstance 
   herd.SetGatherRange(BEEFALOHERD_RANGE);
   herd.SetUpdateRange(20);
   herd.SetOnEmptyFn(() => inst.remove());
+  herd.SetAddMemberFn((_, member) => AddMember(inst, member));
+
+  const { length, wait, enabled } = BEEFALO_CONFIG.matingSeason;
+  const mood = addComponent(inst, 'mood', Mood, { secondsUntilNextDay: now => world.secondsUntilNextDay(now) });
+  // TUNING.BEEFALO_MATING_ALWAYS is false.
+  mood.SetMoodTimeInDays(length, wait, false, length, wait, enabled);
+  mood.SetMoodSeason('spring');
+  mood.SetInMoodFn(() => InMood(inst));
+  mood.SetLeaveMoodFn(() => LeaveMood(inst));
+  mood.CheckForMoodChange();
+  inst.DoTaskInTime(0, () => OnInit(inst));
+
+  // Not ported (Lua 132-142): the periodicspawner of babybeefalo, and the YOTC carrat.
   return inst;
 }
 

@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { clipCatalog } from './clip-scan.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const archive = 'anim/chester.zip';
 const tuning = [
@@ -54,6 +55,20 @@ const event = (event, data) => ({ event, ...(data && { data }) });
 
 const profile = {
   file: 'prefabs/chester.lua',
+  scenes: standardScenes('chester', {
+    chains: ['combat', 'ignite'],
+    prefabFiles: ['prefabs/chester.lua'],
+    animations: { chester: ['chester.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/follow',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/leash',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'components/sleeper'],
   prefabFiles: ['prefabs/chesterlight.lua'],
   brainConstants: ['MIN_FOLLOW_DIST', 'TARGET_FOLLOW_DIST', 'MAX_FOLLOW_DIST', 'MAX_WANDER_DIST'],

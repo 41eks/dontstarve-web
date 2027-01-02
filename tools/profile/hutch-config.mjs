@@ -12,6 +12,7 @@ import {
 } from './config-helpers.mjs';
 import { clipCatalog } from './clip-scan.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const archive = 'anim/hutch.zip';
 const lightArchive = 'anim/hutch_lightfx_base.zip';
@@ -72,6 +73,20 @@ const loadForm = form => [
 ];
 const profile = {
   file: 'prefabs/hutch.lua',
+  scenes: standardScenes('hutch', {
+    chains: ['combat', 'ignite'],
+    prefabFiles: ['prefabs/hutch.lua', 'prefabs/lavae_move_fx.lua', 'prefabs/impact.lua'],
+    animations: { hutch: ['hutch.zip'], hutch_lightfx_base: ['hutch_lightfx_base.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/follow',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/leash',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'components/sleeper'],
   prefabFiles: ['prefabs/lavae_move_fx.lua'],
   prefabConstants: ['WAKE_TO_FOLLOW_DISTANCE', 'SLEEP_NEAR_LEADER_DISTANCE'],

@@ -60,8 +60,10 @@ export interface AnimStateJson {
   readonly symbolLightOverrides: ReadonlyMap<number, number>;
   /** AnimState:SetSymbolMultColour: independent RGBA multipliers on individual symbols. */
   readonly symbolMultColours: ReadonlyMap<number, NonNullable<ResolvedSprite['multColour']>>;
-  /** SetBloomEffectHandle, approximated by a halo drawn behind each listed symbol. */
+  /** SetSymbolBloom, approximated by a halo drawn behind each listed symbol. */
   readonly blooms: ReadonlySet<number>;
+  /** SetBloomEffectHandle on the whole entity: the lighting pipeline's bloom pass adds its blurred colour. */
+  readonly bloom?: true;
   readonly exchanges?: readonly SymbolExchangeJson[];
   readonly attachments: readonly AnimationAttachment[];
 }
@@ -167,6 +169,7 @@ export function mergeAnimStates<Override, Build>(
     symbolLightOverrides,
     symbolMultColours,
     blooms,
+    ...(states.some(state => state.bloom) ? { bloom: true as const } : {}),
     exchanges,
     attachments,
   };
@@ -420,7 +423,19 @@ export class AnimState {
     }));
   }
 
-  /** SetBloomEffectHandle on the symbol's art. */
+  /** AnimState:SetBloomEffectHandle(shader): every bloom the source sets is "shaders/anim.ksh", so none is named. */
+  SetBloomEffectHandle(): void {
+    if (!this.state.value.bloom) {
+      this.update(() => ({ bloom: true }));
+    }
+  }
+  /** AnimState:ClearBloomEffectHandle(). */
+  ClearBloomEffectHandle(): void {
+    if (this.state.value.bloom) {
+      this.update(() => ({ bloom: undefined }));
+    }
+  }
+  /** AnimState:SetSymbolBloom(symbol). */
   SetSymbolBloom(symbol: string): void {
     this.update(({ blooms }) => ({ blooms: withAdded(blooms, smallHash(symbol)) }));
   }

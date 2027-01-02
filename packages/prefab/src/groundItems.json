@@ -5711,6 +5711,60 @@
         "size": "med"
       }
     },
+    "winona_battery_low_item": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/winona_battery_low.lua",
+      "name": "薇诺娜的发电机",
+      "icon": "winona_battery_low_item.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "winona_battery_low.zip",
+      "buildArchives": [
+        "winona_battery_low.zip"
+      ],
+      "bank": "winona_battery_low",
+      "animation": "idle_ground",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "winonabattery_low_item_fancy": "dynamic/winonabattery_low_fancy.zip",
+        "winonabattery_low_item_spike": "dynamic/winonabattery_low_spike.zip"
+      },
+      "floater": {
+        "size": "large",
+        "verticalOffset": 0.4,
+        "scale": [
+          0.6,
+          0.95,
+          1.0
+        ]
+      }
+    },
+    "winona_spotlight_item": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/winona_spotlight.lua",
+      "name": "薇诺娜的聚光灯",
+      "icon": "winona_spotlight_item.tex",
+      "atlas": "images/inventoryimages4.xml",
+      "animationArchive": "winona_spotlight.zip",
+      "buildArchives": [
+        "winona_spotlight.zip"
+      ],
+      "bank": "winona_spotlight",
+      "animation": "idle_ground",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "winona_spotlight_item_fancy": "dynamic/winona_spotlight_fancy.zip",
+        "winona_spotlight_item_spike": "dynamic/winona_spotlight_spike.zip"
+      },
+      "floater": {
+        "size": "large",
+        "verticalOffset": 0.5,
+        "scale": [
+          0.65,
+          1.05,
+          1.0
+        ]
+      }
+    },
     "fruitflyfruit": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/fruitfly.lua",
       "name": "友好果蝇果",
@@ -6455,6 +6509,38 @@
         "ruins_bat_heavy": "dynamic/ruins_bat_heavy.zip"
       },
       "sinks": true
+    },
+    "nightstick": {
+      "source": "databundles/scripts_unpacked/scripts/prefabs/nightstick.lua",
+      "name": "晨星锤",
+      "icon": "nightstick.tex",
+      "atlas": "images/inventoryimages.xml",
+      "animationArchive": "nightstick.zip",
+      "buildArchives": [
+        "nightstick.zip",
+        "swap_nightstick.zip"
+      ],
+      "bank": "nightstick",
+      "animation": "idle",
+      "loop": false,
+      "symbolOverrides": {},
+      "skinArchives": {
+        "nightstick_swamp": "dynamic/nightstick_swamp.zip"
+      },
+      "floater": {
+        "size": "med",
+        "verticalOffset": 0.05,
+        "scale": [
+          1.1,
+          0.4,
+          1.1
+        ],
+        "bankSwap": {
+          "floatIndex": -19.0,
+          "build": "swap_nightstick",
+          "symbol": "swap_nightstick"
+        }
+      }
     },
     "reskin_tool": {
       "source": "databundles/scripts_unpacked/scripts/prefabs/reskin_tool.lua",
@@ -14430,6 +14516,12 @@
       "icon": "multitool_axe_pickaxe_pickaxeaxe.tex",
       "atlas": "images/inventoryimages2.xml"
     },
+    "nightstick_swamp": {
+      "itemId": "nightstick",
+      "name": "原始晨星锤",
+      "icon": "nightstick_swamp.tex",
+      "atlas": "images/inventoryimages2.xml"
+    },
     "nightsword_cotl": {
       "itemId": "nightsword",
       "name": "咩咩之刃",
@@ -15022,6 +15114,30 @@
       "itemId": "wateringcan",
       "name": "家纺浇水壶",
       "icon": "wateringcan_rustic.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winona_spotlight_item_fancy": {
+      "itemId": "winona_spotlight_item",
+      "name": "绚丽聚光灯",
+      "icon": "winona_spotlight_item_fancy.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winona_spotlight_item_spike": {
+      "itemId": "winona_spotlight_item",
+      "name": "锯齿聚光灯",
+      "icon": "winona_spotlight_item_spike.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winonabattery_low_item_fancy": {
+      "itemId": "winona_battery_low_item",
+      "name": "文雅发电机",
+      "icon": "winonabattery_low_item_fancy.tex",
+      "atlas": "images/inventoryimages4.xml"
+    },
+    "winonabattery_low_item_spike": {
+      "itemId": "winona_battery_low_item",
+      "name": "锯齿发电机",
+      "icon": "winonabattery_low_item_spike.tex",
       "atlas": "images/inventoryimages4.xml"
     }
   },

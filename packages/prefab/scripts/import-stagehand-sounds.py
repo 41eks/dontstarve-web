@@ -31,11 +31,31 @@ EVENTS_BY_PREFAB = {
     # mushroom_light.lua sounds_1 and sounds_2.
     'mushroom_light': (('dontstarve', tuple(f'common/together/mushroom_lamp/{event}' for event in (
         'lantern_1_on', 'craft_1', 'lantern_2_on', 'change_colour', 'craft_2'))),),
-    # SGdeer.lua and deer.lua's hurt sound; the chain and bell sounds belong to the gemmed deer. common/deathpoof and the
-    # freeze sounds are common ones.
+    # SGdeer.lua, deer.lua's hurt sound, and the chains of the gemmed deer, whose bells ring at the Winter's Feast alone.
+    # common/deathpoof and the freeze sounds are common ones.
     'deer': (('dontstarve', tuple(f'creatures/together/deer/{event}' for event in (
         'footstep', 'footstep_run', 'curious', 'eat', 'hit', 'huff', 'scratch', 'grrr', 'swish', 'taunt', 'bodyfall',
-        'bodyfall_2'))),),
+        'bodyfall_2', 'chain', 'chain_idle'))),),
+    # firesuppressor.lua and SGfiresuppressor.lua; fx.lua splash_snow_fx plays the impact of its snowball.
+    'firesuppressor': (('dontstarve_DLC001', ('common/machine_fuel', *(f'common/firesupressor_{event}' for event in (
+        'on', 'off', 'idle', 'chuff', 'warningbell', 'spin', 'shoot', 'craft', 'impact')))),),
+    # nightstick.lua: its loop while it is held.
+    'nightstick': (('dontstarve_DLC001', ('common/morningstar',)),),
+    # winona_spotlight.lua, winona_battery_low.lua and SGwilson.lua's dismantling; the hit is the catapult's.
+    'winona_spotlight': (
+        ('dontstarve', ('common/together/catapult/hit', *(f'common/together/spot_light/{event}' for event in (
+            'electricity', 'on', 'on_hum_LP', 'place', 'destroy')))),
+        ('meta4', ('winona_spotlight/collapse', 'winona_spotlight/deploy')),
+    ),
+    'winona_battery_low': (
+        ('dontstarve', tuple(f'common/together/battery/{event}' for event in ('place', 'up', 'down', 'on_LP'))),
+        ('meta4', ('winona_battery/nightmarefuel_powered', 'winona_battery/battery_low_collapse',
+                   'winona_battery/battery_low_deploy',
+                   *(f'winona_battery/battery_level_{level}_f19' for level in range(1, 7)))),
+    ),
+    # deer_fx.lua: the loops of the circles, of the ice circle's steam and of the charges.
+    'deer_fx': (('dontstarve', tuple(f'creatures/together/deer/fx/{event}' for event in (
+        'ice_circle_LP', 'fire_circle_LP', 'steam_LP', 'charge_LP'))),),
     # klaus_sack.lua onuseklauskey: the true key opens the lock, a wrong one rattles the chain.
     'klaus_sack': (('dontstarve', (
         'creatures/together/klaus/chain_foley', 'creatures/together/klaus/lock_break',
@@ -64,8 +84,8 @@ EVENTS_BY_PREFAB = {
     # walls.lua buildsound and onhit.
     'walls': (('dontstarve', tuple(f'common/{event}_{material}' for event in ('place_structure', 'destroy')
                                    for material in ('stone', 'straw', 'wood'))),),
-    # statueruins.lua and atrium_statue.lua DoFx.
-    'statueruins': (('dontstarve', ('common/ghost_spawn',)),),
+    # statueruins.lua and atrium_statue.lua DoFx, and the small statues' hum.
+    'statueruins': (('dontstarve', ('common/ghost_spawn', 'common/floating_statue_hum')),),
     # nightmarelight.lua and nightmarefissure.lua.
     'nightmarelight': (('dontstarve', tuple(
         f'cave/nightmare_{event}' for event in (
@@ -131,6 +151,11 @@ EVENTS_BY_PREFAB = {
     # SGlavae.lua: the lavae's own sounds; its freeze sounds are common ones.
     'lavae': (('dontstarve', tuple(f'creatures/together/lavae/{event}' for event in (
         'jump', 'attack', 'land', 'taunt', 'move', 'sizzle_snow', 'death', 'frozen', 'shatter', 'sleep'))),),
+    # lightninggoat.lua and SGlightninggoat.lua: creatures/lightninggoat, of lightninggoat.fsb, and headbutt of stuff.fsb.
+    'lightninggoat': (('dontstarve_DLC001', tuple(
+        f'creatures/lightninggoat/{event}' for event in (
+            'bleet', 'jump', 'chew', 'death', 'headbutt', 'hoof', 'hurt', 'jacobshorn', 'shocked_bleet',
+            'shocked_electric', 'sleep', 'taunt'))),),
     # dragonfly.lua and SGdragonfly.lua: dontstarve_DLC001.fev creatures/dragonfly, of dragonfly.fsb.
     'dragonfly': (('dontstarve_DLC001', tuple(f'creatures/dragonfly/{event}' for event in (
         'angry', 'blink', 'buttstomp', 'buttstomp_voice', 'death', 'firedup', 'fly', 'hurt', 'land', 'punchimpact',
@@ -147,6 +172,15 @@ EVENTS_BY_PREFAB = {
     # knight.lua kind ('') sound paths, played by SGknight.lua.
     'knight': (('dontstarve', tuple(f'creatures/knight/{event}' for event in (
         'idle', 'voice', 'pawground', 'hurt', 'attack', 'land', 'bounce', 'liedown', 'sleep', 'death'))),),
+    # The nightmare postinits' sound paths: knight.lua kind '_nightmare' for SGknight.lua's events, soundpath for those of
+    # SGrook.lua and SGbishop.lua, and the effortsound of the two.
+    'nightmare_clockwork': (('dontstarve', (
+        *(f'creatures/knight_nightmare/{event}' for event in (
+            'idle', 'voice', 'pawground', 'hurt', 'attack', 'land', 'bounce', 'liedown', 'sleep', 'death')),
+        *(f'creatures/rook_nightmare/{event}' for event in (
+            'idle', 'pawground', 'charge_LP', 'explo', 'voice', 'bounce', 'land', 'hurt', 'liedown', 'sleep', 'rattle')),
+        *(f'creatures/bishop_nightmare/{event}' for event in (
+            'idle', 'voice', 'hurt', 'charge', 'shoot', 'land', 'liedown', 'bounce', 'sleep', 'death', 'rattle')))),),
     # hound.lua sounds, sounds_mutated, DoFireExplosion and DoIceExplosion, SGhound.lua's chewing loop and
     # swimming splash.
     'hound': (

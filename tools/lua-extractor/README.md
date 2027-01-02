@@ -1311,7 +1311,7 @@ node --test tools/lua-extractor/*.test.mjs tools/profile/*.test.mjs tools/lua-ty
 - An entity with `grouptargeter: ['player']` has the original `grouptargeter.lua` tracking those entities (listed before
   it) and answers `IsNear`. `{ targetEvent: ['player', 'death'] }` pushes an event on a replay entity, which reaches the
   listeners the recorded entity put on it. `{ instanceCall: 'LockTargetFn', args: ['player'] }` passes arguments, replay
-  entities by ID. An entity with `burning` records `burnable:Ignite`. `replicaHealth: true` records
+  entities by ID and `{ vector: [x, y, z] }` as a `Vector3`. An entity with `burning` records `burnable:Ignite`. `replicaHealth: true` records
   `replica.health:SetIsDead` (lavae.lua and SGlavae.lua). `oldTarget: true` with `combat` makes `SetTarget` pass
   `oldtarget` in `newcombattarget` and ignore the target it already has, as combat.lua does; without it the event names
   only the new target.
@@ -1412,21 +1412,61 @@ share. A scene declares:
 - `modules`: the top-level Lua modules, in `main.lua`'s order; `prefabFiles`: the files whose prefabs it spawns, with
   the `*_classified` ones the replicas need.
 - `animations`: the archives of each bank, read from the DST installation around `DST_LUA_ROOT` (`data/anim`), for the
-  length of its clips.
+  length of its clips. The CI runner has only the scripts: its tests skip recording the scenes again, so run them where
+  the game is installed.
 - `entities`: `{ id, prefab, position }`, or without a `prefab` a plain fighter with the original health and combat
   (`health`, `damage`, `radius`, `tags`, `player`, `inventory`), the original components `components` names, and
+  `userid`, for a player in `AllPlayers` whom a follower can remember and whose body stays when it dies, and
   `skills`: the ones a stand-in `skilltreeupdater:IsActivated` says are on, as no skill tree runs.
   What a skill's `onactivate` adds is given by hand: `damageBonus` (`damagetypebonus` by tag) and `planarDamage`.
 - `steps`: `advance` (ticks), `give: [item, taker, giver]` (`trader:AcceptGift`), `equip: [item, wearer]`,
   `unequip: [wearer, slot]`, `attack: [attacker, target]` (`combat:DoAttack`), `hit: [target, attacker, damage]`
-  (`combat:GetAttacked`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
+  (`combat:GetAttacked`), `ignite: [id, source]` (`burnable:Ignite`), `target` (`combat:SetTarget`, which must accept it), `engage` (`combat:EngageTarget`, past
   `ShouldAggro`), `moveTo: [id, x, y, z]`, `armorCondition: [item, condition]` and `module: [module, owner, charge]`
   (`upgrademoduleowner:PushModule`, once charged), `carry: [item, holder]` (`inventory:GiveItem`),
+  `store: [item, container]` (`container:GiveItem`),
   `cast: [book, caster, spell, x, z]` (the spell by its place on the wheel, `aoespell:CanCast`, then `CastSpell`) and
   `timeLeft: [id, timer, seconds]`, `throw: [item, thrower, x, z]` (`complexprojectile:Launch`),
-  `call: [id, method, entity]` (a method the prefab puts on its inst), `stackSize: [item, size]` and
-  `face: [id, degrees]`, `read: [book, reader]` and `stopChannel: id`. A step may name a spawned entity.
-- `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
+  `call: [id, method, entity]` (a method the prefab puts on its inst), `enlist: [commander, soldier]`
+  (`commander:AddSoldier`), `push: [id, event]` (an event without data), `remove: id` (`Remove`), `stackSize: [item, size]` and
+  `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
+  `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
+  ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
+  (`trap:Harvest`), `deploy: [item, deployer, x, z, id]` (`deployable:Deploy`, which must place an entity then named `id`, or
+  must refuse if no `id` is given), `skills: [id, event, skill, ...]` (the skills on from here, and the event
+  `skilltree_<character>.lua` pushes on `TheWorld`), `season: name` (of a world with a `clock`), `save: id` (records
+  `GetPersistData`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
+  it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
+- `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
+  `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
+  `isfullmoon`. Without it the world state never changes. The light of a place stays that of day either way, unless
+  `light` says otherwise.
+- `light`: how light it is everywhere, 1 if not given. A spider cowers in the light at night, so its scenes take 0.
+  Given, it is also what `TheWorld.components.ambientlighting:GetVisualAmbientValue()` answers, as the moon fissure asks.
+  A `Light` answers `GetRadius`, `GetIntensity` and `GetFalloff` with what was last set, and 0 before that.
+- `ocean`: open ocean instead of the field, without a shore. The original `components/map.lua` tells which platform a
+  point is on, and `walkableplatformmanager` who stands on it; the steps `health: [id, health]` and
+  `leak: [boat, size, x, z]` damage a boat. A player on it needs the component `walkableplatformplayer`.
+- `cave`: a world with the tag `cave`, one room without tags, and the original `quaker`; the step
+  `caveIn: [prefab, x, z, density]` lets one thing fall on a place (`ms_miniquake`; a density of 0 keeps it, none leaves
+  it to chance) and `quake: [seconds, debris per second]` starts a whole quake around the players (`ms_forcequake`).
+- `season`: the season of a world without `clock`, autumn if not given.
+- `gravity`: the pull on what has a mass, in units per second squared. What falls stops where it lands, without a
+  bounce or a roll. The engine's own value is in no source: the cave scenes take 40, by which a fall from 35 lasts the less
+  than 1.5 s that `quaker.lua` counts as the first bounce. Compare what is hit, not the tick of the landing.
+- `worldEvents`: the events pushed on `TheWorld` to record, as `ms_sendlightningstrike`, whose weather is not there.
+- `nightmare: { phase }`: a cave under the original `nightmareclock` and `worldstate`, from the start of a phase (the calm
+  by default). Each change is an operation of kind `world`, and each state keeps the `world`'s `nightmarephase`. A room
+  tagged `Nightmare` reaches to x = 50, and one without the tag lies beyond. Players are in `AllPlayers`, the loops under a
+  name play until killed (`SoundEmitter:KillSound` is recorded when it stops one), and no seasonal event is on. Steps:
+  `nextNightmare: true`, `setNightmare: phase`, `lockNightmare: phase` (false lets go), `forceNightmare: [id, seconds]` (the
+  shadow trap's `ms_forcenightmarestate`), `sleep: id` and `wake: id` (out of the reach of every player and back),
+  `work: [id, worker, work]` and `inspect: [id, viewer]`, whose status is recorded.
+- `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
+- `fields`: by prefab, paths of what the state after each step keeps of the entity, as `_target` or
+  `_lightinst.Light.IsEnabled`; a name that is a method is called. `frames`: `AnimState:SetFrame` skips into the clip.
+  `offsets`: a child stands where its own position puts it beside its parent, instead of on it.
+- `calls`: the component methods to record by component (`returns`: with what they return), `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
@@ -1434,12 +1474,12 @@ condition, target and state of every declared entity after each step. A spawned 
 
 The game walks a table keyed by strings or entities in the order of their hashes; a scene walks it in key order (entities
 by GUID, tasks and other instances in the order they were made), so that a recording repeats; keys it cannot order stop
-it. Nothing collides, and a hit given by a step runs before its tick's update, not
+it. Nothing collides, and without `gravity` nothing falls: what is flung up, as the loot of a building is, never lands. A hit given by a step runs before its tick's update, not
 within it. The scenes do not count towards `--unexecuted`, unless the profile has no scenarios.
 
 A profile of a prefab without a TypeScript port may leave out `config` and `signatures`: only its snapshot is written, no
 `*.schema.ts`, and its functions are scaffolded with `--scene <prefab> --scaffold '<file>.lua#<name>'`. These profiles
-have none; in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
+have none (`cavein_boulder` was ported without a profile); in their scenes a plain player with the tags and components asked for stands in for `player_common.lua`:
 
 | Profile | Scene | Records |
 | --- | --- | --- |
@@ -1460,6 +1500,92 @@ have none; in their scenes a plain player with the tags and components asked for
 | `willow_ember` | `flame-pigmen` | the lunar flame of `willow_allegiance_lunar_fire`: 20 and 30 planar damage every 11 ticks for 5 s, over pigmen |
 | | `flame-bags` | the flame over `punchingbag`, `punchingbag_lunar` and `punchingbag_shadow` |
 | | `flame-interrupted` | the channel stopped after 1 s, and the cooldown of 13 s |
+| `firesuppressor` | `suppressor-smolder` | the Ice Flingomatic shooting a pot that only smolders, again each time a dwarf star has heated it anew |
+| | `suppressor-fire` | a burning pot put out by one snowball once the machine is in range, before it burns down |
+| | `suppressor-freezes` | the snowball that puts the pot out also adds 2 coldness within 4: the pigman beside it freezes, thaws 10 s later and is free after 20; the hound of fire (resistance 4) does not freeze, the player is not chilled, a pigman 8 away is out of reach |
+| | `suppressor-burning-creature` | a pigman lit by a fire staff is the target itself: one snowball puts it out and freezes it |
+| | `suppressor-emergency` | switched off, it warns at the first pot burnt down, and at the second, with a third on fire, switches itself on, puts it out, and off again 30 s after the shot; a pot 20 away does not count |
+| | `suppressor-fuel` | out of fuel it leaves a fire alone and watches nothing; nitre switches it on again |
+| | `suppressor-asleep` | asleep, it puts a fire out 1 to 2 s after it found it, without a snowball |
+| | `suppressor-plants` | a snowball for the grass that can wither, protected for 60 s, and one for the withered grass, which grows again; the grass out of its range is left alone |
+| `winona_spotlight` | `spotlight-night` | Winona's spotlight on a generator finds the player at nightfall, turns after them no nearer than 5.4, goes out when they are out of reach and by day; one without a generator stays dark |
+| | `spotlight-players` | two spotlights light a player each, share one while the other is out of reach, and leave the dead for the living |
+| | `spotlight-power` | the generator runs dry, is fuelled with nitre and is hammered down: out, on again, and without its wire; a second generator is out of the circuit's range |
+| | `spotlight-asleep` | asleep it is unlit and at a load of 0.05; awake it searches again |
+| | `spotlight-skills` | only Winona unfolds it; with her skills it warms whoever it lights, in winter but not in summer, and is wider; it loses and regains them as she does |
+| | `spotlight-taken-down` | folded while wired and not, hit, and hammered into its loot, with what it saves |
+| | `spotlight-load` | what a save restores: shining for the power it had, turned but dark, burnt and destroyed |
+| `winona_battery_low` | `battery-built` | a generator just built is wired and burns fuel only once it has unfolded; one without fuel stays off |
+| | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
+| | `battery-folded` | folded up, a generator keeps its fuel and takes more; only a handyperson unfolds it, with what it had, empty or with the nightmare fuel a save left in it |
+| | `battery-charges` | a morning star draws what it lacks or what is left, a plain `batteryuser` (WX-78) a whole charge as long as the bars look like one |
+| `lightninggoat` | `goat-struck` | the morning star charges a Volt Goat, which answers with electric blows (37.5); a plain blow only angers it (25) |
+| | `goat-retaliates` | charged, each melee blow comes back at once: 37.5, 62.5 if wet, nothing in a raincoat |
+| | `goat-herd` | of the goats within 20 only the charged one joins the fight |
+| | `goat-hunts` | charged it goes for a player within 8 rather than a wall, and leaves a wall for one who comes; uncharged it runs |
+| | `goat-discharges` | three new days take the charge; one struck twice watches the days twice and loses two a day; the save before and after |
+| | `goat-hunted` | `spawnedforhunt` calls `ms_sendlightningstrike` at the goat |
+| `nightstick` | `star-held` | a morning star taken in the hand burns its fuel and lights its wearer; out of the hand, dropped or in a pocket it does neither; taken up again, used, turning it on costs half a second of fuel |
+| | `star-strikes` | electric hits: 43.35 on the dry, 72.25 on the wet, 28.9 and the other sparks on one in a raincoat, and a pigman electrocuted |
+| | `star-runs-out` | used up in the hand it leaves it, is gone, and its wearer hears `itemranout` |
+| | `star-emptied` | used up on the ground it is gone without one |
+| `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
+| `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
+| `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
+| | `moon-day` | read by day: Wickerbottom's line and the filled moon dial, but `isfullmoon` and the werepig only once night falls |
+
+| `cavein_boulder` | `quake-rocks` | a rock falling on a pigman, 20 damage, and one on a pot, unharmed; a third breaks the rock it lands on, then itself |
+| | `quake-boulder` | the boulder within 2: 30 damage to a pigman, a pot destroyed with its contents dropped, meat launched; it stays, and a pot 5 away is whole |
+| | `quake-pillar` | a whole quake: `idle_quake` of the support pillar as the first debris is due, and no debris within 40 of it |
+
+The nightmare cycle of the ruins (`tools/profile/nightmare-scenes.mjs`). `fissure` and `monkey` have a port and scenarios
+of their own, the other four only scenes:
+
+| Profile | Scene | Records |
+| --- | --- | --- |
+| `fissure`, `nightmarelight` | `nightmare-cycle` | the four phases, each shown up to 2 s after the clock's, with light, loops and spawner; the creature of the wild phase dies within 60 s of dawn, without loot |
+| | `nightmare-cut-short` | from wild straight to calm: the spawner kills what is outside, in the middle of a fight |
+| | `nightmare-asleep` | asleep, a pending change is shown at once, as are later ones, and the creature waits for the waking |
+| `ruins_statue_mage` | `nightmare-cycle` | a whole and a half mined statue: `_night` clips, bloom, light and the transition in and out of the wild phase |
+| | `nightmare-mined` | six statues mined out in the wild phase, of which two let a creature out, and six at dawn, of which none does |
+| `atrium_statue` | `nightmare-cycle` | the `_night` clips, with the transition awake and without it asleep |
+| `nightmare_timepiece` | `nightmare-clock` | the clock running by itself from warn to calm; clip, inventory image and all statuses but `DAWN` and `NOMAGIC` |
+| | `nightmare-locked` | `ms_locknightmarephase`: the wild phase held against time, `next` and `set`, then dawn |
+| `monkey` | `nightmare-rooms` | turned by the wild phase in the ruins, or on walking into them; back with the calm, not on leaving |
+| | `nightmare-forced` | forced for 2 s and back in the calm; forced for 6 s and kept by the wild phase, with its loot |
+
+`packages/prefab/tests/nightmareScenes.test.ts` replays them on the ported prefabs, step by step: clips, sounds, light,
+spawner, what is spawned, and the monkey's look, loot and multipliers. What the scenes draw (which creature, which gem, how
+long a phase takes to show) is not compared.
+
+No scene runs the `shadowthrallmanager` (the `controlled` fissure is in the scenarios of `fissure`), the grotto war, the
+Ancient Gateway and Charlie's cutscene, which only lock or set the phase, or `ambientsound` and `playervision`, which belong
+to the client.
+
+`cookpot` has a port and scenarios of its own; its scenes add what several buildings do to each other:
+
+| Scene | Records |
+| --- | --- |
+| `bomb-buildings` | a pumpkin bomb as the hammer: the full chain of `workable:WorkedBy` over a filled pot and an icebox, and an icebox out of its 3.5. All 4 work come at once, so no hit leaves a building standing, and the worker is the bomb |
+| `star-burns` | a dwarf star heats one pot until it smolders and burns, its fire lights the next, a third stays out of reach; both burnt pots are then blown up |
+
+`chessjunk1` has scenarios too; its scenes meet the original nightmare clockworks:
+
+| Scene | Records |
+| --- | --- |
+| `hammer-scion-1`, `-2`, `-3` | the last blow with the 10% roll won (seeds 33, 35, 33): lightning, `maxwell_smoke`, and a nightmare knight, rook or bishop that targets the hammerer |
+| `repair-doer` | the third gears, and 0.7 s later a bishop that follows its repairer, 6 away, and not the player 3 away |
+| `repair-doer-dead` | the repairer dead by then: the rook follows the nearest player alive within 20 |
+| `repair-remembered` | nobody within 20: `RememberLeaderDetails`, and the rook follows its repairer once they live again |
+
+The three nightmare clockworks (`nightmare-clockwork-profile.mjs`) share one of their own:
+
+| Scene | Records |
+| --- | --- |
+| `firestaff-burns` | a player lights it with a fire staff: it burns for 8 s (the rook 10 s) and survives, its kin 3 away goes for the player, the one 80 away does nothing. `acceptsheat` is false on creatures, so the dwarf star of `standard-fire` cannot light it |
+
+Buildings need `tiledefs` and `recipes` (`defineBuildingScene` in `cookpot-scenes.mjs` adds them): `cooking.lua` reads the
+tiles fish live in, and a building drops half of its recipe.
 
 `--scene <profile>` marks in a scaffold what no scene of that profile ran, for any Lua file the scenes ran a function of:
 
@@ -1474,6 +1600,70 @@ file has each mark where the code stands; one of a single function lists them in
 `sceneCoverage` keeps the lines run and the functions entered of each file, over all scenes. Its `sceneClips` keeps the
 frames and rate of the clips by bank, which are read where there are only the scripts and no animation archives, as in CI. The Lua must be the file
 recorded; `--scene` takes no `--prefab`, whose marks come from its scenarios and replays.
+
+### Standard scenes
+
+Some chains reach any prefab with the right components. `tools/profile/standard-scenes.mjs` picks them by what the prefab
+puts on its inst, not by judgement:
+
+| Chain | Applies to | The scene |
+| --- | --- | --- |
+| `blast` | a `workable` that is chopped, dug, hammered or mined | `standard-blast`: a pumpkin bomb 1 away, and a second one of the prefab out of its reach |
+| `combat` | `combat` with `health` | `standard-combat`: a player strikes it and 3 s later kills it; a second one stands near enough to come to its aid, a third out of reach |
+| `fire` | `burnable` with `propagator` | `standard-fire`: a dwarf star burns it down, then a bomb takes the ruin; a second one is out of reach. What the star lights and puts itself out, as `stagehand`, has met it too. Not asked of a `cooker`: a campfire is itself the fire, and never burnt |
+| `freeze` | `freezable`, without the tag `deergemresistance` | `standard-freeze`: the ice circle of Klaus's blue deer freezes two of the prefab whatever their resistance; a blow breaks the ice of one, the other thaws, and a third is out of reach |
+| `hiredCombat` | `trader`, `follower` and `combat`, except what is ridden | `standard-hired-combat`: hired with a gift, it kills what struck its leader, then what its leader targets; struck by its leader, it leaves and turns on them, and the one not hired joins only then |
+| `hiredWork` | the same, with `ACTIONS.CHOP` in its stategraph | `standard-hired-work`: hired with a gift, it starts to chop when its leader does, fells two trees by itself, and leaves the third standing to follow the leader away |
+| `ignite` | `burnable` with `health`, without the tag `deergemresistance` | `standard-ignite`: the fire circle of Klaus's red deer lights it after a second, and it burns until the fire is out; a second one is out of reach |
+| `sinking` | `inventoryitem`, or the tag `structure`, and not `flying`, `ignorewalkableplatforms` or `ignorewalkableplatformdrowning`, which a sinking boat leaves alone | `standard-sinking`: aboard a boat that leaks to its last health |
+
+`scenes: standardScenes(prefab, { chains, contents, settle, ...options })` builds them; `contents` are the items it holds
+and `settle` the ticks its init tasks take; the hired chains need `gift`, the item that wins it over, and take `leaderTags`, for a
+player it follows only with a tag (Webber's, for `spider`), `nearAt`, for a gift that wins over those around too, and `fight`,
+the ticks each of the two fights lasts. `seed` (42) is another draw for what strikes by chance, as the moon spider's spikes do.
+`prepare` are steps before the bomb of `blast`, for what cannot be worked from the start: the glass of a hot spring, the nitre of a cave pond, the
+dreadstone of a fissure. `freeze` takes them before the circle freezes: the shadow tentacle is `invisible` until it has a target. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
+entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
+the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it.
+A creature takes no heat, and walks away from the star of `fire`: `chains: ['setOnFire']` records `standard-set-on-fire` instead, where a
+player sets it on fire, one of its kind stands in the fire's reach and another out of it. `sinkFor` (240) are the ticks of `sinking` after the leak:
+with 400, one that can drown has been washed ashore. `burnFor` (360) are the ticks of `ignite` after the circle.
+`playerAt` is where the player of `freeze` stands, for a tentacle that comes out of the ground at it. A scene's player has an `age` of 0 days.
+`attackerTags` are more tags of the player of `combat`: only one that is `crazy` can strike a shadow creature, and not while it appears, hence their `settle`.
+`attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
+runs from the closest of them, as the grass gekko's, or a creature that looks for its targets there, as the bee queen.
+What something in the scene spawns counts too, as `<prefab>#1`: a vine end without its lunar thrall plant withdraws at once, so
+`lunarthrall_plant_vine_end` has `vine-combat` and `vine-ignite`, where a plant sends one out. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+
+Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
+counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
+(without the latter for what has a minimum of health), `onburnt` or a death by the fire, `onsink`, `freeze` and then `unfreeze`,
+`onignite` and then `onburnt`, `onextinguish` or `death`; for the hired chains, after
+`startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. What burns alive may meet
+`fire` and `ignite` with one scene, as both see its `onburnt`. So a scene of its
+own counts too, as `cookpot`'s `bomb-buildings` does, and a fire that the bomb cut short does not. Two ways out:
+
+- `standardSceneReferences: { sinking: 'boat' }` in the profile names another whose scene has the chain: of this prefab,
+  or of one that shares all its callbacks.
+- `standard-scenes-exempt.json` lists what the profiles older than a chain lack: `freeze` and `ignite` were added on
+  2026-12-31, with every profile that lacked them then. Do not add to it. When a task ports or
+  changes one of them, record its scenes; the check fails until the entry is taken out.
+
+`packages/prefab/tests/standardScenes.test.ts` replays them on the ported prefabs: add a row for each scene recorded,
+unless the port lacks what the scene needs, as the `standard-sinking` of `cavein_boulder` and `potato_oversized` do: `submersible` leaves nothing under water yet. The three
+`driftwood` trees and `carpentry_station` have no port at all, nor have `frog`, `lightcrab` and `lunar_grazer`, whose
+scenes wait for it. `deerCircleScenes.test.ts`
+replays `standard-freeze` and `standard-ignite`, with each creature held where the scene puts it. A moon beast
+without a moonbase dies after 5 s, unless it burns; `moonpig` runs out of the circle of `ignite` before that lights it, and has
+`setOnFire` instead, which the same test replays. `combatScenes.test.ts`
+next to it does so for `standard-combat`, for `standard-hired-combat` and for the pigman's `standard-hired-work`.
+
+`tools/profile/spider-scenes.mjs` has what a spider does beside the standard scenes: it eats what lies on the ground and
+leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
+is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
+`spiderScenes.test.ts` replays them, the `standard-set-on-fire` of all eight, and the `standard-sinking` of all but
+`spider_water`, whose stategraph has no `sink`: it swims. It also replays that of the rabbit, the clockworks, the grass gekko, the fruit
+dragon, the monkey, the slurtles and the leif, which drown as the spiders do, and knocks those away that have the `knockback` states.
 
 ## Lua no scenario ran
 
@@ -1500,7 +1690,7 @@ The list shows up in three places:
 
 `pnpm fx:definitions` (`fx-definitions.mjs`, with `DST_LUA_ROOT` or `--source-root`) writes `packages/prefab/src/generated/fxDefinitions.ts` from DST's `scripts/fx.lua`, the table `prefabs/fx.lua` turns into one-shot effects; `--check` fails when the file is out of date. `world_fx.ts` spreads its `FX_LUA_PREFABS` into `FX_PREFABS`, whose own entries win, so `SpawnPrefab(id, ...)` takes those ids.
 
-An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate`, which copies a parent's rotation, is not applied. `bloom` has no renderer: those entries are generated and listed. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. `TurnFx(fx, rotation)` turns a faced entry's view.
+An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate`, which copies a parent's rotation, is not applied. `bloom` is `SetBloomEffectHandle`. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. `TurnFx(fx, rotation)` turns a faced entry's view.
 
 A scaffold spawns such an effect with the global `SpawnPrefab`. When the Lua only places it, the spawn is one expression with what it is then given: `SpawnPrefab("collapse_small", position)?.SetMaterial("wood")` or `SpawnPrefab(id, position)?.setScale(x, y, z)`, and the statements it takes are marked as ported. Otherwise the effect is a local like any other spawned entity. `SpawnPrefab(id).entity:SetParent(p.entity)` is `SpawnPrefab(id)!.entityParent = p`.
 
@@ -1613,6 +1803,40 @@ The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchive
 The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
 
 The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `ground` to their `equipment` row: the archive and swap archive, bank, idle clip, loop, tags and floater, from `held-item.mjs`'s `heldItemGround`. `groundItems.ts` applies every row that has one over the catalog's ground art, so the next recorded item needs only its profile's catalog row. Its module passes its schema to `recordedFloatingArt` for `bindItemWorld`'s floating art.
+
+
+### `lightninggoat`
+
+The scenarios charge, save, load and discharge it, and replay `SGlightninggoat` and `lightninggoatbrain` for one goat.
+`--unexecuted` lists `RetargetFn`, `KeepTargetFn`, `IsChargedGoat`, `OnAttacked` and `onspawnedforhunt`, which run in its
+scenes (`lightninggoat-scenes.mjs`). `standard-combat`, `standard-freeze` and `standard-ignite` are recorded, and the last
+stands for `fire`; `blast` and `sinking` do not apply. Nothing enters `taunt` in the game: its replay does. Lua 290-294 of
+`SGlightninggoat.lua` never runs, as `AddSleepStates` reads `starttimeline`, not `startsleeptimeline`. The salt lick
+(`AnchorToSaltlick`) and the corpse states are not reached: no scene has a salt lick or a rift.
+
+`lightninggoatReplay.test.ts` and `lightninggoatScenes.test.ts` in `packages/prefab/tests` hold the port to them. The
+raincoat is not ported: who wears it there wears an `eyebrellahat`, which insulates as well.
+
+```sh
+pnpm extract:lua --prefab lightninggoat --scaffold setcharged --state-drafts   # or any function of the schema
+pnpm extract:lua --scene lightninggoat --scaffold 'prefabs/lightninggoat.lua#OnAttacked' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'stategraphs/SGlightninggoat.lua#State:attack' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'brains/lightninggoatbrain.lua#LightningGoatBrain:OnStart' --state-drafts
+```
+
+### `nightstick`, `nightstickfire`
+
+The morning star is a held item (`held-item.mjs`) whose scenarios record the setters, the skinned and unskinned equip
+callbacks, the float and the mannequin. What `--unexecuted` lists runs in scenes: `onpocket`, `onremovefire`,
+`OnRemoveEntity`, `onfuelchange` and `onattack` in its own (`nightstick-scenes.mjs`), `CalcBatteryChargeMult` and
+`OnBatteryUsed` in `battery-charges` of `winona_battery_low`. Of the standard scenes `sinking` applies; it has no
+`workable`, `propagator` or `health`. `nightstickfire` is the light it puts on its wearer, a prefab without art.
+
+```bash
+pnpm extract:lua --prefab nightstick --scaffold onequip --state-drafts   # or any function of the schema
+pnpm extract:lua --prefab nightstickfire --scaffold fn --state-drafts
+pnpm extract:lua --scene nightstick --scaffold 'prefabs/nightstick.lua#onfuelchange' --state-drafts
+```
 
 
 ## Multitool axe-pickaxe
@@ -1910,6 +2134,66 @@ pnpm extract:lua --prefab sewing_mannequin --scaffold OnActivate
 The profile runs `prefabs/sewing_mannequin.lua` with `util.lua`, `prefabutil.lua` (`MakePlacer`) and `fonts.lua` (the talker's `TALKINGFONT`) loaded. It records the client and two MasterSim seeds; the first also records skins. The recorder accepts `DynamicShadow:SetSize`, `hauntable:SetHauntValue`, and the field-configured `talker`, `stageactor`, `inventory`, `trader` (`SetAbleToAcceptTest`), `activatable`, `colouradder` and `bloomer`. The two seeds draw different `MakeMediumPropagator` values, which the config checks against the `medium` preset's ranges before writing the preset.
 
 `sewing_mannequin.schema.ts` supplies the archive, bank and build, idle clip, four facings, hidden layers, tags, deploy radius, shadow size, minimap icon, talker settings, scrapbook fields, the component list, inventory `maxslots`, the trader's `deleteitemonaccept` / `acceptnontradable`, hammer work, `activatable.quickaction`, `savedrotation.dodelayedpostpassapply`, burn and haunt settings, the listened events, the skin `sewing_mannequin_an` and the clip table: `burnt`, `hit`, `idle`, `place`, `swap` in four facings and `placer` in eight, with nothing played outside the bank and no dynamic clips. `localContracts` types `has_any_equipment`, `CanSwap`, `become_inactive` and `fn`, which no registration records. No scenario runs a callback, so all 16 local functions are listed by `--unexecuted`. The CLI writes the archive, idle clip and skins into `animatedBuildings.sewing_mannequin` in `packages/prefab/src/definitions.json`.
+
+## Ice Flingomatic (`firesuppressor`, `snowball`)
+
+`firesuppressor` records its client and MasterSim constructors, its warning light (`firesuppressor_glow`) and its placer.
+`master` keeps stand-ins of the components and runs each callback by itself, `master-skinned` the fuel meter of a skin, and
+`master-graph` replays `SGfiresuppressor` through all its states with the original `machine`, `fueled`, `firedetector` and
+`workable`. `snowball` records the projectile of `prefabs/waterprojectiles.lua`. There is no brain.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab firesuppressor --base-only
+pnpm extract:lua --prefab firesuppressor
+pnpm extract:lua --prefab snowball
+python3 packages/prefab/scripts/import-building-skins.py --prefab firesuppressor
+pnpm extract:lua --scaffold components/firedetector.lua --state-drafts
+pnpm extract:lua --scaffold prefabs/firesuppressor.lua --state-drafts
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#ToggleWarningSound' --state-drafts
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#PlayWarningSound' --state-drafts
+# One of turn_on, turn_off, idle_on, idle_off, light_on, light_off, idle_light_on, turn_on_light, spin_up, shoot, spin_down, place, hit.
+pnpm extract:lua --prefab firesuppressor --scaffold 'stategraphs/SGfiresuppressor.lua#State:shoot' --state-drafts
+```
+
+What no scenario runs is run by a scene (`SpreadProtectionAtPoint` and the sleeping branch of `OnFindFire`, `TurnOff`, `oninit`,
+the fade of the light) or cannot run: the prefab has no `burnable`, so `onhammered`, `onsave` and `onload` never meet a burnt or
+burning one, nothing passes `instant` to `TurnOn` or `TurnOff`, so `idle_on` is never told of an emergency, and no code enters
+`place`.
+
+## Winona's Spotlight (`winona_spotlight`, `winona_spotlight_item`)
+
+`winona_spotlight` records its client and MasterSim constructors, its head (`winona_spotlight_head`) and the placer of its
+item. The `master-*` scenarios keep stand-ins of the components and run the callbacks by themselves; what the light does over
+time runs with the original components and `winona_battery_low` in `winona-spotlight-scenes.mjs`. `winona_spotlight_item`
+records the folded item, with its own fire and sinking. There is no stategraph and no brain.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight --base-only
+pnpm extract:lua --prefab winona_spotlight
+pnpm extract:lua --prefab winona_spotlight_item
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight
+pnpm extract:lua --scaffold prefabs/winona_spotlight.lua --state-drafts
+pnpm extract:lua --scaffold components/circuitnode.lua --state-drafts
+pnpm extract:lua --scaffold components/powerload.lua --state-drafts
+pnpm extract:lua --scaffold components/portablestructure.lua --state-drafts
+# One function, with what its scenes did not run marked.
+pnpm extract:lua --scene winona_spotlight --scaffold 'prefabs/winona_spotlight.lua#UpdateTarget' --state-drafts
+```
+
+What neither a scenario nor a scene runs is the client's copy of a networked spotlight: `_DoEnableHeat_Client`,
+`OnUpdateLightClient`, `OnLightDistDirty` and `OnHeadEntityReplicated`.
+
+`winona_battery_low`, the generator that powers it, and `winona_battery_low_item`, the folded one, have their own profiles,
+with their scenes in the same file. They cover its power, load, sounds, damage and fire, folding and unfolding it, and what
+`components/battery.lua` asks of it. Its skills, and adding the shadow fuels they allow, are not recorded; `--unexecuted`
+lists them.
+
+```sh
+pnpm extract:lua --prefab winona_battery_low
+pnpm extract:lua --prefab winona_battery_low_item
+pnpm extract:lua --scaffold prefabs/winona_battery_low.lua --state-drafts
+pnpm extract:lua --scene winona_battery_low --scaffold 'prefabs/winona_battery_low.lua#UpdateCircuitPower' --state-drafts
+```
 
 ## Stagehand
 
@@ -2253,6 +2537,12 @@ The `master` scenario records the boat's skins and, with `childSkins: ['walkingp
 boat skin must have the `walkingplank` skin ondeploy derives from it (`"walkingplank" .. string.sub(skinname, 5)`). The
 plank skins go to `BOAT_CONFIG.plank.skins` and to `animatedBuildings.boat.plankSkinArchives`, which the save converter
 reads for `hull.plank_skinname`.
+
+The scene `boat-breaks` (`tools/profile/boat-scenes.mjs`, see [Scenes of several entities](#scenes-of-several-entities))
+sinks a boat with one health left and a medium leak: `death`, `abandon_ship` to all aboard, `snapping` 23 ticks later with
+`onpresink` to the player, `popping` 90 ticks after that, then `onsink`. The boat destroys the pot on it, the meat floats
+and the cut stone sinks. The player is a plain one without `drownable` or `SGwilson`, so nobody drowns, and `onsink`
+carries no `shore_pt`. The boat stands still: nothing carries its passengers along.
 
 ## Celestial Altar
 
@@ -2937,7 +3227,7 @@ these groups:
 | `SGgrassgekko.lua` 105, 187–188 walk frame 23, run frames 15 and 23 | `walk_loop` has 18 frames and `run_loop` 12, so animover leaves first. Keep the timeline entries; they do not fire. |
 | `SGgrassgekko.lua` 162 scare frame 15 | `tail_off` has 10 frames, so animover leaves for `run` first. |
 | `commonstates.lua` 1420–1430 `attack.onenter` | No `doattack` handler; unreachable. |
-| `commonstates.lua` sink, wash-ashore, void fall and abyss drop (2102–2435) | Need water or void terrain (`drownable`); outside these replays. Port from source when drowning is ported. |
+| `commonstates.lua` sink, wash-ashore, void fall and abyss drop (2102–2435) | Need water or void terrain (`drownable`); outside these replays. Ported in `commonstates.ts` for the spiders. |
 | `commonstates.lua` corpse (373–374, 2501–2610, 2862–2863, 2878–2882) | Needs `corpsepersistmanager` / lunar rift and `grassgekkocorpse`; out of scope. |
 | `commonstates.lua` frozen guards (1290–1295, 1305–1306, 1324–1325), `ClearStatusAilments` 8–12 | Other freezable states (already thawing or not frozen) and pinnable; port from source. |
 | `commonstates.lua` hit/electrocute recovery (101–138, 143–153, 164–174, 194–208, 238–272, 299–300) | Projectile, cooldown, resist, epic, stimuli and corpse branches; port from source. |
@@ -4829,8 +5119,8 @@ Not run (`--unexecuted`): in `worm.lua`, which lists construction only, the `yot
 `LayInWait` (nothing calls it), the meal of a held item (47-49), a full inventory (52-53) and HARVEST (85-89). In
 `SGworm.lua`, `idle_exit` (nothing enters it), the `loop_sound` branches and `ExtinguishFire`'s fire (`yots_worm` only),
 `TryElectrocuteOnAttacked` answering true (11-12), and a lure broken off as it emerges (486-487). In `commonstates.lua`,
-`frozen` and `thaw` (the worm has no `freezable`), sleep (no `sleeper`) and the void falls (2274-2435: `drownable` answers
-no `GetFallingReason`).
+`frozen` and `thaw` (the worm has no `freezable`), sleep (no `sleeper`) and the void falls (2274-2435), which
+`spiderScenes.test.ts` covers.
 
 ## Resurrectionstatue
 
@@ -4923,8 +5213,7 @@ which `SGLeif` never passes, and two of `AddSinkAndWashAshoreStates`.
 
 Not run (`--unexecuted`): `sparse_fn` in the `leif` profile, as `leif_sparse`'s runs it; in `SGLeif.lua`, the `tree` state;
 in `attackwall.lua`, `__tostring` and a wall that is gone; in `chaseandattack.lua` and `wander.lua`, the options
-`leifbrain.lua` does not pass, and running; in `commonstates.lua`, `onstep`, the sinking and void falls (`drownable`
-answers no `GetFallingReason`) and the hooks `SGLeif` does not pass.
+`leifbrain.lua` does not pass, and running; in `commonstates.lua`, `onstep`, the void fall and the hooks `SGLeif` does not pass.
 
 ## Spider moon
 
@@ -5280,7 +5569,7 @@ pnpm extract:lua --prefab rook --check
 ```
 
 `prefabs/rook.lua` registers `rook` as `MakeRook("rook", normal_common_postinit, normal_master_postinit)`, with
-`SGrook`, `brains/rookbrain.lua` and the callbacks of `prefabs/clockwork_common.lua`. `rook_nightmare` and its ruins
+`SGrook`, `brains/rookbrain.lua` and the callbacks of `prefabs/clockwork_common.lua`. `rook_nightmare` ([below](#nightmare-clockworks-knight_nightmare-rook_nightmare-bishop_nightmare)) and its ruins
 respawners share `MakeRook` only and are not applicable: `nightmare_common_postinit`, `nightmare_master_postinit`,
 `onruinsrespawn` and SGrook's `ruinsrespawn`. The rook has no skins and no `OnSave`; `health`, `follower`,
 `followermemory` and `knownlocations` save themselves. Its one child-like entity is the non-networked ground chunk effect
@@ -5348,7 +5637,8 @@ pnpm extract:lua --prefab knight --check
 
 `prefabs/knight.lua` registers `knight` as `MakeKnight("knight", normal_common_postinit, normal_master_postinit)`, with
 `SGknight`, `brains/knightbrain.lua` and the callbacks of `prefabs/clockwork_common.lua` (as the rook and the bishop use
-them). `knight_nightmare`, `knight_yoth` and the ruins respawners share `MakeKnight` only and are not applicable:
+them). `knight_nightmare` ([below](#nightmare-clockworks-knight_nightmare-rook_nightmare-bishop_nightmare)),
+`knight_yoth` and the ruins respawners share `MakeKnight` only and are not applicable:
 `nightmare_*_postinit`, every `YOTH_*` function, `NoHoles`, `onruinsrespawn` and SGknight's `ruinsrespawn`. The file's
 `HORSEMEN` table reads `STRINGS.NAMES` when it loads, so the profile stubs `STRINGS`; `knightbrain.lua` uses `Leash`
 and `FaceEntity` without requiring them, so the profile requires them. The knight has no skins and no `OnSave`;
@@ -5493,6 +5783,26 @@ passes, and `reanimate` with `data.anim` (`were_atk_reanimate`, `death` or `howl
 
 Not replayed: hopping, sinking, falling into the void, `ipecacpoop` and the corpse states, `MoonpigKeepTargetFn` and
 `WerepigKeepTargetFn` (combat's own update), and `prefabs/gargoyles.lua`, which has no profile.
+
+## Beefalo
+
+`beefalo` records the wild adult. Its brain is the original `beefalobrain.lua`; `beefalo_carry`, the file's other prefab, is
+not applicable. The fight of an undomesticated beefalo:
+
+| Scenario | Input | Recorded |
+| --- | --- | --- |
+| `master-combat` | `attacked` by a player and by another, `newcombattarget`, `healthdelta`, `death` | `DeltaDomestication(-0.3)` and `DeltaObedience(-1)` for a player only, `SetTarget`, `ShareTarget(30, 5)`; `NOCLICK` and `persists = false` |
+| `replay-attacked` | two blows | `hit`, then `attack`, whose frame 15 strikes |
+| `replay-attack`, `replay-chase` | `doattack`; a target that moves off | `atk_pre`, `atk`; `run_*` with a target, and the chase given up after `MAX_CHASE_TIME` |
+| `replay-mood` | a herd in the mating season | `tailswish` instead of grazing, `Retarget` within 5, `KeepTarget` |
+| `replay-death`, `replay-panic`, `replay-frozen`, `replay-electrocute` | their events | the shared states; `run2_*` without a target |
+
+Its scenes are in `tools/profile/beefalo-scenes.mjs`: the chain `combat`, `herd-mood` (Lua 315-335), `herd-calm` (349-372) and
+`torch-burns`. The last stands for the chain `fire`: `MakeLargeBurnableCharacter` takes no heat, so a dwarf star does not light
+a beefalo. `blast` and `sinking` do not apply, for want of `workable` and of `inventoryitem` or `structure`. A scene's `season`
+sets that of a world without `clock`; the original `mood` component of `beefaloherd` reads it.
+
+Domestication, riding, the bell's skins, the carrat of the Year of the Carrat and the contest are outside this scope.
 
 ## Hound and moonhound
 
@@ -6662,7 +6972,7 @@ pnpm extract:lua --state-drafts --scaffold components/deerherdspawner.lua
 
 `--declarations` lists the `scaffold` selector of every other callback and function. The scope is `deer`, `common_fn()` without
 a gem, and the `deer_growantler_fx` its `growantler` state spawns (the `growantler-fx` scenarios). `deer_red`, `deer_blue`
-and `deer_unshackle_fx` are not applicable. The deer has no child entity or skin.
+and `deer_unshackle_fx` have [profiles of their own](#gemmed-deer-deer_red-deer_blue). The deer has no child entity or skin.
 
 The herd replays run the original `components/deerherding.lua`, installed by a `fixture` step with the recorded deer as the
 only member. The component does not update, so the herd stays where the scenario puts it.
@@ -6693,6 +7003,71 @@ Not run (`--unexecuted`), besides the gem branches (`magic_*`, `unshackle`, `dee
 
 The construction list also names functions that only the replays run (`KeepTargetFn`, `OnCollide`, `OnShedAntler`).
 `clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit` without a gem, and the corpse clips.
+
+## Gemmed Deer (`deer_red`, `deer_blue`)
+
+```bash
+python3 packages/prefab/scripts/import-ground-items.py --check
+pnpm extract:lua --prefab deer_red
+pnpm extract:lua --prefab deer_red --unexecuted
+pnpm extract:lua --prefab deer_red --declarations
+pnpm extract:lua --prefab deer_red --replay
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold SpawnSpells
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold 'stategraphs/SGdeer.lua#magic_pst.onenter'
+pnpm extract:lua --prefab deer_red --state-drafts --scaffold 'brains/deergemmedbrain.lua#ShouldChase'
+pnpm extract:lua --scene deer_red --state-drafts --scaffold 'prefabs/deer.lua#SpawnSpells'
+node --test tools/profile/gem-deer-scenes.test.mjs
+```
+
+`--declarations` lists the `scaffold` selector of every other callback and function. Both take their scenarios from
+`gem-deer-profile.mjs` and their scenes from `gem-deer-scenes.mjs`, so the commands of `deer_blue` are the same. The scope is
+`common_fn(gem)`, `deergemmedbrain.lua`, what a gem adds to `SGdeer.lua`, and the `deer_unshackle_fx` its `unshackle` state
+leaves. What `SGdeer.lua` does without a gem is in the `deer` profile, and the circles and charges are in `deer_ice_circle`.
+Neither has a skin or a child entity.
+
+| Scenario | Input | Recorded result |
+| --- | --- | --- |
+| `client`, `master`, `-winters-feast` | construction; loaded without a keeper and with one | tags, symbols of either season, components; `keeper:AddSoldier` |
+| `unshackle-fx*` | construction | `unshackle_pst`, the chain again after .5 s, `ErodeAway` after 2 s; the bell at the Winter's Feast |
+| `replay-unshackle`, `-busy`, `-engaged` | no keeper; `unshackle` during `hit`; a fight | `unshackle`, then the gem, a `deer` in `unshackle_pst`, the fx and `Remove`; from the next `idle`; not at all |
+| `replay-cast`, `-overlap` | `doattack` while `deercast_cd` runs and after it; a circle near by | `attack`, then `magic_*`; only `attack` |
+| `replay-cast-miss`, `-blocked` | the target leaves; a circle comes too close | no circle but the `blast` and `castcd`; `pst` of the charge and the short cooldown |
+| `replay-cast-interrupted`, `-late` | `hit` during `magic_pre` and after it | the charge is killed |
+| `replay-deercast`, `-many`, `-busy`, `-nobody` | the keeper's command | a circle for each who fights it, at most 6; from the next `idle`; forgotten |
+| `replay-keeper`, `-calm`, `-walks`, `-runs`, `-lost` | the keeper's target near and far; none for 10 s; the keeper moves; it lets go | attacks only within reach; `SetEngaged(false)`; `walk_*` or `run_*` to its place; `unshackle` |
+| `replay-attacked`, `-keeper-dead` | struck | chases for 6 s, `ShareTarget`; nothing |
+| `replay-death` | `death` | frame 23 drops the gem at a height of 1 |
+| `replay-avoid-magic` | `shouldavoidmagic` | `Panic` for one look of the brain |
+| `replay-sleep-winters-feast` | the common states | the chain and bell sounds |
+
+`deer_red` charges for one `magic_loop` and spawns its circles, already triggered, at frame 25 of `magic_pst`. `deer_blue`
+spawns them at 19.5 frames of `magic_pre`, loops three times and triggers them at that frame of `magic_pst`.
+
+| Scene | Entities | Result |
+| --- | --- | --- |
+| `standard-combat` | the standard chain | attacks, dies and drops 2 `meat` and its gem; the one left alone unshackles |
+| `standard-set-on-fire` (blue) | a torch's `Ignite`, as its propagator takes no heat | burns for 10 s, is hurt by it (`fire_damage_scale` 1) and runs, then unshackles as the others have |
+| `lone-cast` | a player, a pigman beside them, one far off | attacks, one cast at the player, unshackles once they have gone |
+| `commanded` | a commander, three players in reach, one out of it | two circles, as two of the players stand together; unshackles without the commander |
+| `avoids-magic` | two deer, the circle of either gem | runs out of the other gem's circle, stays in its own |
+| `klaus-dead` (red) | the original Klaus and both deer | they keep their places through his first death, and chase from the second on until his body is gone |
+
+Standard chains that do not apply: `freeze` and `ignite` (`deergemresistance`), `fire` for `deer_red` (no `burnable`), `blast`
+(no `workable`) and `sinking` (no `inventoryitem`, no tag `structure`). Klaus commanding both deer is the scene `deer-circles`
+of the `deer` profile. What is thrown and how it lands is an approximation of the engine.
+
+`packages/prefab/tests/deer.test.ts` replays the scenarios on the port with those of `deer`, and `gemDeerScenes.test.ts` the
+scenes but `klaus-dead`, as `klaus.lua` is not ported; `standard-combat` is in `combatScenes.test.ts`.
+
+Not run (`--unexecuted`), besides the branches without a gem and of the other gem:
+
+- `ShareTargetFn` (59-61): a replay does not search for helpers. The scenes do.
+- `prefabs/deer.lua` 220-221, 226-227: more than `SPELL_MAX_TARGETS` (20) targets at once.
+- `KeepFaceTargetFn` of the brain (56-58): `ShouldChase` has dropped any target beyond its reach by then, so nothing is faced.
+- `ShouldChase` 73-77 runs in the scene `klaus-dead`, `SpawnSpells` 253-254 and 261-274 in `commanded`.
+- `sink`, `washed_ashore`, `electrocute` and `corpse*`, as for `deer`.
+
+`clipsNotInBank` is empty. `dynamicClips` holds the hit clip, which is `hit_2` with a gem, and the corpse clips.
 
 ## Campfire (`campfire`)
 
@@ -7063,3 +7438,77 @@ opens the pot, fills it and lights it; `time` sets `GetTime()`, and `taskAt` run
 - `packages/prefab/tests/cookPotReplay.test.ts` runs every scenario with steps on the TS pot and compares the calls, but `master-hat`: the
   hat of `preparednonfoods.lua` is not ported. The TS stewer's tasks run at the first tick at or after their time, up to a tick late.
 - `--scaffold` does not take `containers.lua` (`params.cookpot`, 348-387) or `prefabskin.lua` (`cookpot_init_fn`, 2326-2334).
+
+## Nightmare clockworks (`knight_nightmare`, `rook_nightmare`, `bishop_nightmare`)
+
+Each is the constructor of its normal piece with `nightmare_common_postinit` and `nightmare_master_postinit`, and the same
+stategraph, brain and callbacks. Repeat the commands for each piece.
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab knight --check
+pnpm extract:lua --prefab knight_nightmare
+pnpm extract:lua --prefab knight_nightmare --unexecuted
+pnpm extract:lua --prefab knight_nightmare --declarations
+pnpm extract:lua --prefab knight_nightmare --replay
+pnpm extract:lua --prefab knight_nightmare --scaffold nightmare_common_postinit --state-drafts
+pnpm extract:lua --prefab knight_nightmare --scaffold nightmare_master_postinit --state-drafts
+pnpm extract:lua --prefab knight_nightmare --check
+node --test tools/profile/nightmare-clockwork-scenes.test.mjs
+```
+
+`nightmare-clockwork-profile.mjs` reuses the scenarios of the normal profile. Generation fails when the construction
+differs from the normal piece's by anything but the postinits (build, tags `cavedweller` and `shadow_aligned`,
+`acidinfusible`, loot table, sound fields; no `MakeHealthRegen`), when a replay enters other states than the normal one, or when a
+clip is missing from the bank that the normal piece has.
+
+| Scenario | Expected |
+| --- | --- |
+| `client`, `master` | the construction above |
+| `replay-idle`, the chase or charge, `replay-attacked`, `replay-electrocute`, `replay-death`, `replay-sleep` | the states of the normal piece, with the nightmare sound paths |
+
+The branches the normal profiles list as unexecuted hold here too; those that only the normal profile replays (stun hits,
+leaders, going home, dodging) are not repeated. Also not run: `normal_*_postinit`, every `YOTH_*` function, and
+`onruinsrespawn` with the stategraphs' `ruinsrespawn` (SGknight 216-238, SGbishop 181-203, SGrook 435-458), which belong
+to the ruins respawners. `blast` and `sinking` do not apply (no `workable`, `inventoryitem` or tag `structure`).
+
+The port is in `knight.ts`, `rook.ts` and `bishop.ts`; their tests run the replays, and `combatScenes.test.ts` both scenes.
+
+## Broken clockworks (`chessjunk1`, `chessjunk2`, `chessjunk3`)
+
+All three are `Junk(style)` of `prefabs/chessjunk.lua` (225-229) and share every callback. They have no stategraph, brain,
+child entity or skin, so `--declarations` and `--replay` do not apply. Repeat the `--prefab` commands for each ID.
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab chessjunk --check
+pnpm extract:lua --prefab chessjunk1
+pnpm extract:lua --prefab chessjunk1 --unexecuted
+# SpawnScionAtXZ, OnPlayerRepaired, OnRepaired, OnHammered, OnHit, OnSave, OnLoad, YOTH_OnLootPrefabSpawned, BasePile, Junk
+pnpm extract:lua --prefab chessjunk1 --scaffold OnHammered --state-drafts
+pnpm extract:lua --scene chessjunk1 --scaffold 'prefabs/chessjunk.lua#SpawnScionAtXZ' --state-drafts
+pnpm extract:lua --scaffold 'components/followermemory.lua#FollowerMemory:RememberLeaderDetails' --state-drafts
+pnpm extract:lua --prefab chessjunk1 --check
+node --test tools/profile/chessjunk-scenes.test.mjs
+```
+
+| Scenario | Expected |
+| --- | --- |
+| `client`, `master`, `master-seed-43` | `idle<style>` once, tags `blocker`, `chess` and `mech`, `HAMMER` 3 of 6, repaired by `gears`; nothing drawn at random |
+| `master-hammer` | `hit<style>`, then `idle<style>`; the last blow with the roll lost: `DropLoot`, `Remove`, `collapse_small` in metal |
+| `master-hammer-scion` | the roll won: `ms_sendlightningstrike`, `maxwell_smoke`, the scion, `combat:SetTarget` |
+| `master-hammer-untargetable` | the same at a roll of the chance itself, for a hammerer `CanTarget` refuses |
+| `master-repair` | at 4 of 6 the repair sound, `hit`, `idle`; at 6 `hit` in a loop, the sound, and 0.7 s later 10% `gears`, `DropLoot`, `Remove`, a scion that asks the repairer, then the players within 20, then remembers; `OnSave` before and after |
+| `master-load` | nothing without data; `OnLoad` repeats the repair without a doer and restores `repairerid` and `repairerchar` |
+| `master-yoth` | in `year_of_the_knight`, styles 1 and 2 add `redpouch_yoth` (0.66 and 1), wrapped around a `lucky_goldnugget` |
+
+The standard chain `blast` is recorded for `chessjunk1`; the other two refer to it. `fire` does not apply (no `burnable`
+or `propagator`), nor `sinking` (no `inventoryitem` or tag `structure`). The scenes of their own are listed under
+[Scenes of several entities](#scenes-of-several-entities).
+
+`clipsNotInBank` and `dynamicClips` are empty. `--unexecuted` lists 64-65, 191-194 (scrapbook data), and
+`RandomJunkFn` and `onruinsrespawn`, which only `chessjunk`, `chessjunk_ruinsrespawner_inst` and `chessjunk_spawner` run; for style 3 also the pouch (145-159, 201-203). 64-65 is the
+`break` once a player is befriended: Lua folds it into the jump of its `if`, so no line of it is ever counted, but
+`repair-doer-dead` takes it.
+
+The port is `packages/prefab/src/chessjunk.ts`. `chessjunkReplay.test.ts` runs every scenario with steps but `master-yoth`
+(there are no special events), and `chessjunkScenes.test.ts` the scenes of its own, with whom the scion
+targets, follows or remembers. `standardScenes.test.ts` has the blast.

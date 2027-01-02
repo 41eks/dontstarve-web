@@ -29,7 +29,9 @@ function fn(position: ReadonlyVector3): FireInstance {
   );
   inst.setPosition(position.x, position.y, position.z);
   inst.AddSoundEmitter();
-  // Not ported (Lua 31): inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh"), which has no renderer here.
+  // Lua 31
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 34: SetFinalOffset(3)
   inst.sprite.setDepthOffset(true);
   inst.addTag('FX');

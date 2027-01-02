@@ -29,7 +29,7 @@ export function SetEightFaced(
   const stopFacing = createRenderEffect(() => {
     const selected = facing.get();
     const drawn = groundFacing(rotation ? rotateFacing(selected, rotation.get()) : selected);
-    inst.sprite.setFacing(drawn.facing);
+    inst.transform.facing.declare({ facing: drawn.facing });
     inst.sprite.setAnimScale(drawn.mirrored ? -1 : 1, 1);
   });
   inst.onRemove(() => {

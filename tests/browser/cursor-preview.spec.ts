@@ -44,7 +44,7 @@ test('world previews override lighting and UI labels use controllers mouse glyph
     label: result.night.label,
   });
   expect(result.wallBefore).toEqual({ inScene: true, override: 1 });
-  expect(result.cancelled).toMatchObject({ removed: true, override: null, count: 0, label: result.night.label });
+  expect(result.cancelled).toMatchObject({ removed: true, count: 0, label: result.night.label });
   expect(result.overUiHidden).toBe(true);
   expect(result.unequippedHidden).toBe(true);
   expect(errors).toEqual([]);

@@ -5,15 +5,19 @@ import type { WorldContentSignal, WorldNightmarePhase } from '@dontstarve-web/si
 import type { ReadonlyVector3 } from '../../animation/src/transformRoot';
 import { Workable } from '../../componets/src/workable';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
-import { Hauntable } from '../../componets/src/hauntable';
+import type { Hauntable } from '../../componets/src/hauntable';
+import { StalkerInspectable } from '../../componets/src/stalkerinspectable';
 import { Inspectable } from '../../componets/src/dragonflySignatures';
+import { MakeRoseTarget_CreateFuel_IncreasedHorror } from '../../componets/src/componentutil';
+import type { RoseInspectable } from '../../componets/src/pandoraschestSignatures';
 import { fade_to, type FadingLight, type FadingLightSettings } from './fadingLight';
 import { watchNightmarePhase } from './nightmarePhase';
 import { PrefabInstance, type EntityTask, type PrefabEntityDefinition } from './prefabInstance';
 import type { EntityPersistData } from './saveRecord';
 import type { SoundEmitter } from './soundEmitter';
-import { MakeObstaclePhysics } from './standardcomponents';
+import { MakeHauntableWork, MakeObstaclePhysics } from './standardcomponents';
 import { SpawnPrefab } from './SpawnPrefab';
+import { TheWorld } from './TheWorld';
 
 export const RUINS_STATUE_MAGE_ID = 'ruins_statue_mage' as const;
 export const RUINS_STATUE_MAGE_NOGEM_ID = 'ruins_statue_mage_nogem' as const;
@@ -34,6 +38,8 @@ export type RuinsStatueId =
 
 /** TUNING.MARBLEPILLAR_MINE */
 const MARBLEPILLAR_MINE = 10;
+/** TUNING.STATUERUINS_SPAWN_NIGHTMARE_CHANCE */
+const STATUERUINS_SPAWN_NIGHTMARE_CHANCE = 0.3;
 const LIGHT: FadingLightSettings = { onFrames: 15, offFrames: 30, colour: [1, 1, 1] };
 
 // statueruins.lua SetSharedLootTable('statue_ruins_no_gem', ...).
@@ -52,6 +58,7 @@ interface RuinsStatueVariant {
   bank: string;
   gemArchive?: string;
   chanceLootTable?: string;
+  small?: true;
 }
 const VARIANTS: Readonly<Record<RuinsStatueId, RuinsStatueVariant>> = {
   [RUINS_STATUE_MAGE_ID]: { archive: 'statue_ruins.zip', bank: 'statue_ruins', gemArchive: 'statue_ruins_gem.zip' },
@@ -64,23 +71,31 @@ const VARIANTS: Readonly<Record<RuinsStatueId, RuinsStatueVariant>> = {
     archive: 'statue_ruins_small.zip',
     bank: 'statue_ruins_small',
     gemArchive: 'statue_ruins_small_gem.zip',
+    small: true,
   },
   [RUINS_STATUE_HEAD_NOGEM_ID]: {
     archive: 'statue_ruins_small.zip',
     bank: 'statue_ruins_small',
     chanceLootTable: 'statue_ruins_no_gem',
+    small: true,
   },
 };
 export const RUINS_STATUE_IDS = Object.keys(VARIANTS) as RuinsStatueId[];
 
-/** statueruins.lua's inst. Mining to the end (OnWorkFinished) and the small statues' hum are not ported. */
+/** statueruins.lua's inst. */
 export class RuinsStatueInstance extends PrefabInstance implements FadingLight {
   declare readonly components: PrefabInstance['components'] & {
     workable: Workable;
     lootdropper: LootDropper;
     inspectable: Inspectable;
+    stalkerinspectable: StalkerInspectable;
     hauntable: Hauntable;
+    roseinspectable: RoseInspectable;
   };
+  /** SetPrefabNameOverride("ancient_statue"). */
+  readonly nameoverride = 'ancient_statue';
+  /** inst.small: a head, which hovers and hums. */
+  small?: true;
   /** inst.gemmed. */
   gemmed?: RuinsStatueGem;
   /** inst._suffix: "_night" while the nightmare phase is wild. */
@@ -117,7 +132,19 @@ function ShowWorkState(inst: RuinsStatueInstance, workleft: number): void {
   inst.AnimState.PlayAnimation(`${anim}${inst._suffix ?? ''}`, true);
 }
 
-/** AnimState:SetBloomEffectHandle / ClearBloomEffectHandle: bloom of a whole entity is not rendered. */
+/** Lua 139-151. TryLuckRoll is the plain chance: the project has no luck stat. */
+function OnWorkFinished(inst: RuinsStatueInstance): void {
+  inst.components.lootdropper.DropLoot(inst.getPosition());
+
+  SpawnPrefab('collapse_small', inst.getPosition())?.SetMaterial('rock');
+
+  if (TheWorld.state.nightmarephase.value === 'wild' && Math.random() <= STATUERUINS_SPAWN_NIGHTMARE_CHANCE) {
+    SpawnPrefab(Math.random() <= 0.5 ? 'nightmarebeak' : 'crawlingnightmare', inst.getPosition());
+  }
+
+  inst.remove();
+}
+
 function ShowPhaseState(inst: RuinsStatueInstance, phase: WorldNightmarePhase, instant: boolean): void {
   inst._phasetask = undefined;
   if (phase === 'wild') {
@@ -128,6 +155,7 @@ function ShowPhaseState(inst: RuinsStatueInstance, phase: WorldNightmarePhase, i
         DoFx(inst);
       }
     }
+    inst.AnimState.SetBloomEffectHandle();
   } else {
     fade_to(inst, phase === 'warn' || phase === 'dawn' ? 2 : 0, instant);
     if (inst._suffix !== undefined) {
@@ -136,6 +164,7 @@ function ShowPhaseState(inst: RuinsStatueInstance, phase: WorldNightmarePhase, i
         DoFx(inst);
       }
     }
+    inst.AnimState.ClearBloomEffectHandle();
   }
   ShowWorkState(inst, inst.components.workable.GetWorkLeft());
 }
@@ -161,9 +190,18 @@ function SetGemmed(inst: RuinsStatueInstance, gem: RuinsStatueGem): void {
 }
 
 function OnEntitySleep(inst: RuinsStatueInstance): void {
+  if (inst.small) {
+    inst.SoundEmitter.KillSound('hoverloop');
+  }
   if (inst._phasetask) {
     inst._phasetask.Cancel();
     ShowPhaseState(inst, inst._nightmarephase?.value ?? 'none', true);
+  }
+}
+
+function OnEntityWake(inst: RuinsStatueInstance): void {
+  if (!inst.SoundEmitter.PlayingSound('hoverloop')) {
+    inst.SoundEmitter.PlaySound('dontstarve/common/floating_statue_hum', 'hoverloop');
   }
 }
 
@@ -181,7 +219,10 @@ function onload(inst: RuinsStatueInstance, data: EntityPersistData): void {
 
 /** commonfn(small), then gem() or nogem(). */
 function fn(prefab: RuinsStatueId, position: ReadonlyVector3): RuinsStatueInstance {
+  const { small, chanceLootTable } = VARIANTS[prefab];
   const inst = new RuinsStatueInstance(prefab);
+  // Its bloom is drawn from the AnimState.
+  inst.sprite.setAnimState(inst.AnimState.json);
   inst.AddSoundEmitter();
   inst.setPosition(position.x, 0, position.z);
   for (const tag of ['cavedweller', 'structure', 'statue']) {
@@ -189,19 +230,26 @@ function fn(prefab: RuinsStatueId, position: ReadonlyVector3): RuinsStatueInstan
   }
   inst.minimap.SetIcon('statue_ruins.png');
   addComponent(inst, 'inspectable', Inspectable);
+  addComponent(inst, 'stalkerinspectable', StalkerInspectable).SetNameOverride(
+    small ? RUINS_STATUE_HEAD_ID : RUINS_STATUE_MAGE_ID,
+  );
   const workable = addComponent(inst, 'workable', Workable);
   workable.SetWorkAction('MINE');
   workable.SetWorkLeft(MARBLEPILLAR_MINE);
   workable.SetOnWorkCallback((_inst, _worker, workleft) => ShowWorkState(inst, workleft));
+  workable.SetOnFinishCallback(OnWorkFinished);
   const lootdropper = addComponent(inst, 'lootdropper', LootDropper);
   inst._nightmarephase = watchNightmarePhase(inst, OnNightmarePhaseChanged);
   OnNightmarePhaseChanged(inst, inst._nightmarephase?.value ?? 'none', true);
-  const hauntable = addComponent(inst, 'hauntable', Hauntable);
-  hauntable.SetOnHauntFn(() => false);
+  MakeHauntableWork(inst);
+  MakeRoseTarget_CreateFuel_IncreasedHorror(inst);
+  if (small) {
+    inst.small = true;
+    inst.OnEntityWake = OnEntityWake;
+  }
   inst.OnEntitySleep = OnEntitySleep;
   inst.OnLoad = onload;
   inst.OnSave = onsave;
-  const { chanceLootTable } = VARIANTS[prefab];
   if (inst.gemArchive) {
     SetGemmed(inst, RUINS_STATUE_GEMS[Math.floor(Math.random() * RUINS_STATUE_GEMS.length)]);
   }

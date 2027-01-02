@@ -11,6 +11,7 @@ const record = async name => {
   const { profile } = cookpot;
   const { recordings } = await recordPrefab(sourceRoot, profile.file, 'cookpot', {
     ...profile,
+    scenes: [],
     scenarios: profile.scenarios.filter(scenario => scenario.name === name),
   });
   return recordings[0];

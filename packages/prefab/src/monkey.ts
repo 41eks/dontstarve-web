@@ -21,6 +21,8 @@ import type { Hauntable } from '../../componets/src/hauntable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
+import { Drownable } from '../../componets/src/drownable';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import { LocoMotor } from '../../componets/src/locomotor';
 import { LootDropper, SetSharedLootTable } from '../../componets/src/lootdropper';
 import { luaFunction } from '../../componets/src/luaTrace';
@@ -88,6 +90,7 @@ export class MonkeyInstance extends PrefabInstance {
     sleeper: Sleeper;
     burnable: Burnable;
     propagator: Propagator;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
   };
@@ -243,6 +246,25 @@ function retargetfn(inst: MonkeyInstance) {
 function shouldKeepTarget() {
   return true;
 }
+/** Lua 221-235. */
+function DoFx(inst: MonkeyInstance) {
+  inst.SoundEmitter.PlaySound('dontstarve/common/ghost_spawn');
+
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+  SpawnPrefab('statue_transition', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+}
+/** Lua 237-262: shadow_despawn has its own sound, and shadow_trap spawns it itself when it forces the nightmare state. */
+function DoForceNightmareFx(inst: MonkeyInstance, isnightmare: boolean) {
+  SpawnPrefab('statue_transition_2', inst.getPosition())?.setScale(0.8, 0.8, 0.8);
+
+  if (!isnightmare) {
+    const fx = SpawnPrefab('shadow_despawn', inst.getPosition());
+    // Lua 250-257: entity:SetParent(platform) moves the fx with the platform, and it stays where it is once that is removed.
+    if (fx) {
+      inst.GetCurrentPlatform()?.AddPlatformFollower(fx);
+    }
+  }
+}
 function SetNormalMonkey(inst: MonkeyInstance) {
   for (const tag of CONFIG.nightmareTags) {
     inst.removeTag(tag);
@@ -287,9 +309,12 @@ function OnTimerDone(inst: MonkeyInstance, data: { name: string }) {
     if (IsWorldNightmare(inst, inst.phase?.value ?? 'none') && inst.hasTag('nightmare')) {
       SetNightmareMonkeyLoot(inst, false);
     } else {
-      if (inst.status.value === 'active' && inst.sg.hasStateTag('busy') && !inst.sg.hasStateTag('sleeping')) {
-        inst.components.timer.StartTimer('forcenightmare', 1);
-        return;
+      if (inst.status.value === 'active') {
+        if (inst.sg.hasStateTag('busy') && !inst.sg.hasStateTag('sleeping')) {
+          inst.components.timer.StartTimer('forcenightmare', 1);
+          return;
+        }
+        DoForceNightmareFx(inst, false);
       }
       SetNormalMonkey(inst);
     }
@@ -313,6 +338,7 @@ function OnForceNightmareState(inst: MonkeyInstance, data: { duration?: number }
     timer.StartTimer('forcenightmare', data.duration);
     inst.stopTimerListener = inst.ListenForEvent('timerdone', OnTimerDone);
     if (!inst.hasTag('nightmare')) {
+      DoForceNightmareFx(inst, true);
       SetNightmareMonkey(inst);
     }
     SetNightmareMonkeyLoot(inst, true);
@@ -322,10 +348,12 @@ function TestNightmarePhase(inst: MonkeyInstance, phase: WorldNightmarePhase) {
   if (!IsForcedNightmare(inst)) {
     if (IsWorldNightmare(inst, phase)) {
       if (inst.components.areaaware.CurrentlyInTag('Nightmare') && !inst.hasTag('nightmare')) {
+        DoFx(inst);
         SetNightmareMonkey(inst);
         SetNightmareMonkeyLoot(inst, false);
       }
     } else if (inst.hasTag('nightmare')) {
+      DoFx(inst);
       SetNormalMonkey(inst);
     }
   }
@@ -406,7 +434,21 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   combat.SetRetargetFunction(CONFIG.retarget, () => retargetfn(inst));
   combat.SetKeepTargetFunction(shouldKeepTarget);
   combat.SetDefaultDamage(CONFIG.damage);
-  addComponent(inst, 'health', Health).SetMaxHealth(CONFIG.health);
+  const health = addComponent(inst, 'health', Health);
+  health.SetMaxHealth(CONFIG.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
   const spawner = addComponent(
     inst,
     'periodicspawner',
@@ -432,6 +474,8 @@ function fn(world: MonkeyWorld, position: ReadonlyVector3, sprites: SpriteResour
   const acid = addComponent(inst, 'acidinfusible', AcidInfusible);
   acid.SetFXLevel(1);
   acid.SetMultipliers(CONFIG.acid);
+  // Lua 490
+  addComponent(inst, 'drownable', Drownable);
   inst.SetBrain(entity => new MonkeyBrain(entity));
   inst.SetStateGraph(entity => MonkeyStateGraph(entity));
   inst.DoPeriodicTask(10, FindTargetOfInterest);

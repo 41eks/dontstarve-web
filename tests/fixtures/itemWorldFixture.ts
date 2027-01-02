@@ -84,7 +84,6 @@ export class ItemWorldFixture {
     tickingarea?: import('../../packages/signals/src').TileStateQuery,
     physics?: import('cannon-es').World,
     _map?: undefined,
-    rabbitWorld?: ItemPrefabWorld['rabbitWorld'],
     getLightLevel?: ItemPrefabWorld['getLightLevel'],
   ) {
     this.inventory = inventory;
@@ -113,8 +112,6 @@ export class ItemWorldFixture {
       getLightLevel,
       moleWorld,
       lightflierWorld,
-      rabbitWorld,
-      birdWorld: rabbitWorld,
       firefliesWorld,
     };
     const noArtIds = Object.keys(SAVE_CATALOG.items).filter(id => !Object.hasOwn(GROUND_ART_DEFINITIONS, id));

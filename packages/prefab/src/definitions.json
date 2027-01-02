@@ -45,6 +45,41 @@
     }
   },
   "equipment": {
+    "nightstick": {
+      "skinArchives": {
+        "nightstick_swamp": "dynamic/nightstick_swamp.zip"
+      },
+      "maxFuel": 360,
+      "ground": {
+        "animationArchive": "nightstick.zip",
+        "buildArchives": [
+          "nightstick.zip",
+          "swap_nightstick.zip"
+        ],
+        "bank": "nightstick",
+        "animation": "idle",
+        "loop": false,
+        "tags": [
+          "wildfireprotected",
+          "batteryuser",
+          "weapon"
+        ],
+        "floater": {
+          "size": "med",
+          "verticalOffset": 0.05,
+          "scale": [
+            1.1,
+            0.4,
+            1.1
+          ],
+          "bankSwap": {
+            "floatIndex": -19,
+            "build": "swap_nightstick",
+            "symbol": "swap_nightstick"
+          }
+        }
+      }
+    },
     "hambat": {
       "skinArchives": {
         "hambat_dessert": "dynamic/hambat_dessert.zip",
@@ -339,6 +374,37 @@
     }
   },
   "animatedBuildings": {
+    "winona_spotlight": {
+      "archive": "winona_spotlight.zip",
+      "buildLabel": "薇诺娜的聚光灯",
+      "idleAnimation": "idle",
+      "name": "WinonaSpotlight",
+      "skinArchives": {
+        "winona_spotlight_fancy": "dynamic/winona_spotlight_fancy.zip",
+        "winona_spotlight_spike": "dynamic/winona_spotlight_spike.zip"
+      }
+    },
+    "winona_battery_low": {
+      "archive": "winona_battery_low.zip",
+      "buildLabel": "薇诺娜的发电机",
+      "idleAnimation": "idle_charge",
+      "name": "WinonaBatteryLow",
+      "skinArchives": {
+        "winonabattery_low_fancy": "dynamic/winonabattery_low_fancy.zip",
+        "winonabattery_low_spike": "dynamic/winonabattery_low_spike.zip"
+      }
+    },
+    "firesuppressor": {
+      "archive": "firefighter.zip",
+      "buildLabel": "雪球发射器",
+      "idleAnimation": "idle_off",
+      "name": "FireSuppressor",
+      "skinArchives": {
+        "firesuppressor_circus": "dynamic/firesuppressor_circus.zip",
+        "firesuppressor_robot": "dynamic/firesuppressor_robot.zip",
+        "firesuppressor_shadow": "dynamic/firesuppressor_shadow.zip"
+      }
+    },
     "stone_table_square": {
       "archive": "wood_table.zip",
       "buildArchive": "stone_table_square.zip",

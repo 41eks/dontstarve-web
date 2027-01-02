@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { byName, entered, plays, replayOps } from './spider-profile.mjs';
+import { clockworkScenes } from './nightmare-clockwork-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'KnightInstance';
@@ -86,6 +87,10 @@ const attacked = () => ({ event: 'attacked', data: { attacker: 'player', damage:
 
 const profile = {
   file: 'prefabs/knight.lua',
+  scenes: clockworkScenes('knight', 'prefabs/knight.lua', {
+    chains: ['combat', 'freeze', 'sinking'],
+    animations: { knight: ['knight.zip'] },
+  }),
   // knight.lua 210-231: knight_yoth's HORSEMEN table reads STRINGS.NAMES when the file loads.
   stubs: {
     strings:
@@ -675,4 +680,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'knight', profile, config, signatures };
+export default { prefab: 'knight', profile, config, signatures, clips };

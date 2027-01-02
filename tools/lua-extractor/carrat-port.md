@@ -67,7 +67,7 @@ TS 驱动相同步骤，暂停动画时钟以注入完成信号，保持 schedul
 每行保留 --unexecuted 的源码触发条件。前 41 项为构造覆盖，其余按回放 coverage 独立统计，含回调再次引用的 prefab 函数。已移植表示 TS 有对应路径，不能据此推断测试已经触达。
 
 - prefab 694–708、726–751 已录活动构造。世界缺 IsSpecialEventActive、yotc_raceprizemanager、训练器和检查点。没有创建 yotc_racecompetitor、yotc_racestats 或活动专用 named、entitytracker。SG 和 brain 的比赛状态可处理输入，未验证参赛端到端。GoToPostRaceState 省略未被使用的 trainer 局部读取。SG 66 的 play_carrat_scream 在源码无调用点。
-- prefab 225、478、757 与 SG 31–32、937–938 依赖 drownable、FindRandomPointOnShoreFromOcean、虚空传送及上岸效果。没有接通。sleeper.watchlight、SetRayTestOnBB 和 SetPrefabNameOverride 无对应显示查询。DynamicShadow 只记录开关，未绘制独立阴影。
+- prefab 的 drownable 与 SG 的落水、坠入虚空、击退已接到 commonstates 的共用状态，由 `standard-sinking` 和 `standard-blast` 对照。sleeper.watchlight、SetRayTestOnBB 和 SetPrefabNameOverride 无对应显示查询。DynamicShadow 只记录开关，未绘制独立阴影。
 - 缺牛接收 GOHOME 的专用交接与赛事陷阱消费者，未验证。竞赛 RunAway 的 fix_overhang 依赖 FindNearbyLand。未覆盖的通用分支依赖其各自条件，无自定义动画、时间线或回调参数的分支不适用于当前调用。
 
 ### 构造和 prefab 回调
@@ -285,21 +285,21 @@ TS 驱动相同步骤，暂停动画时钟以注入完成信号，保持 schedul
 - `stategraphs/commonstates.lua:1776-1777 if in sleeping.onexit: if fns ~= nil and fns.onexitsleeping ~= nil then`　不适用，本 SG 没有传入对应的可选参数
 - `stategraphs/commonstates.lua:1791-1792 if in wake.onenter: if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then`　已移植共用状态，未验证此条件
 - `stategraphs/commonstates.lua:1794-1795 if in wake.onenter: if fns ~= nil and fns.onwake ~= nil then`　不适用，本 SG 没有传入对应的可选参数
-- `stategraphs/commonstates.lua:2102-2106 function onsink: local function onsink(inst, data)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2112-2123 function DoWashAshore: local function DoWashAshore(inst, skip_splash)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2135-2167 function sink.onenter: onenter = function(inst, data)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2173-2177 function function@2173: EventHandler("animover", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2179-2185 function function@2179: EventHandler("on_washed_ashore", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2188-2217 function sink.onexit: onexit = function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2224-2250 function washed_ashore.onenter: onenter = function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2256-2260 function function@2256: EventHandler("animqueueover", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2263-2265 function washed_ashore.onexit: onexit = function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2274-2278 function onfallinvoid: local function onfallinvoid(inst, data)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2284-2300 function DoVoidFall: local function DoVoidFall(inst, skip_vfx)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2312-2342 function abyss_fall.onenter: onenter = function(inst, data)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2348-2352 function function@2348: EventHandler("animover", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2354-2360 function function@2354: EventHandler("on_void_arrive", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2363-2392 function abyss_fall.onexit: onexit = function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2399-2420 function abyss_drop.onenter: onenter = function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2426-2430 function function@2426: EventHandler("animqueueover", function(inst)`　未移植，缺落水或虚空服务
-- `stategraphs/commonstates.lua:2433-2435 function abyss_drop.onexit: onexit = function(inst)`　未移植，缺落水或虚空服务
+- `stategraphs/commonstates.lua:2102-2106 function onsink: local function onsink(inst, data)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2112-2123 function DoWashAshore: local function DoWashAshore(inst, skip_splash)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2135-2167 function sink.onenter: onenter = function(inst, data)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2173-2177 function function@2173: EventHandler("animover", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2179-2185 function function@2179: EventHandler("on_washed_ashore", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2188-2217 function sink.onexit: onexit = function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2224-2250 function washed_ashore.onenter: onenter = function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2256-2260 function function@2256: EventHandler("animqueueover", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2263-2265 function washed_ashore.onexit: onexit = function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2274-2278 function onfallinvoid: local function onfallinvoid(inst, data)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2284-2300 function DoVoidFall: local function DoVoidFall(inst, skip_vfx)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2312-2342 function abyss_fall.onenter: onenter = function(inst, data)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2348-2352 function function@2348: EventHandler("animover", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2354-2360 function function@2354: EventHandler("on_void_arrive", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2363-2392 function abyss_fall.onexit: onexit = function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2399-2420 function abyss_drop.onenter: onenter = function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2426-2430 function function@2426: EventHandler("animqueueover", function(inst)`　已由 commonstates.ts 的共用状态移植
+- `stategraphs/commonstates.lua:2433-2435 function abyss_drop.onexit: onexit = function(inst)`　已由 commonstates.ts 的共用状态移植

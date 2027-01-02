@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const call = (...values) => ({ call: values });
 const run = (component, method, ...values) => ({ run: [component, method, 'self', ...values] });
@@ -49,6 +50,30 @@ export function hiveProfile(prefab, instance) {
   });
   const profile = {
     file: `prefabs/${prefab}.lua`,
+    scenes: standardScenes(prefab, {
+      chains: ['combat', ...(bee ? ['freeze'] : []), 'ignite', 'sinking'],
+      // MakeLargeBurnable burns for 30 s.
+      burnFor: 960,
+      prefabFiles: [
+        `prefabs/${prefab}.lua`,
+        'prefabs/bee.lua',
+        'prefabs/honey.lua',
+        'prefabs/honeycomb.lua',
+        'prefabs/stinger.lua',
+      ],
+      animations: {
+        [prefab]: [`${prefab}.zip`],
+        bee: ['bee.zip'],
+        honey: ['honey.zip'],
+        honeycomb: ['honeycomb.zip'],
+        stinger: ['stinger.zip'],
+      },
+      // The brains of the bees it lets out.
+      extraModules: [
+        'components/lootdropper',
+        ...['chaseandattack', 'runaway', 'wander', 'doaction', 'findflower', 'panic'].map(name => `behaviours/${name}`),
+      ],
+    }),
     requires: ['simutil'],
     scenarios: [
       { name: 'client', master: false, seed: 42 },

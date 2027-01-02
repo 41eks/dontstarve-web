@@ -10,6 +10,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'NightmareCreatureInstance';
 // ruinsnightmare has a profile of its own (ruinsnightmare-config.mjs).
@@ -38,6 +39,22 @@ const tuning = [
  */
 const profile = {
   file: 'prefabs/nightmarecreature.lua',
+  scenes: standardScenes('crawlingnightmare', {
+    // It cannot be struck while it appears.
+    settle: 40,
+    attackerTags: ['crazy'],
+    chains: ['combat'],
+    prefabFiles: ['prefabs/queen_torch.lua', 'prefabs/nightmarecreature.lua', 'prefabs/nightmarefuel.lua'],
+    animations: { shadowcreature1: ['shadow_insanity1_basic.zip'], nightmarefuel: ['nightmarefuel.zip'] },
+    extraModules: [
+      'behaviours/doaction',
+      'behaviours/runaway',
+      'components/lootdropper',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/follow',
+    ],
+  }),
   requires: ['class', 'util'],
   scenarios: CREATURES.flatMap(prefab => [
     { name: `${prefab}-client`, prefab, master: false, seed: 42 },

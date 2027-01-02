@@ -142,7 +142,8 @@ it('loads the imported house with its Lua clip, tags, components and art, and a 
     // inittask.
     scheduler.advance(0);
     expect(inst.inittask).toBeDefined();
-    scheduler.advance(1);
+    // oninit runs in the next tick, and draws up to a second from there.
+    scheduler.advance(1 + 2 / 30);
     expect(inst.inittask).toBeUndefined();
     expect(inst.components.spawner.child).toBeUndefined();
 

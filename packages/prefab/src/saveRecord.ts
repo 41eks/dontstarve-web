@@ -92,6 +92,9 @@ export interface EntityPersistData {
   perishable?: { time: number; paused?: true };
   armor?: import('../../componets/src/armor').ArmorSaveData;
   temperature?: import('../../componets/src/temperature').TemperatureSaveData;
+  /** winona_battery_low.lua OnSave and winona_spotlight.lua OnSave, besides `building`. */
+  winonaBatteryLow?: import('./winona_battery_low').WinonaBatteryLowSave;
+  winonaSpotlight?: import('./winona_spotlight').WinonaSpotlightSave;
   /** machine.lua OnSave. */
   machine?: { ison: boolean };
   /** heatrock.lua OnSave: the temperature extreme it last reached. */
@@ -190,6 +193,8 @@ export interface EntityPersistData {
   count?: number;
   /** herd.lua OnSave: its members' entity IDs. */
   herd?: import('../../componets/src/herd').HerdSave;
+  /** mood.lua OnSave. */
+  mood?: import('../../componets/src/mood').MoodSave;
   beard?: import('../../componets/src/beard').BeardSave;
   /** A beefalo save from before its components saved themselves; it loads and is not written. */
   beefalo?: import('./beefalo').LegacyBeefaloSave;

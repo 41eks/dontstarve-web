@@ -14,6 +14,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BeeInstance';
 const entity = 'PrefabInstance';
@@ -125,6 +126,22 @@ const replay = (
  */
 const profile = {
   file: 'prefabs/bee.lua',
+  scenes: standardScenes('bee', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/bee.lua', 'prefabs/honey.lua', 'prefabs/stinger.lua'],
+    animations: { bee: ['bee.zip'], honey: ['honey.zip'], stinger: ['stinger.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/runaway',
+      'behaviours/wander',
+      'behaviours/doaction',
+      'behaviours/findflower',
+      'behaviours/panic',
+      'behaviours/leash',
+      'behaviours/avoidelectricfence',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'ocean_util'],
   // The chase, dodge, wander and share distances and times of each brain and of beecommon.lua.
   brainConstants: {

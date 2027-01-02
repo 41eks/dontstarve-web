@@ -7,6 +7,11 @@
 - 共享缓存：同一 manager／资源生命周期内的实体，动画美术（墙体在内）只走 shared archive 路径，必须复用同一个 `ArchiveSpriteAssets`（逐实体的 animated sprite factory 和静态图片工厂已删除，不再新增）。不得逐实体或每次唤醒时创建资源缓存、共享源材质或帧几何缓存；实体独立颜色／透明度所需的私有材质副本由动画实现管理。
 - 独立实体状态：各实体独立维护模型位置、播放进度、完成回调和私有外观状态，通过 sprite／控制器接口修改；不得直接修改或释放共享帧的顶点、UV、索引、几何体、源材质或纹理。
 
+## Sprite style
+
+- 整个 sprite 的颜色类状态只存在 `SpriteStyle` 中，不在材质、实例或 renderer 上另存一份。新增字段时在 `SpriteStyleValues` 声明，并在 `MESH_STYLE`（`spriteDressing.ts`）和 `BATCH_STYLE`（`instancedSpriteBatches.ts`）各加一行；缺一行不能通过类型检查。样式不决定 sprite 是否合批。
+- 两条路径的片元效果写在 `styleFragment()` 一处，只由参数区分 uniform 和 varying。
+
 ## Billboard drawing order and wall facing
 
 - Sort animated billboards as whole entities each frame, far to near by camera-space depth of the actual ground-contact/foot point, never the sprite or bounding-box center.

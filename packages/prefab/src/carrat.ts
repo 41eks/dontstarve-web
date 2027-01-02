@@ -1,4 +1,6 @@
 import { Burnable } from '../../componets/src/burnable';
+import { Drownable } from '../../componets/src/drownable';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import { ItemEntity } from '@dontstarve-web/inventory';
 import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { CarratBrain } from '../../brains/src/carratbrain';
@@ -59,6 +61,7 @@ export class CarratInstance extends ItemEntity {
       GetStaminaModifier(): number;
     };
     locomotor: LocoMotor;
+    drownable?: Drownable;
     health: Health;
     combat: Combat;
     eater: Eater;
@@ -182,7 +185,16 @@ const go_to_submerged: Lua.go_to_submerged = luaFunction('go_to_submerged', (ins
     inst.removeTag(tag);
   }
   // Not ported (Lua 213-222): yotc_racecompetitor:CollectPrize().
-  for (const name of ['locomotor', 'cookable', 'lootdropper', 'combat', 'sleeper', 'tradable', 'freezable'] as const) {
+  for (const name of [
+    'locomotor',
+    'drownable',
+    'cookable',
+    'lootdropper',
+    'combat',
+    'sleeper',
+    'tradable',
+    'freezable',
+  ] as const) {
     removeComponent(inst, name);
   }
   const { inventoryitem, burnable, propagator, hauntable } = inst.components;
@@ -258,6 +270,7 @@ const go_to_emerged: Lua.go_to_emerged = luaFunction('go_to_emerged', (inst: Car
   MakeHauntablePanic(inst);
   perishable.SetPercent(1);
   addLocomotor(inst);
+  addComponent(inst, 'drownable', Drownable);
   addLoot(inst);
   addCookable(inst);
   addComponent(inst, 'combat', Combat).hiteffectsymbol = CONFIG.hitSymbol;
@@ -313,8 +326,9 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     item.canbepickedupalive = CONFIG.inventory.canbepickedupalive;
     item.SetSinks(CONFIG.inventory.sinks);
     inst._setcolorfn = common_setcolor;
-    // Lua 753-765. Not ported (Lua 757): inst:AddComponent("drownable").
+    // Lua 753-765
     addLocomotor(inst);
+    addComponent(inst, 'drownable', Drownable);
     inst.SetStateGraph(i => CarratStateGraph(i));
     inst.sg.mem.burn_on_electrocute = true;
     inst.SetBrain(i => new CarratBrain(i));
@@ -324,7 +338,21 @@ export function carratPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefab
     // Lua 767-795
     addCookable(inst);
     addComponent(inst, 'homeseeker', HomeSeeker);
-    addComponent(inst, 'health', Health, tuning.HEALTH).murdersound = inst.sounds.death;
+    const health = addComponent(inst, 'health', Health, tuning.HEALTH);
+    health.murdersound = inst.sounds.death;
+    // health.lua 600-604: the corpse fades out.
+    const erosion = new ErodeAway(
+      amount => inst.sprite.setErosion(amount),
+      () => inst.remove(),
+      1 / 30,
+      inst,
+    );
+    health.SetDeathFade(() => {
+      inst.persists = false;
+      inst.addTag('NOCLICK');
+      erosion.start(2);
+    });
+    inst.onRemove(() => erosion.dispose());
     addLoot(inst);
     addComponent(inst, 'combat', Combat).hiteffectsymbol = CONFIG.hitSymbol;
     const burnable = addComponent(inst, 'burnable', Burnable);

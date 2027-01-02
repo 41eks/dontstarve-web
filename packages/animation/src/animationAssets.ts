@@ -6,14 +6,6 @@ import { isPremultipliedSrgbAtlas, markPremultipliedSrgbAtlas, PREMULTIPLIED_SRG
 import type { BcType } from './parseKtex';
 import { raycastSprite, setAtlasAlphaMask, setInstancedSpriteProxy } from './spriteRaycast';
 import { setSpriteRenderGroupDrawn } from './renderOrder';
-import {
-  hasOceanShading,
-  injectOceanShading,
-  NO_OCEAN_SHADING,
-  oceanShadingMaterialUniforms,
-  type OceanShadingSource,
-  type SpriteOceanShading,
-} from './oceanShading';
 
 export { smallHash } from './animationArchive';
 export { atlasPixels } from './animationArchive';
@@ -412,18 +404,12 @@ export class SpriteFrameRenderer {
   /** The source materials of the shown frame, before any per-renderer copies. */
   private shown: THREE.MeshBasicMaterial[] = this.materials;
   /**
-   * Private copies drawn with a depth offset, ocean shading or symbol vertex colours, keyed by their source; shared source
+   * Private copies drawn with a depth offset or symbol vertex colours, keyed by their source; shared source
    * materials stay unchanged.
    */
   private offsetCopies?: Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>;
   private readonly offsetMaterials: THREE.MeshBasicMaterial[] = [];
   private depthOffset = false;
-  private oceanShading: SpriteOceanShading = NO_OCEAN_SHADING;
-  /** The shading the copies were compiled with: a uniform per copy, rewritten in place when only the values change. */
-  private readonly oceanUniforms = new Map<
-    THREE.MeshBasicMaterial,
-    Extract<OceanShadingSource, { kind: 'uniforms' }>
-  >();
 
   constructor(visual: THREE.Group, pickable = true) {
     this.visual = visual;
@@ -458,28 +444,10 @@ export class SpriteFrameRenderer {
     this.rebuildCopies();
   }
 
-  /**
-   * AnimState:SetFloatParams and SetOceanBlendParams of this entity, through private copies of the shown materials.
-   * Frames drawn by an instance batch take them from their batch (`InstancedSprite.setOceanShading`).
-   */
-  setOceanShading(shading: SpriteOceanShading): void {
-    const before = hasOceanShading(this.oceanShading);
-    this.oceanShading = shading;
-    if (before !== hasOceanShading(shading)) {
-      this.rebuildCopies();
-      return;
-    }
-    for (const uniforms of this.oceanUniforms.values()) {
-      uniforms.float.value.set(...shading.float);
-      uniforms.blend.value = shading.blend;
-    }
-  }
-
-  /** A change to the depth offset, ocean shading or vertex colour mode needs a fresh set of copies. */
+  /** A change to the depth offset or vertex colour mode needs a fresh set of copies. */
   private rebuildCopies(): void {
     this.disposeOffsetCopies();
-    this.offsetCopies =
-      this.depthOffset || hasOceanShading(this.oceanShading) || this.vertexColours ? new Map() : undefined;
+    this.offsetCopies = this.depthOffset || this.vertexColours ? new Map() : undefined;
     this.draw(this.shown);
   }
 
@@ -514,18 +482,6 @@ export class SpriteFrameRenderer {
     // Material.copy omits compile callbacks; the copy must compile to the source's program.
     copy.onBeforeCompile = source.onBeforeCompile;
     copy.customProgramCacheKey = source.customProgramCacheKey;
-    if (hasOceanShading(this.oceanShading)) {
-      let shading = this.oceanUniforms.get(copy);
-      if (!shading) {
-        this.oceanUniforms.set(copy, (shading = oceanShadingMaterialUniforms(this.oceanShading)));
-      }
-      const uniforms = shading;
-      copy.onBeforeCompile = (shader, renderer) => {
-        source.onBeforeCompile(shader, renderer);
-        injectOceanShading(shader, uniforms);
-      };
-      copy.customProgramCacheKey = () => `${source.customProgramCacheKey()}|dst-ocean-shading`;
-    }
     copy.vertexColors = source.vertexColors || this.vertexColours;
     copy.polygonOffset = this.depthOffset;
     copy.polygonOffsetFactor = 0;
@@ -539,7 +495,6 @@ export class SpriteFrameRenderer {
       copy.dispose();
     }
     this.offsetCopies?.clear();
-    this.oceanUniforms.clear();
   }
 
   private setVertexColours(enabled: boolean): void {
@@ -549,11 +504,11 @@ export class SpriteFrameRenderer {
     }
   }
 
-  /** Draw a frame owned by a FrameGeometryCache instead of this renderer's own buffers. */
-  showShared(frame: SharedFrame): void {
+  /** Draw a frame owned by a FrameGeometryCache instead of this renderer's own buffers, with the sprite's own materials if given. */
+  showShared(frame: SharedFrame, materials = frame.materials): void {
     this.mesh.geometry = frame.geometry;
     this.setVertexColours(frame.geometry.getAttribute('color')?.itemSize === 4);
-    this.draw(frame.materials);
+    this.draw(materials);
     this.frameVisible = frame.visible;
     this.mesh.visible = frame.visible && !this.instanced;
     setSpriteRenderGroupDrawn(this.visual, this.mesh.visible);

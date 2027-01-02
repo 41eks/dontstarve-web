@@ -191,11 +191,12 @@ export const CreateSpinCore = (
       core.addTag('FX');
       // Lua 97
       core.persists = false;
+      // Lua 106
+      core.sprite.setAnimState(core.AnimState.json);
+      core.AnimState.SetBloomEffectHandle();
     },
     owner.status,
   );
-  // Not ported (Lua 106): bloom is not rendered.
-  //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
   inst.onRemove(() => display.dispose());
   // Lua 108
   return inst;
@@ -235,8 +236,9 @@ export const onthrown: LuaOnThrown = (entity, attacker) => {
   inst.ispvp =
     attacker !== undefined && attacker.isValid() && (attacker.hasTag('player') || attacker.hasTag('possessedbody'));
 
-  // Not ported (Lua 132): bloom is not rendered.
-  //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+  // Lua 132
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Launch has turned the inst; SetTwoFaced draws the side it now looks to.
   inst.SetTwoFaced();
   // Lua 133
@@ -384,9 +386,10 @@ export const fxfn: LuaFxFactory = () => {
 
   // Lua 257-259, 274: bank and build are bombLunarplantExplodeFxPrefab's assets; animover removes it.
   inst.sprite.playOnce(clip, () => inst.remove());
-  // Not ported (Lua 260-261): bloom is not rendered.
-  //   inst.AnimState:SetSymbolBloom("light_beam")
-  //   inst.AnimState:SetSymbolBloom("pb_energy_loop")
+  // Lua 260-261
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetSymbolBloom('light_beam');
+  inst.AnimState.SetSymbolBloom('pb_energy_loop');
   // Lua 262-264 are its symbolLightOverrides and symbol override.
   inst.sprite.setSymbolOverride(fx.override.symbol, `${fx.override.build}.zip`, fx.override.source);
 

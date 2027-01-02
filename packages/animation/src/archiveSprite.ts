@@ -1,3 +1,5 @@
+import { SpriteStyle, type SpriteStyleValues } from './spriteStyle';
+import { spriteDrawing, type SpriteDrawing, type SpriteDrawingInputs } from './spriteDrawing';
 import * as THREE from 'three';
 import { atlasCompressionEnabled } from './atlasFormat';
 import { spritePerf, spritePerfAsync } from './spritePerf';
@@ -14,7 +16,6 @@ import {
   type ParsedAnim,
   type ParsedBuild,
   type ResolvedSprite,
-  type SharedFrame,
   type SpriteMaterialOptions,
 } from './animationAssets';
 import { registerSpriteRenderGroup } from './renderOrder';
@@ -23,6 +24,7 @@ import { InstancedArchiveSprites, type InstancedSprite } from './instancedArchiv
 import { installMatrixGate } from './matrixGate';
 import { SPRITE_SCALE } from './units';
 import type { ResolvedAnimState } from './animState';
+import { setSpriteBloomed } from './bloomedSprites';
 import type { SpriteArtSource } from './sprite';
 import {
   resolveDressedFrame,
@@ -118,7 +120,9 @@ interface SpriteAppearance {
 }
 
 const boundingHash = smallHash('bounding');
+const rgb = ([r, g, b]: readonly number[]) => [r, g, b] as const;
 
+/** Nothing that a shared frame does not show. The bloom of the whole sprite is its visual's and its instance's. */
 function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
   return (
     state.overrides.size === 0 &&
@@ -319,7 +323,7 @@ export interface ArchiveSprite {
   setOpacity(opacity: number): void;
   /** Per-entity tint, for sprites created with options.colour; shared atlas pixels stay unchanged. */
   setColour(colour: readonly [number, number, number]): void;
-  /** AnimState:SetErosionParams's amount on the shared-batch instance. */
+  /** AnimState:SetErosionParams's amount, whether the shared batches draw the sprite or its own mesh does. */
   setErosion(amount: number): void;
   /**
    * AnimState:SetScale(x, y): the art alone is scaled about its origin, after the facing flip; a negative scale mirrors
@@ -328,10 +332,14 @@ export interface ArchiveSprite {
   setAnimScale(x: number, y: number): void;
   /** AnimState:SetFloatParams and SetOceanBlendParams, on the sprite's own materials and its shared-batch instance. */
   setOceanShading(shading: import('./oceanShading').SpriteOceanShading): void;
+  /** AnimState:SetLightOverride: the least world light on the sprite. */
+  setLightOverride(light: number): void;
   /** A positive SetFinalOffset: drawn after the others on its foot, by its own and its shared-batch instance's key. */
   setDepthOffset(enabled: boolean): void;
   /** Whether the shared batches drew the last frame shown. */
   readonly drawnInstanced: boolean;
+  /** How its frames are drawn now, and what keeps them out of the shared batches; undefined while nothing is drawn. */
+  readonly drawing: SpriteDrawing | undefined;
   /** Sets the one listener told whenever `drawnInstanced` changes. */
   onDrawnInstanced?(listener: ((drawn: boolean) => void) | undefined): void;
   /**
@@ -420,33 +428,7 @@ function constructArchiveSprite(
   options: ArchiveSpriteOptions,
   { parsed, sharedBuilds, sharedSkin }: LoadedArchiveSprite,
 ): ArchiveSprite {
-  // Translucent previews cannot share the asset cache's materials with opaque insts.
-  const ownedMaterials: THREE.MeshBasicMaterial[] = [];
-  const sources = new Map<ArchiveSpriteBuild, ArchiveSpriteBuild>();
-  const materialCopies = new Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>();
-  const own = <T extends ArchiveSpriteBuild | undefined>(source: T): T => {
-    if (!source || (options.opacity === undefined && !options.colour)) {
-      return source;
-    }
-    for (const [owned, shared] of sources) {
-      if (shared === source) {
-        return owned as T;
-      }
-    }
-    const materials = source.materials.map(material => {
-      const copy = material.clone();
-      ownedMaterials.push(copy);
-      materialCopies.set(material, copy);
-      if (options.colour) {
-        copy.color.multiply(new THREE.Color().setRGB(...options.colour));
-      }
-      return copy;
-    });
-    const result = { ...source, materials };
-    sources.set(result, source);
-    return result as T;
-  };
-  const builds = sharedBuilds.map(own);
+  const builds = [...sharedBuilds];
   const buildAt = (index: number): ArchiveSpriteBuild => {
     const build = builds[index];
     if (!build) {
@@ -456,19 +438,11 @@ function constructArchiveSprite(
   };
   const loadedBuilds = () => builds.filter(build => build !== undefined);
   let artSource: SpriteArtSource | undefined = options.artSource;
-  let activeBuilds = artSource ? [artSource.build, ...(artSource.fallbackBuilds ?? [])].map(own) : loadedBuilds();
-  let skin: ArchiveSpriteSkin | undefined = own(options.skin ?? sharedSkin);
-  const applyOpacity = (opacity: number) => {
-    // The material stays transparent at full opacity: an opaque one joins three's opaque list, which draws before
-    // every transparent mesh, so the turf and ocean drawn after it would cover the sprite.
-    for (const material of ownedMaterials) {
-      material.opacity = opacity;
-      material.needsUpdate = true;
-    }
-  };
-  if (options.opacity !== undefined) {
-    applyOpacity(options.opacity);
-  }
+  let activeBuilds = artSource ? [artSource.build, ...(artSource.fallbackBuilds ?? [])] : loadedBuilds();
+  let skin: ArchiveSpriteSkin | undefined = options.skin ?? sharedSkin;
+  const style = new SpriteStyle(options.colour, options.opacity ?? definition.multColour?.[3] ?? 1);
+  // Translucent previews cannot share the asset cache's materials with opaque insts.
+  const dresser = new SpriteMaterialDresser(style, options.opacity !== undefined || options.colour !== undefined);
   const bankHash = smallHash(definition.bank);
   let facing: number | undefined;
   let flipped = false;
@@ -501,20 +475,18 @@ function constructArchiveSprite(
   const lights = symbolLights(definition);
   const sharedAnimations = options.sharedAnimations === 'all' ? 'all' : new Set(options.sharedAnimations);
   const cache = assets.frameCache;
-  const source = (build: ArchiveSpriteBuild) => sources.get(build) ?? build;
   const appearanceKey = () =>
     JSON.stringify([
-      activeBuilds.map(build => cache.idOf(source(build))),
-      skin ? cache.idOf(source(skin)) : 0,
+      activeBuilds.map(build => cache.idOf(build)),
+      skin ? cache.idOf(skin) : 0,
       [...overrides]
         .sort(([a], [b]) => a - b)
-        .map(([hash, override]) => [hash, override.hash, cache.idOf(source(override.source))]),
+        .map(([hash, override]) => [hash, override.hash, cache.idOf(override.source)]),
       [...hidden].sort((a, b) => a - b),
       [...hiddenLayers].sort((a, b) => a - b),
       [...lights].sort(([a], [b]) => a - b),
     ]);
   let sharedAppearance = '';
-  const tintedFrames = new WeakMap<SharedFrame, SharedFrame>();
   const model = new THREE.Group();
   model.name = options.name ?? `${definition.bank}:${definition.animation}`;
   model.userData.billboard = true;
@@ -526,13 +498,7 @@ function constructArchiveSprite(
   const matrixGate = installMatrixGate(model, visual, options.staticBillboard, undefined, options.dynamicParent);
   const renderer = new SpriteFrameRenderer(visual, options.pickable);
   const instances = options.instancedAnimations?.length
-    ? assets.instancedSprites.retain(
-        model,
-        visual,
-        options.colour,
-        options.opacity ?? definition.multColour?.[3] ?? 1,
-        options.foot,
-      )
+    ? assets.instancedSprites.retain(model, visual, style, options.foot)
     : undefined;
   let elapsed = 0;
   let previousFrame = -1;
@@ -549,7 +515,6 @@ function constructArchiveSprite(
   let runtimeOverrides: ReadonlyMap<number, SymbolOverride> = new Map();
   let runtimeHiddenLayers: ReadonlySet<number> = new Set();
   const buildOverrides = new Map<string, BuildOverride>();
-  const dresser = new SpriteMaterialDresser();
   // AnimState:SetSkin with animation banks of its own, drawn over the clip's frame.
   const skinLayers = () =>
     skin?.animations && skin.animationBanks?.size
@@ -560,15 +525,30 @@ function constructArchiveSprite(
   const batched = () =>
     !!instances &&
     (options.instancedAnimations === 'all' || (loop && options.instancedAnimations!.includes(animation.name)));
-  // An added colour alone leaves a batched clip in its batch, whose instance takes it.
-  const dressed = () =>
-    skinLayers().length > 0 ||
-    animState !== undefined ||
-    composites.length > 0 ||
-    runtimeOverrides.size > 0 ||
-    runtimeHiddenLayers.size > 0 ||
-    buildOverrides.size > 0 ||
-    !(batched() ? dresser.batchable : dresser.plain);
+  const drawingInputs: SpriteDrawingInputs = {
+    get clipInBatch() {
+      return batched();
+    },
+    get skinLayers() {
+      return skinLayers().length > 0;
+    },
+    get animState() {
+      return animState !== undefined;
+    },
+    get composites() {
+      return composites.length > 0;
+    },
+    get symbolOverrides() {
+      return runtimeOverrides.size > 0;
+    },
+    get hiddenLayers() {
+      return runtimeHiddenLayers.size > 0;
+    },
+    get buildOverrides() {
+      return buildOverrides.size > 0;
+    },
+  };
+  const dressed = () => spriteDrawing(drawingInputs).by === 'own';
   let resolvedFrame: readonly ResolvedSprite[] | undefined;
   const ownAppearance = (): SpriteAppearance => ({
     animation,
@@ -600,11 +580,9 @@ function constructArchiveSprite(
   // Keep only source data in the deferred resolver, without retaining this entity's controller or private materials.
   const snapshotAppearance = (): SpriteAppearance => ({
     animation,
-    builds: activeBuilds.map(source),
-    skin: skin && source(skin),
-    overrides: new Map(
-      [...overrides].map(([hash, override]) => [hash, { hash: override.hash, source: source(override.source) }]),
-    ),
+    builds: [...activeBuilds],
+    skin,
+    overrides: new Map(overrides),
     hidden: new Set(hidden),
     hiddenLayers: new Set(hiddenLayers),
     lights,
@@ -623,7 +601,10 @@ function constructArchiveSprite(
             ],
             dressing,
           )
-        : resolveAppearanceFrame(ownAppearance(), index);
+        : resolveAppearanceFrame(ownAppearance(), index).map(sprite => ({
+            ...sprite,
+            materials: dresser.dress(sprite.materials),
+          }));
   const update = (dt: number, refresh = false) => {
     if (disposed) {
       return;
@@ -659,7 +640,8 @@ function constructArchiveSprite(
       return;
     }
     resolvedFrame = undefined;
-    const ownFrame = dressed();
+    const { by } = spriteDrawing(drawingInputs);
+    const ownFrame = by === 'own';
     // Preserve genuinely empty source frames rather than inventing replacement art.
     if (ownFrame) {
       renderer.show((resolvedFrame = resolveSprites(index, false)));
@@ -668,21 +650,14 @@ function constructArchiveSprite(
       const frame = cache.get(`${cache.idOf(animation)}:${sharedAppearance}:${index}`, () =>
         resolveSprites(index, true),
       );
-      let tinted = tintedFrames.get(frame);
-      if (!tinted) {
-        tinted = ownedMaterials.length
-          ? { ...frame, materials: frame.materials.map(material => materialCopies.get(material) ?? material) }
-          : frame;
-        tintedFrames.set(frame, tinted);
-      }
-      renderer.showShared(tinted);
+      renderer.showShared(frame, dresser.dress(frame.materials));
     } else {
       renderer.show(resolveSprites(index, false));
     }
     // Frames replace baked vertex geometry, not Object3D transforms. Only a facing flip
     // invalidates the transform; animation and spatial-envelope changes have their own owners.
     applyVisualScale();
-    const instanced = !ownFrame && batched();
+    const instanced = by === 'batch';
     if (drawnInstanced !== instanced) {
       drawnInstanced = instanced;
       drawnInstancedListener?.(instanced);
@@ -737,13 +712,26 @@ function constructArchiveSprite(
     previousFrame = -1;
     update(0, true);
   };
+  /** Both pipelines read the style: the batch when it next draws, the sprite's own materials now. */
+  const setStyle = <K extends keyof SpriteStyleValues>(field: K, value: SpriteStyleValues[K]): void => {
+    if (disposed) {
+      return;
+    }
+    if (!style.set(field, value)) {
+      return;
+    }
+    if (dresser.refresh()) {
+      redraw();
+    }
+    renderer.syncDepthOffset();
+  };
   try {
     update(0);
   } catch (error) {
     matrixGate?.dispose();
     instances?.dispose();
     renderer.dispose();
-    ownedMaterials.forEach(material => material.dispose());
+    dresser.dispose();
     visual.traverse(object => {
       if (object instanceof THREE.Mesh) {
         object.geometry.dispose();
@@ -809,6 +797,8 @@ function constructArchiveSprite(
       }
     },
     setAnimState(state) {
+      setSpriteBloomed(visual, state.bloom === true);
+      instances?.setBloom(state.bloom === true);
       // Declarations that were all taken away leave the sprite to its shared frames again.
       const next = animStateDeclaresNothing(state) ? undefined : state;
       if (next === animState) {
@@ -825,7 +815,7 @@ function constructArchiveSprite(
         if (disposed || builds[0]) {
           return;
         }
-        builds[0] = own(build);
+        builds[0] = build;
         if (!artSource) {
           activeBuilds = loadedBuilds();
           redraw();
@@ -844,7 +834,7 @@ function constructArchiveSprite(
         return;
       }
       artSource = next;
-      activeBuilds = [next.build, ...(next.fallbackBuilds ?? [])].map(own);
+      activeBuilds = [next.build, ...(next.fallbackBuilds ?? [])];
       const clip = findClip(animation.name);
       if (clip?.frames.length) {
         animation = clip;
@@ -852,9 +842,8 @@ function constructArchiveSprite(
       redraw();
     },
     setTint(tint) {
-      dresser.setTint(tint);
-      instances?.setAddColour(dresser.add);
-      redraw();
+      setStyle('tint', { colour: rgb(tint.colour), amount: tint.amount });
+      setStyle('add', rgb(tint.add ?? [0, 0, 0]));
     },
     setComposites(frames) {
       if (sameComposites(frames, composites)) {
@@ -904,28 +893,16 @@ function constructArchiveSprite(
       if (options.opacity === undefined) {
         throw new Error(`Sprite ${model.name} does not own its materials`);
       }
-      applyOpacity(opacity);
-      renderer.syncDepthOffset();
-      instances?.setOpacity(opacity);
+      setStyle('opacity', opacity);
     },
     setColour(colour) {
       if (!options.colour) {
         throw new Error(`Sprite ${model.name} does not own its colour`);
       }
-      if (disposed) {
-        return;
-      }
-      const tint = new THREE.Color().setRGB(...colour);
-      for (const [material, copy] of materialCopies) {
-        copy.color.copy(material.color).multiply(tint);
-      }
-      renderer.syncDepthOffset();
-      instances?.setColour(colour);
+      setStyle('colour', rgb(colour));
     },
     setErosion(amount: number) {
-      if (!disposed) {
-        instances?.setErosion(amount);
-      }
+      setStyle('erosion', Math.max(0, Math.min(1, amount)));
     },
     setAnimScale(x: number, y: number) {
       animScaleX = x;
@@ -935,16 +912,19 @@ function constructArchiveSprite(
       }
     },
     setOceanShading(shading) {
-      if (!disposed) {
-        renderer.setOceanShading(shading);
-        instances?.setOceanShading(shading);
-      }
+      setStyle('ocean', shading);
+    },
+    setLightOverride(light: number) {
+      setStyle('light', light);
     },
     setDepthOffset(enabled) {
       if (!disposed) {
         renderer.setDepthOffset(enabled);
         instances?.setDepthOffset(enabled);
       }
+    },
+    get drawing() {
+      return spriteDrawing(drawingInputs);
     },
     get drawnInstanced() {
       return drawnInstanced;
@@ -956,11 +936,10 @@ function constructArchiveSprite(
       if (disposed) {
         return;
       }
-      const replacement = own(next);
-      if (replacement === skin) {
+      if (next === skin) {
         return;
       }
-      skin = replacement;
+      skin = next;
       sharedAppearance = '';
       previousFrame = -1;
       update(0, true);
@@ -1055,11 +1034,11 @@ function constructArchiveSprite(
         return;
       }
       disposed = true;
+      setSpriteBloomed(visual, false);
       instances?.dispose();
       matrixGate?.dispose();
       renderer.dispose();
       dresser.dispose();
-      ownedMaterials.forEach(material => material.dispose());
       model.removeFromParent();
       visual.traverse(object => {
         if (object instanceof THREE.Mesh) {
@@ -1184,7 +1163,7 @@ export async function preloadSharedArchiveFrames(
     },
     retainAtRoot(root, foot) {
       const sprite = assets.instancedSprites.retainAtRoot(root, scale, foot);
-      sprite.setOpacity(definition.multColour?.[3] ?? 1);
+      sprite.style.set('opacity', definition.multColour?.[3] ?? 1);
       sprite.setDepthOffset(true);
       sprite.setFacesCamera(true);
       return {

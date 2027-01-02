@@ -1,4 +1,5 @@
 import { defineScene, pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const scene = (name, seed, { prefabFiles = [], animations = {}, ...rest }) =>
   defineScene(name, seed, {
@@ -24,6 +25,11 @@ const plug = { module: ['module', 'wx', 6] };
 const hit = { attack: ['foe', 'wx'] };
 
 export const taserScenes = [
+  ...standardScenes('wx78module_taser', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/wx78_modules.lua'],
+    animations: { chips: ['wx_chips.zip'] },
+  }),
   // The second hit comes 2 ticks after the first, within the cooldown of 0.1 s, the third after it.
   scene('taser-shock', 42, {
     entities: [wx, module, foe],

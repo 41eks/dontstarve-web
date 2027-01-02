@@ -6,14 +6,8 @@ import { readFile } from 'node:fs/promises';
 import { PhysicsWorld } from '../../componets/src/physicsWorld';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  LIGHTNING_GOAT_BUILD,
-  LIGHTNING_GOAT_HEALTH,
-  LIGHTNING_GOAT_SHOCKED_BUILD,
-  LightningGoatInstance,
-  lightningGoatPrefabs,
-  type LightningGoatWorld,
-} from '../src/lightninggoat';
+import { LightningGoatInstance, lightningGoatPrefabs } from '../src/lightninggoat';
+import { LIGHTNINGGOAT_CONFIG as CONFIG } from '../src/generated/lightninggoat.schema';
 import { SendLightningStrike } from '../src/lightning';
 import { createSignal, type WorldPhase, type WorldContentEnvironment } from '@dontstarve-web/signals';
 import { Update } from '../../prefab/src/update';
@@ -53,7 +47,7 @@ function setup(random: () => number = () => 0) {
   );
   const clock = createSignal<{ phase: WorldPhase }>({ phase: 'day' }),
     cycle = createSignal<WorldPhase>('day');
-  const sources: WorldContentEnvironment = {
+  const sources = {
     ...createTestWorldSources(),
     playerpositions: createSignal<THREE.Vector3[]>([]),
     snowLevel: createSignal(0),
@@ -62,12 +56,13 @@ function setup(random: () => number = () => 0) {
     temperature: createSignal(30),
     cycle,
     season: createSignal({ season: 'spring', progress: 0.5 }),
-  };
+  } satisfies WorldContentEnvironment;
   bindWorldContent(sources);
-  const world: LightningGoatWorld = {
+  vi.spyOn(Math, 'random').mockImplementation(random);
+  const world = {
     clock,
     random,
-    secondsUntilNextDay: now => DAY - (now % DAY),
+    secondsUntilNextDay: (now: number) => DAY - (now % DAY),
   };
   const physics = new PhysicsWorld(),
     displays = new PrefabDisplayGroup(new THREE.Scene());
@@ -75,7 +70,7 @@ function setup(random: () => number = () => 0) {
     displays,
     '/dst/data/anim',
     { physics },
-    { ...lightningGoatPrefabs(world), ...herdPrefabs({ ...world, random }) },
+    { ...lightningGoatPrefabs(), ...herdPrefabs({ ...world, random }) },
   );
   const inst = prefabs.spawnAs(LightningGoatInstance, 'lightninggoat', new THREE.Vector3());
   return {
@@ -96,6 +91,7 @@ function setup(random: () => number = () => 0) {
     strike: (position: THREE.Vector3) => SendLightningStrike(position),
     endDay: () => {
       scheduler.advance(world.secondsUntilNextDay(scheduler.now));
+      sources.cycles.set(sources.cycles.value + 1);
     },
     tick: (seconds: number) => {
       for (let i = 0; i < Math.round(seconds * 10); i++) {
@@ -131,7 +127,7 @@ describe('lightninggoat', () => {
       ).toBe(true);
       expect(s.inst.hasTag('charged')).toBe(false);
       expect([s.inst.components.health.maxhealth, s.inst.components.herdmember.herdprefab]).toEqual([
-        LIGHTNING_GOAT_HEALTH,
+        CONFIG.health,
         'lightninggoatherd',
       ]);
       expect(s.inst.sg.inst).toBe(s.inst);
@@ -171,6 +167,24 @@ describe('lightninggoat', () => {
     }
   });
 
+  it('gives up a target once it has gone LIGHTNING_GOAT_CHASE_DIST from its herd', () => {
+    const s = setup();
+    try {
+      const { combat, herdmember } = s.inst.components;
+      const herd = s.prefabs.spawn('lightninggoatherd', new THREE.Vector3())!;
+      vi.spyOn(herdmember, 'GetHerd').mockReturnValue(herd as never);
+      const target = s.addPlayer(new THREE.Vector3()) as never;
+      const keeps = (units: number) => {
+        s.inst.setPosition(units * UNIT, 0, 0);
+        return combat.keeptargetfn!(s.inst as never, target);
+      };
+      const { chaseDist } = CONFIG.combat;
+      expect([keeps(chaseDist - 1), keeps(chaseDist + 1)]).toEqual([true, false]);
+    } finally {
+      s.dispose();
+    }
+  });
+
   it('is charged by a lightning strike it draws, and discharges after three day boundaries', () => {
     const s = setup();
     try {
@@ -179,12 +193,13 @@ describe('lightninggoat', () => {
       expect(s.inst.sg.stateName).toBe('shocked');
       expect(['charged', 'electricdamageimmune'].every(tag => s.inst.hasTag(tag))).toBe(true);
       expect([s.build(), s.fxShown(), !!s.inst.light.peek(), s.inst.components.electricattacks !== undefined]).toEqual([
-        LIGHTNING_GOAT_SHOCKED_BUILD,
+        CONFIG.chargedBuild,
         true,
         true,
         true,
       ]);
       expect(s.inst.components.inspectable.getstatus?.()).toBe('CHARGED');
+      expect(s.inst.AnimState.json.value.bloom).toBe(true);
       expect(s.record().components.lightninggoat).toEqual({ charged: true, chargeleft: 3 });
       s.endDay();
       s.endDay();
@@ -196,11 +211,12 @@ describe('lightninggoat', () => {
         undefined,
         'discharge',
       ]);
+      expect(s.inst.AnimState.json.value.bloom).toBeUndefined();
       expect(s.inst.hasTag('charged') || s.inst.components.electricattacks !== undefined).toBe(false);
       // discharge's frame 18 restores the plain build and hides the fx layer.
-      expect(s.build()).toBe(LIGHTNING_GOAT_SHOCKED_BUILD);
+      expect(s.build()).toBe(CONFIG.chargedBuild);
       s.tick(0.7);
-      expect([s.build(), s.fxShown()]).toEqual([LIGHTNING_GOAT_BUILD, false]);
+      expect([s.build(), s.fxShown()]).toEqual([CONFIG.build, false]);
       expect(s.record().components.lightninggoat).toBeUndefined();
     } finally {
       s.dispose();
@@ -227,7 +243,7 @@ describe('lightninggoat', () => {
       );
       const [saved] = deserializeSave(json, SAVE_CATALOG).world.entities.lightninggoat;
       expect(saved.components).toMatchObject({
-        health: { health: 460, maxhealth: LIGHTNING_GOAT_HEALTH },
+        health: { health: 460, maxhealth: CONFIG.health },
         lightninggoat: { charged: true, chargeleft: 2 },
       });
       const restored = s.restore({ ...saved, id: 'restored' });

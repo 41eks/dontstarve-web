@@ -82,6 +82,7 @@ export function polarLight(ageSeconds: number): PrefabLocalLight {
 export class StaffLightInstance extends PrefabInstance {
   readonly no_wet_prefix = true;
   _killed = false;
+  ForceExtinguish?: (inst: StaffLightInstance) => void;
   /** makestafflight's arguments, which its local functions close over. */
   readonly settings: (typeof STAFF_LIGHTS)[StaffLightId];
   declare SoundEmitter: SoundEmitter;
@@ -104,6 +105,9 @@ export class StaffLightInstance extends PrefabInstance {
     if (settings.idles.length === 1) {
       this.AnimState.PushAnimation(settings.idles[0], true);
     }
+    // Lua 108
+    this.sprite.setAnimState(this.AnimState.json);
+    this.AnimState.SetBloomEffectHandle();
 
     this.addTag('ignorewalkableplatforms');
     this.physicsRadiusOverride = 0.5;
@@ -122,6 +126,7 @@ export class StaffLightInstance extends PrefabInstance {
     const sanityaura = addComponent(this, 'sanityaura', SanityAura);
     sanityaura.aura = SANITYAURA_SMALL;
 
+    this.ForceExtinguish = ForceExtinguish;
     const hauntable = addComponent(this, 'hauntable', Hauntable);
     hauntable.SetHauntValue(HAUNT_SMALL);
     hauntable.SetOnHauntFn(onhaunt);
@@ -186,12 +191,17 @@ function ontimer(inst: StaffLightInstance, data: { name: string }): void {
   }
 }
 
-function onhaunt(inst: StaffLightInstance): boolean {
+/** stafflight.lua 54: `local function ForceExtinguish`. */
+function ForceExtinguish(inst: StaffLightInstance): void {
   const timer = inst.components.timer!;
   if (timer.TimerExists(EXTINGUISH)) {
     timer.StopTimer(EXTINGUISH);
     kill_light(inst);
   }
+}
+
+function onhaunt(inst: StaffLightInstance): boolean {
+  inst.ForceExtinguish!(inst);
   return true;
 }
 

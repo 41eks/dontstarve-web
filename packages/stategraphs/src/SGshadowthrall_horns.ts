@@ -18,13 +18,12 @@ import {
   ToggleOnCharacterCollisions,
   type PassThroughMem,
 } from '../../prefab/src/standardcomponents';
-import { CommonHandlers } from './commonstates';
+import { CommonHandlers, CommonStates, type FallMem } from './commonstates';
 import { EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph';
 import { TheSim } from '../../prefab/src/TheSim';
 
 /**
- * stategraphs/SGshadowthrall_horns.lua. Not ported: CommonHandlers.OnFallInVoid with CommonStates.AddVoidFallStates
- * (Lua 40, 808; drownable is not ported).
+ * stategraphs/SGshadowthrall_horns.lua.
  */
 export type ShadowThrallHornsStateName =
   | 'idle'
@@ -38,7 +37,9 @@ export type ShadowThrallHornsStateName =
   | 'jump'
   | 'jump_pst'
   | 'spit'
-  | 'slap';
+  | 'slap'
+  | 'abyss_fall'
+  | 'abyss_drop';
 type Name = ShadowThrallHornsStateName;
 
 /** The doattack event's data, as ChooseAttack reads it. */
@@ -48,32 +49,33 @@ type Devourable = PrefabInstance;
 
 /** The graph's statemem and mem fields, and the data its states are entered with. */
 interface Spec {
-  mem: PassThroughMem & {
-    // sg.statemem
-    spawning: boolean;
-    targets: Set<PrefabInstance>;
-    doattack: DoAttackData;
-    accel: number;
-    decel: number;
-    target: CombatInst;
-    targetpos: Vector3;
-    tracking: boolean;
-    speed: number;
-    devoured: Devourable;
-    jumping: boolean;
-    // sg.statemem of commonstates.lua
-    thawing: boolean;
-    data: unknown;
-    fx: unknown;
-    not_interrupted: boolean;
-    // sg.mem
-    lastattack: number;
-    nextwalkvocal: number;
-    // sg.mem of commonstates.lua
-    burn_on_electrocute: boolean;
-    noelectrocute: boolean;
-    nocorpse: boolean;
-  };
+  mem: PassThroughMem &
+    Required<FallMem> & {
+      // sg.statemem
+      spawning: boolean;
+      targets: Set<PrefabInstance>;
+      doattack: DoAttackData;
+      accel: number;
+      decel: number;
+      target: CombatInst;
+      targetpos: Vector3;
+      tracking: boolean;
+      speed: number;
+      devoured: Devourable;
+      jumping: boolean;
+      // sg.statemem of commonstates.lua
+      thawing: boolean;
+      data: unknown;
+      fx: unknown;
+      not_interrupted: boolean;
+      // sg.mem
+      lastattack: number;
+      nextwalkvocal: number;
+      // sg.mem of commonstates.lua
+      burn_on_electrocute: boolean;
+      noelectrocute: boolean;
+      nocorpse: boolean;
+    };
   data: {
     spawndelay: number | undefined;
     jump: CombatInst | undefined;
@@ -940,15 +942,17 @@ const states = [
   }),
 ];
 
-// Not ported (Lua 808): CommonStates.AddVoidFallStates(states, {voiddrop = "hit",}); drownable is not ported.
+// Lua 1040
+CommonStates.AddVoidFallStates<Inst, Name, Spec>(states, { voiddrop: clips.hit.name });
 
 /** StateGraph("shadowthrall_horns", states, events, "idle"), Lua 810. */
 export function ShadowThrallHornsStateGraph(inst: Inst): ShadowThrallHornsStateGraph {
   const sg = new StateGraphInstance<Inst, Name, Spec>(inst, states, []);
-  // Lua 33-43. Not ported (Lua 40): CommonHandlers.OnFallInVoid.
+  // Lua 33-43
   sg.listenForEvent('doattack', ondoattack);
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, Spec>(false, true),
+    CommonHandlers.OnFallInVoid<Inst, Name, Spec>(),
     CommonHandlers.OnAttacked<Inst, Name, Spec>(),
     CommonHandlers.OnDeath<Inst, Name, Spec>(),
   ]) {

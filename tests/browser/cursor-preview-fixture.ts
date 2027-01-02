@@ -2,9 +2,10 @@ import { createTestWorldSources } from '../fixtures/worldSources';
 import * as THREE from 'three';
 import { CursorLabelUi } from '../../packages/ui/src/cursor-label';
 import { DstLightingRenderer } from '@dontstarve-web/display';
+import { SpriteMaterialDresser } from '../../packages/animation/src/spriteDressing';
+import { SpriteStyle } from '../../packages/animation/src/spriteStyle';
 import { spawnLightEntity } from '../../packages/prefab/src/localLight';
 import { createEmptyEntity, prefabInstance } from '../../packages/prefab/src/prefabInstance';
-import { displayLightOverride } from '../../packages/display/src/displaySprites';
 import { TORCH_LIGHT } from '../../packages/prefab/src/torch';
 import { managedBuildings } from '../fixtures/managedBuildings';
 import { createInventoryStore, testItem } from '../fixtures/testInventory';
@@ -38,18 +39,20 @@ export async function checkCursorPreview() {
     new THREE.MeshBasicMaterial({ color: 0xffffff }),
   );
   scene.add(ground);
-  // A placer entity: its display reports the light override its sprite json declares.
-  const placer = createEmptyEntity('preview'),
-    preview = placer.display.model;
-  preview.add(
-    new THREE.Mesh(
-      new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    ),
-  );
+  // White art drawn with a sprite's own materials, whose style carries the placer's light override.
+  const whiteAtlas = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  whiteAtlas.needsUpdate = true;
+  const previewStyle = new SpriteStyle(),
+    previewMaterials = new SpriteMaterialDresser(previewStyle, true),
+    [previewMaterial] = previewMaterials.dress([new THREE.MeshBasicMaterial({ map: whiteAtlas })]);
+  const setPreviewLight = (light: number) => {
+    previewStyle.set('light', light);
+    previewMaterials.refresh();
+  };
+  const preview = new THREE.Mesh(new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), previewMaterial);
   preview.position.set(-6, 0.1, 0);
   scene.add(preview);
-  placer.instance.sprite.setLightOverride(1);
+  setPreviewLight(1);
   const ui = new CursorLabelUi(renderer.domElement, '/dst/data/fonts/controllers.zip');
   await ui.ready;
   const pointer = { hasPointer: true, isOverGround: true, pointerClientX: 200, pointerClientY: 220 };
@@ -104,7 +107,7 @@ export async function checkCursorPreview() {
   draw();
   const torch = { preview: sample(-6, 0), ground: sample(6, 0), label: labelState() };
   removeTorchLight();
-  placer.instance.sprite.setLightOverride(null);
+  setPreviewLight(0);
   await settle();
   draw();
   const committed = { preview: sample(-6, 0), ground: sample(6, 0) };
@@ -113,7 +116,8 @@ export async function checkCursorPreview() {
   lighting.update(4);
   draw();
   const dayLabel = labelState();
-  placer.instance.remove();
+  preview.removeFromParent();
+  previewMaterials.dispose();
 
   // Real animation/build assets: previews stay in the scene and foot sorting; a committed building draws without
   // the placer's light override, and cancellation clears it.
@@ -149,7 +153,7 @@ export async function checkCursorPreview() {
   const chestPreview = chest.renderEntities[0].object;
   const building = {
     inScene: chestPreview.parent === scene,
-    override: displayLightOverride(chestPreview),
+    override: prefabInstance(chestPreview)?.sprite.sprite.value.lightOverride ?? 0,
     footY: chest.renderEntities[0].footPosition.y,
     label: labelState(),
   };
@@ -164,7 +168,7 @@ export async function checkCursorPreview() {
   const placed = {
     previewRemoved: chestPreview.parent === null,
     inScene: builtChest !== chestPreview && builtChest?.parent === scene,
-    override: (builtChest && displayLightOverride(builtChest)) || null,
+    override: (builtChest && (prefabInstance(builtChest)?.sprite.sprite.value.lightOverride ?? 0)) || null,
     count: chest.exportRecords().length,
     label: labelState(),
   };
@@ -179,14 +183,16 @@ export async function checkCursorPreview() {
   window.dispatchEvent(new PointerEvent('pointermove', { clientX: 200, clientY: 220 }));
   deploy.update();
   const wallPreview = scene.children.find(child => prefabInstance(child)?.prefab === 'wall_stone_item_placer')!;
-  const wallBefore = { inScene: wallPreview.parent === scene, override: displayLightOverride(wallPreview) };
+  const wallBefore = {
+    inScene: wallPreview.parent === scene,
+    override: prefabInstance(wallPreview)?.sprite.sprite.value.lightOverride ?? 0,
+  };
   held = false;
   deploy.update();
   deploy.dispose();
   slot.remove();
   const cancelled = {
     removed: wallPreview.parent === null,
-    override: displayLightOverride(wallPreview) || null,
     count: chest.exportRecords().filter(({ prefabId }) => prefabId === 'wall_stone').length,
     label: labelState(),
   };

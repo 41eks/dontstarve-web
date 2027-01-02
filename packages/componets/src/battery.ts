@@ -45,7 +45,8 @@ export class Battery<Inst extends BatteryInst = BatteryInst, User = unknown> {
 
   /** Can return a lower mult if the battery supports partial charge when not enough power is left. */
   ResolvePartialChargeMult(user: User | undefined, mult: number): number {
-    return this.resolvepartialchargemult?.(this.inst, user, mult) || mult;
+    // Lua's `or`: a mult of 0, when nothing is left, is an answer.
+    return this.resolvepartialchargemult?.(this.inst, user, mult) ?? mult;
   }
 
   CanBeUsed(user?: User, mult?: number): BatteryCanBeUsedResult {

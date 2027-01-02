@@ -6,6 +6,7 @@ import { ShadowThrallHornsBrain } from '../../brains/src/shadowthrall_horns_brai
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import { EntityTracker } from '../../componets/src/entitytracker';
+import { Drownable } from '../../componets/src/drownable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
 import { KnownLocations } from '../../componets/src/knownlocations';
@@ -34,7 +35,7 @@ import type { ReadonlyVector3 } from './transform';
 import { AllPlayers } from './AllPlayers';
 
 /**
- * prefabs/shadowthrall_horns.lua. Not ported: drownable and the void fall it drives (Lua 260), colouradder,
+ * prefabs/shadowthrall_horns.lua. Not ported: colouradder,
  * colouraddersync and OnColourChanged (Lua 175-180, 215, 241, 288; no component is ported), the scrapbook fields (Lua 212-213) and the lootdropper's winter feast ornaments (GetWintersFeastOrnaments, Lua
  * 120-126, 283; lootdropper.lua 437-455 is not ported).
  */
@@ -78,6 +79,7 @@ export class ShadowThrallHornsInstance extends PrefabInstance {
     locomotor: LocoMotor;
     health: Health;
     combat: Combat;
+    drownable: Drownable;
     planarentity: PlanarEntity;
     planardamage: PlanarDamage;
     lootdropper: LootDropper;
@@ -312,7 +314,8 @@ function fn(
   const locomotor = addComponent(inst, 'locomotor', LocoMotor);
   locomotor.walkspeed = dstUnitsToWorld(CONFIG.walkspeed);
 
-  // Not ported (Lua 260): drownable.
+  // Lua 290
+  addComponent(inst, 'drownable', Drownable);
 
   // Lua 262-264
   const health = addComponent(inst, 'health', Health, undefined);

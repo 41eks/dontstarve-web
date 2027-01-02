@@ -1,9 +1,10 @@
-import { SpriteState } from '@dontstarve-web/display';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -135,11 +136,13 @@ function DropDeathLoot(inst: TentacleInstance): void {
  * tentacle.lua fn. The SoundEmitter is added (SGtentacle's rumble loop plays on it); the scrapbook animation is a
  * field. The attacked listener runs OnAttacked, and the stategraph is SGtentacle.
  */
-function fn(): TentacleInstance {
+function fn(sprites: SpriteResources): TentacleInstance {
   const inst = new TentacleInstance(
     TENTACLE_ID,
     new SpriteState({ name: CONFIG.clips[CONFIG.initialClip].name, held: true, billboard: true }),
   );
+  // The frozen states' swap_frozen is drawn from the AnimState.
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
   inst.AddSoundEmitter();
   // Physics:SetCylinder(0.25, 2) is the prefab's `physics` declaration.
   inst.scrapbook_anim = CONFIG.scrapbookAnim;
@@ -156,6 +159,19 @@ function fn(): TentacleInstance {
 
   const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(CONFIG.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
@@ -189,12 +205,14 @@ function fn(): TentacleInstance {
 export function tentaclePrefabs(): Readonly<Record<typeof TENTACLE_ID, PrefabEntityDefinition<TentacleInstance>>> {
   return {
     [TENTACLE_ID]: {
-      fn: () => fn(),
+      fn: (_position, sprites) => fn(sprites),
       assets: {
         animationArchive: CONFIG.archive,
         buildArchives: CONFIG.buildArchives,
         bank: CONFIG.bank,
       },
+      // health.lua's erosion fades a dead one alone.
+      assetOptions: { colour: [1, 1, 1], opacity: 1 },
       physics: {
         make: (inst, radius) => inst.physics.SetCylinder(radius, CONFIG.physics.height),
         radius: CONFIG.physics.radius,

@@ -214,16 +214,16 @@ it('walks and sends its horns in eight facings that follow the heading', async (
     const sg = inst.sg as unknown as { goToState(name: string): void };
     inst.setRotation(45);
     sg.goToState('walk');
-    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 45, facingMode: 8 });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 8, rotation: 45 });
     sg.goToState('idle');
-    expect(inst.sprite.sprite.value).toMatchObject({ facingRotation: 45, facingMode: 4 });
+    expect(inst.transform.facing.peek()).toEqual({ faces: 4, rotation: 45 });
     const horn = context.prefabs.spawnAs(
       RuinsNightmareHornAttackInstance,
       RUINSNIGHTMARE_HORN_ATTACK_ID,
       new Vector3(1, 0, 2),
     );
     horn.setRotation(90);
-    expect(horn.sprite.sprite.value).toMatchObject({ facingRotation: 90, facingMode: 8 });
+    expect(horn.transform.facing.peek()).toEqual({ faces: 8, rotation: 90 });
   } finally {
     context.dispose();
   }

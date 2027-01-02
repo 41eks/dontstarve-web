@@ -1,0 +1,1297 @@
+{
+  "version": 1,
+  "prefab": "snowball",
+  "file": "prefabs/waterprojectiles.lua",
+  "inputs": [
+    {
+      "path": "beefalo_clothing.lua",
+      "sha256": "1b3affed9b341883c3a507d8f26d12f89ebc103af81590d1d92e9dfa57e78e7f"
+    },
+    {
+      "path": "class.lua",
+      "sha256": "eff1a5280260c73c9fc4c8bdff95ae31a35c80f62764749722bfc123f8694454"
+    },
+    {
+      "path": "clothing.lua",
+      "sha256": "8a8d496002787eb6fafeae3c77628c91114d390c67bac9101bbf460e9f929772"
+    },
+    {
+      "path": "constants.lua",
+      "sha256": "8df0b459f08d4bf8dc9cf576b829f739a363c17ed3fa1734f2351fafd2b877d2"
+    },
+    {
+      "path": "easing.lua",
+      "sha256": "c2688aa196b250aa0b73ebdc41395cf0e167dfbeb61c481de92e2b63f70ca446"
+    },
+    {
+      "path": "emote_items.lua",
+      "sha256": "a6eb4593f2297582baab39fad236e04042672a3bae03fb5d4d13dfc489cae51e"
+    },
+    {
+      "path": "entitlementlookups.lua",
+      "sha256": "a7bb6d251063380247c12e60af8142693f126a9c43e648a7219de88cb68a011c"
+    },
+    {
+      "path": "idleanimations_items.lua",
+      "sha256": "a7b5ba56ac0de7c49940199df44cc454bbd775ea8b10998f43e72f662b3e5342"
+    },
+    {
+      "path": "item_blacklist.lua",
+      "sha256": "ec3d63ce394b584d09bacd79309b9229b72442c65d57db76d35e7bc1775003bf"
+    },
+    {
+      "path": "math2d.lua",
+      "sha256": "143345891dcf2ddf701817c98ef527072e343c86ad33d5fccd20877ac90480f6"
+    },
+    {
+      "path": "misc_items.lua",
+      "sha256": "399add2d53889628cedf1b8eada83257b6dadd9fce9cce7aa57378320a092a2f"
+    },
+    {
+      "path": "prefabs/fertilizer_nutrient_defs.lua",
+      "sha256": "5bddc6e5201fe049022a3d597f5c474c6e93fd9f61ba9611f7c2ba9d8a15a928"
+    },
+    {
+      "path": "prefabs/waterprojectiles.lua",
+      "sha256": "1b9b480277ffef8c000cea6c1e2cccdd1c0379ff8366a2c5bd428971e610783c"
+    },
+    {
+      "path": "prefabs/waxed_plant_common.lua",
+      "sha256": "779154db72e2eb51a8c784b9caaa7c814c8e619e00844ff9226d909f66c2a7bb"
+    },
+    {
+      "path": "prefabskins.lua",
+      "sha256": "55c82bad6f2978f54043492d728a23a96529590465569c13e6de0253fac167ab"
+    },
+    {
+      "path": "standardcomponents.lua",
+      "sha256": "6a9d8f9b63b14b5736bc50dbfda2d8c9b067fb0b69f5dda447c03b396b6f74e9"
+    },
+    {
+      "path": "techtree.lua",
+      "sha256": "a98c86aca4cbb9ee1d9b33648af29822ad86edf4f55148723baaf5a86aab77d6"
+    },
+    {
+      "path": "tuning.lua",
+      "sha256": "7c7f4de9f7e57a7e37eaee372340a5ac55d5c3d001bebd4e33b0b1598a9f940d"
+    },
+    {
+      "path": "util.lua",
+      "sha256": "9c13ed09268532dcb596edbd91f5157c28775b2739b1e9cd1b89a149c9300f2a"
+    },
+    {
+      "path": "vector3.lua",
+      "sha256": "35ddbd44f4a3dce42bb2526cec1e81f278cda8adef45018ba83f4eef6aad0636"
+    }
+  ],
+  "localFunctions": [
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "OnHitBile",
+      "parameters": [
+        "inst",
+        "attacker",
+        "target"
+      ],
+      "startLine": 58,
+      "endLine": 74,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "OnHitInk",
+      "parameters": [
+        "inst",
+        "attacker",
+        "target"
+      ],
+      "startLine": 77,
+      "endLine": 93,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "OnHitSnow",
+      "parameters": [
+        "inst",
+        "attacker",
+        "target"
+      ],
+      "startLine": 95,
+      "endLine": 99,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "OnHitWater",
+      "parameters": [
+        "inst",
+        "attacker",
+        "target"
+      ],
+      "startLine": 101,
+      "endLine": 105,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "common_fn",
+      "parameters": [
+        "bank",
+        "build",
+        "anim",
+        "tag",
+        "isinventoryitem"
+      ],
+      "startLine": 107,
+      "endLine": 168,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "snowball_fn",
+      "parameters": [],
+      "startLine": 170,
+      "endLine": 192,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 401
+        }
+      ]
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "onequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 194,
+      "endLine": 204,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "onunequip",
+      "parameters": [
+        "inst",
+        "owner"
+      ],
+      "startLine": 206,
+      "endLine": 213,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "onthrown",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 215,
+      "endLine": 231,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "ReticuleTargetFn",
+      "parameters": [],
+      "startLine": 233,
+      "endLine": 246,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "onuseaswatersource",
+      "parameters": [
+        "inst"
+      ],
+      "startLine": 248,
+      "endLine": 254,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "waterballoon_fn",
+      "parameters": [],
+      "startLine": 256,
+      "endLine": 310,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 402
+        }
+      ]
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "ink_fn",
+      "parameters": [],
+      "startLine": 312,
+      "endLine": 337,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 403
+        }
+      ]
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "OnHitWaterstreak",
+      "parameters": [
+        "inst",
+        "attacker",
+        "target"
+      ],
+      "startLine": 339,
+      "endLine": 350,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": false
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "waterstreak_fn",
+      "parameters": [],
+      "startLine": 353,
+      "endLine": 372,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 405
+        }
+      ]
+    },
+    {
+      "file": "prefabs/waterprojectiles.lua",
+      "name": "bile_fn",
+      "parameters": [],
+      "startLine": 374,
+      "endLine": 399,
+      "startColumn": 0,
+      "endColumn": 3,
+      "topLevel": true,
+      "returnsValue": true,
+      "staticUses": [
+        {
+          "kind": "Prefab",
+          "line": 404
+        }
+      ]
+    }
+  ],
+  "unexecuted": [
+    {
+      "kind": "function",
+      "name": "OnHitBile",
+      "startLine": 58,
+      "endLine": 74,
+      "text": "local function OnHitBile(inst, attacker, target)"
+    },
+    {
+      "kind": "function",
+      "name": "OnHitInk",
+      "startLine": 77,
+      "endLine": 93,
+      "text": "local function OnHitInk(inst, attacker, target)"
+    },
+    {
+      "kind": "function",
+      "name": "OnHitSnow",
+      "startLine": 95,
+      "endLine": 99,
+      "text": "local function OnHitSnow(inst, attacker, target)"
+    },
+    {
+      "kind": "function",
+      "name": "OnHitWater",
+      "startLine": 101,
+      "endLine": 105,
+      "text": "local function OnHitWater(inst, attacker, target)"
+    },
+    {
+      "kind": "branch",
+      "clause": "if",
+      "within": "common_fn",
+      "startLine": 115,
+      "endLine": 116,
+      "text": "if isinventoryitem then"
+    },
+    {
+      "kind": "branch",
+      "clause": "elseif",
+      "within": "common_fn",
+      "startLine": 141,
+      "endLine": 142,
+      "text": "elseif #anim == 1 then"
+    },
+    {
+      "kind": "branch",
+      "clause": "else",
+      "within": "common_fn",
+      "startLine": 143,
+      "endLine": 152,
+      "text": "else"
+    },
+    {
+      "kind": "function",
+      "name": "onequip",
+      "startLine": 194,
+      "endLine": 204,
+      "text": "local function onequip(inst, owner)"
+    },
+    {
+      "kind": "function",
+      "name": "onunequip",
+      "startLine": 206,
+      "endLine": 213,
+      "text": "local function onunequip(inst, owner)"
+    },
+    {
+      "kind": "function",
+      "name": "onthrown",
+      "startLine": 215,
+      "endLine": 231,
+      "text": "local function onthrown(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "ReticuleTargetFn",
+      "startLine": 233,
+      "endLine": 246,
+      "text": "local function ReticuleTargetFn()"
+    },
+    {
+      "kind": "function",
+      "name": "onuseaswatersource",
+      "startLine": 248,
+      "endLine": 254,
+      "text": "local function onuseaswatersource(inst)"
+    },
+    {
+      "kind": "function",
+      "name": "waterballoon_fn",
+      "startLine": 256,
+      "endLine": 310,
+      "text": "local function waterballoon_fn()"
+    },
+    {
+      "kind": "function",
+      "name": "ink_fn",
+      "startLine": 312,
+      "endLine": 337,
+      "text": "local function ink_fn()"
+    },
+    {
+      "kind": "function",
+      "name": "OnHitWaterstreak",
+      "startLine": 339,
+      "endLine": 350,
+      "text": "local function OnHitWaterstreak(inst, attacker, target)"
+    },
+    {
+      "kind": "function",
+      "name": "waterstreak_fn",
+      "startLine": 353,
+      "endLine": 372,
+      "text": "local function waterstreak_fn()"
+    },
+    {
+      "kind": "function",
+      "name": "bile_fn",
+      "startLine": 374,
+      "endLine": 399,
+      "text": "local function bile_fn()"
+    }
+  ],
+  "clipPlays": [
+    {
+      "dynamic": "anim[1]",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 142,
+      "within": "common_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "via": "common_fn",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 171,
+      "within": "snowball_fn",
+      "ran": true
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 219,
+      "within": "onthrown",
+      "ran": false
+    },
+    {
+      "clip": "idle",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "via": "common_fn",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 258,
+      "within": "waterballoon_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "via": "common_fn",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 313,
+      "within": "ink_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_pre",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 315,
+      "within": "ink_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 316,
+      "within": "ink_fn",
+      "ran": false
+    },
+    {
+      "dynamic": "WATERSTREAK_ANIMS",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "via": "common_fn",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 354,
+      "within": "waterstreak_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "via": "common_fn",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 375,
+      "within": "bile_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_pre",
+      "kind": "play",
+      "loop": false,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 377,
+      "within": "bile_fn",
+      "ran": false
+    },
+    {
+      "clip": "spin_loop",
+      "kind": "play",
+      "loop": true,
+      "target": "inst",
+      "file": "prefabs/waterprojectiles.lua",
+      "line": 378,
+      "within": "bile_fn",
+      "ran": false
+    }
+  ],
+  "recordings": [
+    {
+      "scenario": {
+        "name": "client",
+        "master": false,
+        "seed": 42
+      },
+      "assets": [
+        {
+          "path": "anim/firefighter_projectile.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 110
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 111
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 112
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 113
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 118
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 119
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 120
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 121
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 122
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            32
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 123
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.2,
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 124
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDontRemoveOnSleep",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 125
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 129
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 133
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "complexprojectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 134
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "firefighter_projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 136
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "firefighter_projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 137
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "spin_loop",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 140
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 155
+          },
+          "target": "entity"
+        }
+      ],
+      "prefabDependencies": [
+        "splash_snow_fx"
+      ]
+    },
+    {
+      "scenario": {
+        "name": "master",
+        "master": true,
+        "seed": 42,
+        "componentMethods": {
+          "complexprojectile": [
+            "SetHorizontalSpeed",
+            "SetGravity",
+            "SetLaunchOffset",
+            "SetOnHit"
+          ],
+          "wateryprotection": [
+            "AddIgnoreTag",
+            "SpreadProtection"
+          ]
+        }
+      },
+      "assets": [
+        {
+          "path": "anim/firefighter_projectile.zip",
+          "type": "ANIM"
+        }
+      ],
+      "entity": 1,
+      "operations": [
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTransform",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 110
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddAnimState",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 111
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddSoundEmitter",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 112
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddNetwork",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 113
+          },
+          "target": "entity"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddPhysics",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 118
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            1
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetMass",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 119
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetFriction",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 120
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDamping",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 121
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            1024
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionGroup",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 122
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            32
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCollisionMask",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 123
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            0.2,
+            0.2
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetCapsule",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 124
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetDontRemoveOnSleep",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 125
+          },
+          "target": "Physics"
+        },
+        {
+          "args": [
+            "NOCLICK"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 129
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 133
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "complexprojectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 134
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "firefighter_projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBank",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 136
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "firefighter_projectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetBuild",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 137
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [
+            "spin_loop",
+            true
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "PlayAnimation",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 140
+          },
+          "target": "AnimState"
+        },
+        {
+          "args": [],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetPristine",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 155
+          },
+          "target": "entity"
+        },
+        {
+          "args": [
+            "locomotor"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 161
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "wateryprotection"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 163
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            "complexprojectile"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddComponent",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 165
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            false
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "persists",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 177
+          },
+          "target": "inst"
+        },
+        {
+          "args": [
+            15
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetHorizontalSpeed",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 179
+          },
+          "target": "components.complexprojectile"
+        },
+        {
+          "args": [
+            -25
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetGravity",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 180
+          },
+          "target": "components.complexprojectile"
+        },
+        {
+          "args": [
+            {
+              "x": 0,
+              "y": 2.5,
+              "z": 0
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetLaunchOffset",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 181
+          },
+          "target": "components.complexprojectile"
+        },
+        {
+          "args": [
+            {
+              "endColumn": 3,
+              "endLine": 99,
+              "file": "prefabs/waterprojectiles.lua",
+              "kind": "callback",
+              "name": "OnHitSnow",
+              "parameters": [
+                "inst",
+                "attacker",
+                "target"
+              ],
+              "startColumn": 0,
+              "startLine": 95
+            }
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "SetOnHit",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 182
+          },
+          "target": "components.complexprojectile"
+        },
+        {
+          "args": [
+            -4
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "extinguishheatpercent",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 184
+          },
+          "target": "components.wateryprotection"
+        },
+        {
+          "args": [
+            5
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "temperaturereduction",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 185
+          },
+          "target": "components.wateryprotection"
+        },
+        {
+          "args": [
+            60
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "witherprotectiontime",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 186
+          },
+          "target": "components.wateryprotection"
+        },
+        {
+          "args": [
+            2
+          ],
+          "entity": 1,
+          "kind": "write",
+          "name": "addcoldness",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 187
+          },
+          "target": "components.wateryprotection"
+        },
+        {
+          "args": [
+            "player"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddIgnoreTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 188
+          },
+          "target": "components.wateryprotection"
+        },
+        {
+          "args": [
+            "shadow_fire"
+          ],
+          "entity": 1,
+          "kind": "call",
+          "name": "AddIgnoreTag",
+          "source": {
+            "file": "prefabs/waterprojectiles.lua",
+            "line": 189
+          },
+          "target": "components.wateryprotection"
+        }
+      ],
+      "prefabDependencies": [
+        "splash_snow_fx"
+      ]
+    }
+  ]
+}

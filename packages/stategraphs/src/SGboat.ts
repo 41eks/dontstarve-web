@@ -1,9 +1,11 @@
+import type { Vector3 } from 'three';
 import { type StateGraphOwner, EventHandler, FRAMES, State, StateGraphInstance, TimeEvent } from './stategraph.ts';
 import type { StateDefinition } from './stategraph.ts';
 import type { SoundEmitter } from '../../prefab/src/soundEmitter';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { BOAT_CONFIG } from '../../prefab/src/generated/boat.schema';
 import type { InstanceAnimState } from '../../prefab/src/instanceAnimState';
+import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 
 export type BoatStateName = 'place' | 'idle' | 'ready_to_snap' | 'snapping' | 'popping';
 const { clips } = BOAT_CONFIG;
@@ -22,8 +24,8 @@ export interface BoatStateInst extends StateGraphOwner {
       GetPlayersOnPlatform(): Iterable<PlatformEntity>;
     };
   };
-  /** SpawnPrefab(inst.boat_crackle) at the boat; the prefab decides what it can spawn. */
-  SpawnCrackle(): void;
+  readonly boat_crackle?: string;
+  getPosition(): Vector3;
   readonly sounds: { readonly place: SoundEventPath; readonly creak?: SoundEventPath; readonly damage: SoundEventPath };
   readonly SoundEmitter: Pick<SoundEmitter, 'PlaySound' | 'PlaySoundWithParams'>;
   sinkloot(): void;
@@ -86,7 +88,9 @@ const states: Definition[] = [
   State<BoatStateInst, BoatStateName>({
     name: 'snapping',
     onenter: inst => {
-      inst.SpawnCrackle();
+      if (inst.boat_crackle) {
+        SpawnPrefab(inst.boat_crackle, inst.getPosition());
+      }
       inst.AnimState.PlayAnimation(clips.crack.name);
       inst.sg.setTimeout(1);
       // Keep this in sync with InstantlyBreakBoat.

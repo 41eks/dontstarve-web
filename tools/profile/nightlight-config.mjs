@@ -13,6 +13,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'NightLightInstance';
@@ -22,6 +23,24 @@ const section = (now, before) => ({ run: ['fueled', 'SetSectionCallback', now, b
 const profile = {
   file: 'prefabs/nightlight.lua',
   requires: ['prefabutil'],
+  scenes: standardScenes('nightlight', {
+    chains: ['blast', 'sinking'],
+    prefabFiles: [
+      'prefabs/nightlight.lua',
+      'prefabs/nightlight_flame.lua',
+      'prefabs/firefx_light.lua',
+      'prefabs/goldnugget.lua',
+      'prefabs/nightmarefuel.lua',
+      'prefabs/gem.lua',
+    ],
+    animations: {
+      nightmare_torch: ['nightmare_torch.zip'],
+      campfire_fire: ['campfire_fire.zip'],
+      goldnugget: ['gold_nugget.zip'],
+      nightmarefuel: ['nightmarefuel.zip'],
+      gems: ['gems.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

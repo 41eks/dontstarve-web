@@ -12,6 +12,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'MoonstormSparkInstance';
 const tuning = [
@@ -45,6 +46,11 @@ const master = (name, seed, options = {}) => ({
  */
 const profile = {
   file: 'prefabs/moonstorm_spark.lua',
+  scenes: standardScenes('moonstorm_spark', {
+    chains: ['sinking'],
+    prefabFiles: ['prefabs/moonstorm_spark.lua'],
+    animations: { charged_particle: ['charged_particle.zip'] },
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'componentutil'],
   // SGspore's idle timeout reads GetCurrentAnimationLength from the mirrored bank.
   replayAnimationSeconds: () =>

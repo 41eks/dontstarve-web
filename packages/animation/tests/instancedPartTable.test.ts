@@ -9,7 +9,7 @@ import {
   PART_TEXELS,
   type InstancedPartTable,
 } from '../src/instancedPartTable';
-import { NO_OCEAN_SHADING } from '../src/oceanShading';
+import { SpriteStyle } from '../src/spriteStyle';
 import { InstancedSpriteBatches, type BatchedSprite } from '../src/instancedSpriteBatches';
 import { createSpriteCameraRotation, createSpritePlacement } from '../src/instancedSpritePlacement';
 
@@ -133,14 +133,8 @@ it('draws a part table entity as one instance per slot and uploads only the fram
         id,
         placement,
         spatial: { version: 0 },
-        styleVersion: 0,
-        colour: new THREE.Color(1, 1, 1),
-        addColour: new THREE.Color(0, 0, 0),
-        opacity: 1,
-        erosion: 0,
-        ocean: NO_OCEAN_SHADING,
+        style: new SpriteStyle(),
       },
-      member: { lightOverride: 0 },
       frame: partTableFrame(table, 0),
     } as unknown as BatchedSprite & { frame: { frameIndex: number } };
   });

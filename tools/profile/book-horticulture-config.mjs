@@ -11,6 +11,7 @@ import {
 } from './config-helpers.mjs';
 import { launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const BOOK = 'book_horticulture';
 const SPELL = 'book_horticulture_spell';
@@ -87,6 +88,11 @@ const load = (data, steps = []) => [{ call: ['OnLoadPostPass', { a: { entity: { 
  */
 const profile = {
   file: 'prefabs/books.lua',
+  scenes: standardScenes('book_horticulture', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/books.lua', 'prefabs/ash.lua'],
+    animations: { books: ['books.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', prefab: BOOK, master: false, seed: 42 },
     master('master', 42),

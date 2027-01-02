@@ -12,12 +12,18 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 // prefabs/bedroll.lua's bedroll_straw: common_fn("swap_bedroll_straw", "swap_bedroll_straw") plus the straw roll's
 // sleepingbag ticks, stackable and onuse. bedroll_furry's finiteuses, temperature tick and skinned onuse are not
 // reachable from this prefab; neither prefab sets a stategraph or a brain.
 const profile = {
   file: 'prefabs/bedroll.lua',
+  scenes: standardScenes('bedroll_straw', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/bedroll.lua', 'prefabs/ash.lua'],
+    animations: { swap_bedroll_straw: ['swap_bedroll_straw.zip'], ashes: ['ash.zip'] },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     {

@@ -1,3 +1,4 @@
+import type { WorldTopology } from './topology';
 import {
   createSignal,
   EventEmitter,
@@ -155,7 +156,7 @@ class WorldState {
 }
 
 /**
- * The Lua's global TheWorld, of which `Map`, `Pathfinder`, `components`, `state`, the tags and the events are ported
+ * The Lua's global TheWorld, of which `Map`, `topology`, `Pathfinder`, `components`, `state`, the tags and the events are ported
  * here. There is one, as there
  * is one `scheduler`: whoever builds a world binds it, and prefabs, components, brains and stategraphs read it where
  * the Lua does.
@@ -163,6 +164,7 @@ class WorldState {
 class World {
   private map?: TurfMap;
   private pathfinder?: Pathfinder;
+  private worldtopology?: Pick<WorldTopology, 'nodes' | 'GetNodeIdAtPoint'>;
   private events = new EventEmitter<WorldEvents>();
   private readonly tags = new Set<string>();
   private worldcomponents: WorldComponents = {};
@@ -189,6 +191,19 @@ class World {
       throw new Error('TheWorld.Map is read before a world binds its map');
     }
     return this.map;
+  }
+
+  /** TheWorld.topology. Reading it before a world binds one is an error, as with Map. */
+  get topology(): Pick<WorldTopology, 'nodes' | 'GetNodeIdAtPoint'> {
+    if (!this.worldtopology) {
+      throw new Error('TheWorld.topology is read before a world binds it');
+    }
+    return this.worldtopology;
+  }
+
+  /** The world's topology from now on. */
+  BindTopology(topology: Pick<WorldTopology, 'nodes' | 'GetNodeIdAtPoint'>): void {
+    this.worldtopology = topology;
   }
 
   /** TheWorld.Pathfinder, over the bound map. */

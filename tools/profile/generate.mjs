@@ -5,7 +5,8 @@ import { format } from 'prettier';
 import { emitStickHeadSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 import { profileSnapshotFile } from './profiles.mjs';
 import { recordPrefab } from './record.mjs';
-import { stickHeadConfig } from './stickhead-config.mjs';
+import { standardScenesProblem } from './standard-scenes.mjs';
+import { PIGHEAD_PROFILE, stickHeadConfig } from './stickhead-config.mjs';
 
 function* differences(previous, current, path) {
   if (isDeepStrictEqual(previous, current)) {
@@ -103,7 +104,7 @@ async function syncCatalog(rows, check, prefab, section = 'animatedBuildings') {
 
 /** Runs the profile's Lua scenarios and emits or verifies its snapshot and generated schema. */
 export async function generateProfile(sourceRoot, prefab, generated, { check, includeCallbackSource }) {
-  const profile = generated?.profile ?? { file: 'prefabs/stickheads.lua' };
+  const profile = generated?.profile ?? PIGHEAD_PROFILE;
   const constant = `${prefab.toUpperCase()}_CONFIG`;
   const { file } = profile;
   const snapshot = await recordPrefab(sourceRoot, file, prefab, {
@@ -123,6 +124,12 @@ export async function generateProfile(sourceRoot, prefab, generated, { check, in
   if (includeCallbackSource) {
     process.stdout.write(json);
     return;
+  }
+
+  const problem = standardScenesProblem({ ...snapshot, prefab }, profile.standardSceneReferences);
+  if (problem) {
+    console.error(problem);
+    process.exitCode = 1;
   }
 
   // A profile without a config has no port: its snapshot is all there is.

@@ -83,11 +83,12 @@ export function placerRotation(heading: number): number {
 }
 
 /**
- * Transform:GetRotation. The eight-faced fence keeps the source rotation on its sprite declaration, which the display
+ * Transform:GetRotation. The eight-faced fence keeps the source rotation on its facing declaration, which the display
  * turns into a facing against the camera; the root's own rotation stays 0.
  */
 export function GetRotation(inst: PrefabInstance): number {
-  return inst.sprite.sprite.value.facingRotation ?? 0;
+  const facing = inst.transform.facing.peek();
+  return facing && 'faces' in facing ? facing.rotation : 0;
 }
 
 /**
@@ -95,7 +96,7 @@ export function GetRotation(inst: PrefabInstance): number {
  * the build stays. `art` is given the first time, with fence.lua's wide and narrow ANIM assets and SetBuild("fence").
  */
 export function SetOrientation(inst: PrefabInstance, rotation: number, art?: SpriteResources['archives']): void {
-  inst.sprite.setFacingRotation(rotation);
+  inst.transform.facing.declare({ faces: 8, rotation });
   if (art) {
     inst.AnimState.DeclareAnimationAssets(FENCE_ANIMATION_ARCHIVES, art);
     inst.AnimState.SetBuild('fence.zip');

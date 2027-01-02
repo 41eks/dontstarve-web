@@ -93,7 +93,7 @@ export class WoodChairInstance extends PrefabInstance {
   // conventions-allow instance-method: the engine's Transform:SetRotation, which savedrotation calls on inst.
   override setRotation(degrees: number): void {
     super.setRotation(degrees);
-    this.back?.sprite.setFacingRotation(degrees, FACINGS);
+    this.back?.transform.facing.declare({ faces: FACINGS, rotation: degrees });
   }
 }
 
@@ -187,7 +187,7 @@ function AddChair(world: WoodChairWorld, sprites: SpriteResources): { fn: Fn } {
     // The declarations are made before the display draws its first sprite.
     createArchiveEntity(WOOD_CHAIR_BACK_ID, source, { ...clip, instance: inst }, WOOD_CHAIR_BACK_ID, back => {
       // Transform:SetFourFaced, at rotation 0 until the parent's SetRotation.
-      back.sprite.setFacingRotation(0, CONFIG.back.facings);
+      back.transform.facing.declare({ faces: CONFIG.back.facings, rotation: 0 });
       for (const tag of CONFIG.back.tags) {
         back.addTag(tag);
       }

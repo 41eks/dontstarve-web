@@ -17,6 +17,7 @@ import {
   slurtleSource,
   stealing,
 } from './slurtle-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const { master, replay } = slurtleScenarios('snurtle');
 
@@ -26,6 +27,37 @@ const { master, replay } = slurtleScenarios('snurtle');
  */
 const profile = {
   ...slurtleSource,
+  // Until it has been washed ashore.
+  scenes: standardScenes('snurtle', {
+    chains: ['combat', 'freeze', 'ignite', 'sinking'],
+    sinkFor: 400,
+    prefabFiles: [
+      'prefabs/slurtle.lua',
+      'prefabs/slurtleslime.lua',
+      'prefabs/slurtle_shellpieces.lua',
+      'prefabs/hats.lua',
+      'prefabs/armor_snurtleshell.lua',
+      'prefabs/explode_small.lua',
+      'prefabs/meats.lua',
+      'prefabs/fx.lua',
+    ],
+    animations: {
+      slurtle: ['slurtle.zip'],
+      slurtle_slime: ['slurtle_slime.zip'],
+      slurtle_shellpieces: ['slurtle_shellpieces.zip'],
+      armor_slurtleshell: ['armor_slurtleshell.zip'],
+      explode: ['explode.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/standstill',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/useshield',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+    ],
+  }),
   brainConstants: {
     'brains/slurtlesnailbrain.lua': [
       'RUN_AWAY_DIST',

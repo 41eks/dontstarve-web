@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { injectOceanShading } from './oceanShading';
+import { styleFragment } from './spriteStyle';
 import type { RgbaSpriteAtlas } from './rgbaSpriteAtlas';
 import {
   SPRITE_PLACEMENT_DECLARATIONS,
@@ -38,7 +39,9 @@ export function createInstancedSpriteMaterial(
       attribute vec4 spriteUv;
       attribute vec4 spriteRect;
       ${SPRITE_PLACEMENT_DECLARATIONS}
+      attribute vec4 spriteAdd;
       attribute vec4 spriteTint;
+      varying vec4 vSpriteTint;
       varying float vSpriteOpacity;
       attribute float spriteLightOverride;
       varying float vSpriteLightOverride;
@@ -52,8 +55,9 @@ export function createInstancedSpriteMaterial(
         `
       #include <uv_vertex>
       vMapUv = mix(spriteUv.xy, spriteUv.zw, uv);
-      vSpriteAddColour = spriteTint.xyz;
-      vSpriteOpacity = spriteTint.w;
+      vSpriteAddColour = spriteAdd.xyz;
+      vSpriteOpacity = spriteAdd.w;
+      vSpriteTint = spriteTint;
       vSpriteLightOverride = spriteLightOverride;
       vSpriteErosion = spriteErosion;
     `,
@@ -70,6 +74,7 @@ export function createInstancedSpriteMaterial(
         '#include <common>',
         `
       #include <common>
+      varying vec4 vSpriteTint;
       varying float vSpriteOpacity;
       varying float vSpriteLightOverride;
       varying float vSpriteErosion;
@@ -81,16 +86,15 @@ export function createInstancedSpriteMaterial(
         `
       #include <color_fragment>
       diffuseColor.a *= vSpriteOpacity;
-      // AnimState:SetAddColour, added to the art in proportion to its alpha as a dressed sprite's private material does.
-      diffuseColor.rgb += vSpriteAddColour * diffuseColor.a;
-      if (vSpriteErosion > 0.0) {
-        float erosionNoise = fract(sin(dot(vMapUv * 1024.0, vec2(12.9898, 78.233))) * 43758.5453);
-        if (erosionNoise < vSpriteErosion) discard;
-      }
+      ${styleFragment({
+        add: 'vSpriteAddColour',
+        erosion: 'vSpriteErosion',
+        tint: { colour: 'vSpriteTint.xyz', amount: 'vSpriteTint.w' },
+      })}
     `,
       );
     injectOceanShading(shader, { kind: 'attributes' });
   };
-  result.customProgramCacheKey = () => 'dst-instanced-archive-sprite-v8';
+  result.customProgramCacheKey = () => 'dst-instanced-archive-sprite-v9';
   return result;
 }

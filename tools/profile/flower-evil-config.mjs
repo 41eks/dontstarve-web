@@ -12,6 +12,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'FlowerEvilInstance';
@@ -30,6 +31,11 @@ const pick = { field: ['pickable', 'onpickedfn', 'self', 'doer'] };
  */
 const profile = {
   file: 'prefabs/flower_evil.lua',
+  scenes: standardScenes('flower_evil', {
+    chains: ['fire'],
+    prefabFiles: ['prefabs/flower_evil.lua', 'prefabs/ash.lua'],
+    animations: { flowers_evil: ['flowers_evil.zip'], ashes: ['ash.zip'] },
+  }),
   // The scrapbook fields are only written while the scrapbook's data is being made.
   stubs: { 'flower_evil/scrapbook': 'CREATING_SCRAPBOOK_DATA = true' },
   scenarios: [

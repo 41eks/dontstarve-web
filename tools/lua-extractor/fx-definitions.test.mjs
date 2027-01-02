@@ -32,10 +32,11 @@ test(
       scale: 1.5,
       finalOffset: 2,
     });
-    // eightfaced, and nofaced (no facings); bloom has no renderer, so the entry is generated and listed.
+    // eightfaced, nofaced (no facings) and bloom.
     assert.equal(entries.shock_arc_fx.facings, 8);
     assert.equal(entries.honey_splash.facings, undefined);
-    assert.ok(found.unrendered.includes('halloween_moonpuff'));
+    assert.equal(entries.halloween_moonpuff.bloom, true);
+    assert.equal(entries.honey_splash.bloom, undefined);
     // twofaced has no FxDefinition facing: the entry is listed, not generated without it.
     const twofaced = [...found.skipped].find(([reason]) => reason === 'sets twofaced');
     assert.ok(twofaced?.[1].length > 0);

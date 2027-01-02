@@ -16,6 +16,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'carpentry_station';
@@ -71,6 +72,16 @@ const profile = {
   file,
   prefabFiles: ['prefabs/carpentry_blades.lua'],
   requires: ['util', 'prefabutil'],
+  scenes: standardScenes('carpentry_station', {
+    chains: ['blast', 'fire', 'sinking'],
+    prefabFiles: ['prefabs/carpentry_station.lua', 'prefabs/flint.lua', 'prefabs/ash.lua', 'prefabs/veggies.lua'],
+    animations: {
+      carpentry_station: ['carpentry_station.zip'],
+      flint: ['flint.zip'],
+      ashes: ['ash.zip'],
+      farm_plant_seeds: ['farm_plant_seeds.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', master: false, seed: 42 },
     // prefabutil.lua MakePlacer("carpentry_station_placer", "carpentry_station", "carpentry_station", "idle").

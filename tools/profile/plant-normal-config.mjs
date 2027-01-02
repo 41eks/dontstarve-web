@@ -11,6 +11,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PlantNormalInstance';
@@ -33,6 +34,15 @@ const MATURED = [
 const PLANT = { prefab: 'plant_normal', sortDependencies: true };
 const profile = {
   file: 'prefabs/plant_normal.lua',
+  scenes: standardScenes('plant_normal', {
+    chains: ['blast', 'fire'],
+    prefabFiles: ['prefabs/plant_normal.lua', 'prefabs/ash.lua'],
+    animations: {
+      plant_normal: ['plant_normal.zip'],
+      plant_normal_ground: ['plant_normal_ground.zip'],
+      ashes: ['ash.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', ...PLANT, master: false, seed: 42 },
     { name: 'master', ...PLANT, master: true, seed: 42 },

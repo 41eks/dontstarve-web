@@ -13,6 +13,7 @@ import {
 import { assertChecks, reader } from './hound-profile.mjs';
 import { entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'BeeQueenInstance';
 
@@ -143,6 +144,46 @@ const ring = swarm.map((id, i) => guard(id, i * 50));
 
 const profile = {
   file: 'prefabs/beequeen.lua',
+  scenes: standardScenes('beequeen', {
+    // Without one it is not in AllPlayers, where she looks for her targets.
+    attackerUserid: 'KU_attacker',
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: [
+      'prefabs/beequeen.lua',
+      'prefabs/beeguard.lua',
+      'prefabs/honey_trail.lua',
+      'prefabs/royal_jelly.lua',
+      'prefabs/honeycomb.lua',
+      'prefabs/honey.lua',
+      'prefabs/stinger.lua',
+      'prefabs/hats.lua',
+      'prefabs/blueprint.lua',
+      'prefabs/sketch.lua',
+    ],
+    animations: {
+      blueprint_rare: ['blueprint_rare.zip'],
+      blueprint: ['blueprint.zip'],
+      blueprint_sketch: ['blueprint_sketch.zip'],
+      hivehat: ['hat_hive.zip'],
+      honey_trail: ['honey_trail.zip'],
+      bee_queen: ['bee_queen_basic.zip', 'bee_queen_actions.zip'],
+      bee_guard: ['bee_guard.zip'],
+      honey: ['honey.zip'],
+      honeycomb: ['honeycomb.zip'],
+      stinger: ['stinger.zip'],
+      royal_jelly: ['royal_jelly.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/faceentity',
+      'behaviours/wander',
+      'behaviours/leash',
+      'behaviours/panic',
+      'behaviours/runaway',
+      'behaviours/avoidelectricfence',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'beequeen'),
   scenarios: [

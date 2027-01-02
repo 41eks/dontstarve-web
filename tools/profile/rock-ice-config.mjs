@@ -1,10 +1,18 @@
 import { rockIceProfile } from './rock-ice-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const day = 480;
 
 export default rockIceProfile({
   init: { taskAt: [0, 1] },
   prefab: 'rock_ice',
+  scenes: standardScenes('rock_ice', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/rock_ice.lua', 'prefabs/inv_rocks_ice.lua'],
+    animations: { ice_boulder: ['ice_boulder.zip'], ice: ['ice.zip'] },
+    // Out of autumn, when it starts melted.
+    season: 'winter',
+  }),
   instance: 'RockIceInstance',
   timer: 'rock_ice_change',
   puddle: true,

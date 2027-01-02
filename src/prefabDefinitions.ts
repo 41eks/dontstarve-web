@@ -62,7 +62,7 @@ import { fruitDragonRegistration, FRUITDRAGON_ART } from '@dontstarve-web/prefab
 import { houndRegistration, HOUND_ART } from '@dontstarve-web/prefab/hound';
 import { LEIF_ART, leifRegistration } from '@dontstarve-web/prefab/leif';
 import { wargletRegistration, WARGLET_ART } from '@dontstarve-web/prefab/warglet';
-import { bishopRegistration, BISHOP_ART } from '@dontstarve-web/prefab/bishop';
+import { bishopRegistration, BISHOP_ART, BISHOP_NIGHTMARE_ART } from '@dontstarve-web/prefab/bishop';
 import { friendlyFruitFlyRegistration, FRIENDLYFRUITFLY_ART } from '@dontstarve-web/prefab/friendlyfruitfly';
 import { lunarThrallPlantRegistration, LUNARTHRALL_PLANT_ART } from '@dontstarve-web/prefab/lunarthrall_plant';
 import { glommerRegistration, GLOMMER_ART, GLOMMER_FUEL_MAX_SECONDS } from '@dontstarve-web/prefab/glommer';
@@ -76,13 +76,14 @@ import { lavaeRegistration, LAVAE_ART } from '@dontstarve-web/prefab/lavae';
 import { lunarThrallVineRegistration, LUNARTHRALL_PLANT_VINE_ART } from '@dontstarve-web/prefab/lunarthrall_plant_vine';
 import { shadowtentacleRegistration, SHADOWTENTACLE_ART } from '@dontstarve-web/prefab/shadowtentacle';
 import { tornadoRegistration, TORNADO_ART } from '@dontstarve-web/prefab/tornado';
-import { knightRegistration, KNIGHT_ART } from '@dontstarve-web/prefab/knight';
+import { knightRegistration, KNIGHT_ART, KNIGHT_NIGHTMARE_ART } from '@dontstarve-web/prefab/knight';
 import { shadowThrallHandsRegistration, SHADOWTHRALL_HANDS_ART } from '@dontstarve-web/prefab/shadowthrall_hands';
 import { shadowThrallHornsRegistration, SHADOWTHRALL_HORNS_ART } from '@dontstarve-web/prefab/shadowthrall_horns';
 import { shadowLeechRegistration, SHADOW_LEECH_ART } from '@dontstarve-web/prefab/shadow_leech';
-import { rookRegistration, ROOK_ART } from '@dontstarve-web/prefab/rook';
+import { rookRegistration, ROOK_ART, ROOK_NIGHTMARE_ART } from '@dontstarve-web/prefab/rook';
 import { deerRegistration, DEER_ART } from '@dontstarve-web/prefab/deer';
 import { DEER_CONFIG } from '../packages/prefab/src/generated/deer.schema';
+import { DEER_BLUE_CONFIG } from '../packages/prefab/src/generated/deer_blue.schema';
 import { FRUITDRAGON_CONFIG } from '../packages/prefab/src/generated/fruitdragon.schema';
 import { shadowCreatureRegistration, SHADOWCREATURE_ART } from '@dontstarve-web/prefab/shadowcreature';
 import type { ChildSpawnerSave } from '../packages/componets/src/childspawner';
@@ -95,6 +96,8 @@ import { spiderWebSpitRegistration } from '@dontstarve-web/prefab/spider_web_spi
 import { moonspiderSpikeRegistration } from '@dontstarve-web/prefab/moonspider_spike';
 import { ruinsNightmareHornAttackRegistration } from '@dontstarve-web/prefab/ruinsnightmare_horn_attack';
 import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookcooldown';
+import { deerFxRegistration } from '@dontstarve-web/prefab/deer_fx';
+import { waterProjectileRegistration } from '@dontstarve-web/prefab/waterprojectiles';
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
 import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
@@ -413,6 +416,10 @@ import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { CAMPFIRE_CONFIG } from '../packages/prefab/src/generated/campfire.schema';
 import { CAMPFIRE_ID } from '@dontstarve-web/prefab/campfire';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { WINONA_BATTERY_LOW_FUEL_MAX, WINONA_BATTERY_LOW_ID } from '@dontstarve-web/prefab/winona_battery_low';
+import { winonaBatterySparksRegistration } from '@dontstarve-web/prefab/winona_battery_sparks';
+import { WINONA_SPOTLIGHT_ID } from '@dontstarve-web/prefab/winona_spotlight';
+import { FIRESUPPRESSOR_FUEL_MAX, FIRESUPPRESSOR_ID } from '@dontstarve-web/prefab/firesuppressor';
 import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
 import { RESURRECTIONSTATUE_ID } from '@dontstarve-web/prefab/resurrectionstatue';
@@ -1662,7 +1669,6 @@ const rockIce =
     }
     return components;
   };
-/** childspawner:OnSave of nightmarelight.lua and nightmarefissure.lua: the nightmares are not ported, so none is outside. */
 /**
  * childspawner.lua OnSave for nightmarelight / nightmarefissure: the children inside, the ids of the crawlingnightmares
  * outside, and the spawning state a light that releases children writes.
@@ -1694,10 +1700,15 @@ const nightmareChildren = (value: unknown, p: string, maxChildren: number) => {
   return state;
 };
 const nightmareLight: PrefabComponentParser = (value, path) => {
-  const { childspawner } = object(value, path, ['childspawner']);
-  return childspawner === undefined
-    ? {}
-    : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) };
+  const { childspawner, worldsettingstimer } = object(value, path, ['childspawner', 'worldsettingstimer']);
+  return {
+    ...(childspawner === undefined
+      ? {}
+      : { childspawner: nightmareChildren(childspawner, `${path}.childspawner`, NIGHTMARELIGHT_MAXCHILDREN) }),
+    ...(worldsettingstimer === undefined
+      ? {}
+      : { worldsettingstimer: childSpawnerTimers(worldsettingstimer, `${path}.worldsettingstimer`) }),
+  };
 };
 /**
  * slurtlehole.lua saves health, childspawner and worldsettingstimer. The spawner's external timers write the same
@@ -1973,6 +1984,68 @@ const campfire = componentParser({
   keys: ['building', 'fueled', 'queued_charcoal'],
   maxFuel: CAMPFIRE_CONFIG.fueled.maxfuel,
 });
+/** firesuppressor.lua onsave writes burnt, which it never is; machine.lua its switch and fueled.lua a level other than full. */
+const firesuppressor = componentParser({ keys: ['building', 'fueled', 'machine'], maxFuel: FIRESUPPRESSOR_FUEL_MAX });
+/** `{ [key]: number }` when saved, to spread into the parsed state. */
+const optional = <Key extends string>(value: unknown, key: Key, path: string, min: number, max?: number) =>
+  (value === undefined ? {} : { [key]: number(value, `${path}.${key}`, min, max) }) as { [K in Key]?: number };
+/** A flag that Lua writes only when it is set. */
+const flag = (value: unknown, path: string): boolean => {
+  if (value !== undefined && value !== true) {
+    fail(path, 'expected true');
+  }
+  return value === true;
+};
+/** winona_battery_low.lua OnSave: its fuel is fueled.lua's, which a burnt one no longer has. */
+const winonaBatteryLow: PrefabComponentParser = (value, path, context) => {
+  const { winonaBatteryLow: own, ...rest } = object(value, path, ['building', 'fueled', 'winonaBatteryLow']);
+  const components = componentParser({
+    keys: ['building', 'fueled'],
+    burntStructure: true,
+    maxFuel: WINONA_BATTERY_LOW_FUEL_MAX,
+  })(rest, path, context);
+  if (own !== undefined) {
+    const p = `${path}.winonaBatteryLow`;
+    if (components.building?.burnt) {
+      fail(p, 'a burnt generator saves nothing else');
+    }
+    const saved = object(own, p, ['nightmare', 'horror', 'noidledrain', 'efficiency', 'engineerid']);
+    components.winonaBatteryLow = {
+      ...optional(saved.nightmare, 'nightmare', p, 0, WINONA_BATTERY_LOW_FUEL_MAX),
+      ...optional(saved.horror, 'horror', p, 0, WINONA_BATTERY_LOW_FUEL_MAX),
+      ...(flag(saved.noidledrain, `${p}.noidledrain`) ? { noidledrain: true } : {}),
+      ...(saved.efficiency === undefined ? {} : { efficiency: integer(saved.efficiency, `${p}.efficiency`, 1, 3) }),
+      ...(saved.engineerid === undefined ? {} : { engineerid: string(saved.engineerid, `${p}.engineerid`) }),
+    };
+  }
+  return components;
+};
+/** winona_spotlight.lua OnSave: destroyed alone, a burnt one's heading, or where it points and its power and skills. */
+const winonaSpotlight: PrefabComponentParser = (value, path, context) => {
+  const { winonaSpotlight: own, ...rest } = object(value, path, ['building', 'winonaSpotlight']);
+  const components = burntBuilding(rest, path, context);
+  if (own !== undefined) {
+    const p = `${path}.winonaSpotlight`;
+    const saved = object(own, p, ['lightdist', 'lightdir', 'power', 'heated', 'ranged', 'engineerid', 'destroyed']);
+    const keys = Object.keys(saved);
+    if (saved.destroyed !== undefined && keys.length > 1) {
+      fail(p, 'a destroyed spotlight saves nothing else');
+    }
+    if (components.building?.burnt && keys.some(key => key !== 'lightdir')) {
+      fail(p, 'a burnt spotlight saves only its heading');
+    }
+    components.winonaSpotlight = {
+      ...optional(saved.lightdist, 'lightdist', p, 0, 26),
+      ...optional(saved.lightdir, 'lightdir', p, -180, 180),
+      ...optional(saved.power, 'power', p, 0),
+      ...(flag(saved.heated, `${p}.heated`) ? { heated: true } : {}),
+      ...(flag(saved.ranged, `${p}.ranged`) ? { ranged: true } : {}),
+      ...(saved.engineerid === undefined ? {} : { engineerid: string(saved.engineerid, `${p}.engineerid`) }),
+      ...(flag(saved.destroyed, `${p}.destroyed`) ? { destroyed: true } : {}),
+    };
+  }
+  return components;
+};
 /** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
 const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGHT_LIGHT_FUEL_MAX });
 /** resurrectionstatue.lua onsave writes burnt; attunable.lua the userids linked to it, which a burnt one has lost. */
@@ -2764,8 +2837,13 @@ const WORLD_PREFAB_DEFINITIONS = {
     NIGHTMARELIGHT_ARCHIVES,
   ),
   fissures: describePrefabs(fissureRegistration.families.fissures, fissure, FISSURE_ARCHIVES),
-  // atrium_statue.lua has no OnSave data.
+  // atrium_statue.lua has no OnSave of its own; savedrotation saves the facing one's record.
   atriumStatues: describePrefabs(atriumStatueRegistration.families.atriumStatues, empty, ['atrium_statue.zip']),
+  atriumStatuesFacing: describePrefabs(
+    atriumStatueRegistration.families.atriumStatuesFacing,
+    componentParser({ keys: ['savedrotation'] }),
+    ['atrium_statue.zip'],
+  ),
   atriumOvergrowths: describePrefabs(
     atriumOvergrowthRegistration.families.atriumOvergrowths,
     atriumOvergrowth,
@@ -2867,6 +2945,9 @@ const WORLD_PREFAB_DEFINITIONS = {
       [RABBITHOUSE_ID]: burntBuilding,
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
+      [FIRESUPPRESSOR_ID]: firesuppressor,
+      [WINONA_BATTERY_LOW_ID]: winonaBatteryLow,
+      [WINONA_SPOTLIGHT_ID]: winonaSpotlight,
       [CAMPFIRE_ID]: campfire,
       [NIGHT_LIGHT_ID]: nightlight,
       [RESURRECTIONSTATUE_ID]: resurrectionStatue,
@@ -2965,7 +3046,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   ),
   herds: describePrefabs(
     herdRegistration.families.herds,
-    componentParser({ keys: ['herd', 'periodicspawner'], periodicMax: ROCKY_CONFIG.tuning.ROCKY_SPAWN_DELAY }),
+    componentParser({ keys: ['herd', 'mood', 'periodicspawner'], periodicMax: ROCKY_CONFIG.tuning.ROCKY_SPAWN_DELAY }),
   ),
   // books.lua book_horticulture_spell_OnSave: the plants' entity IDs, of which the ones gone by then are skipped.
   bookHorticultureSpells: describePrefabs(
@@ -3242,14 +3323,36 @@ const WORLD_PREFAB_DEFINITIONS = {
     },
     [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
   ),
+  // deer.lua redfn and bluefn have no OnSave: health, the keeper with the place beside it, and the cooldown of the cast.
+  gemDeer: describePrefabs(
+    deerRegistration.families.gemDeer,
+    (value, path, context) => {
+      const { entitytracker, ...rest } = object(value, path, ['health', 'knownlocations', 'timer', 'entitytracker']);
+      const components = componentParser({
+        keys: ['health', 'knownlocations', 'timer'],
+        componentHealth: true,
+        // The longer of the two casts' cooldowns.
+        timers: { deercast_cd: DEER_BLUE_CONFIG.cast.cooldown },
+      })(rest, path, context);
+      if (entitytracker !== undefined) {
+        components.entitytracker = trackedEntities(entitytracker, `${path}.entitytracker`, ['keeper']);
+      }
+      return components;
+    },
+    [{ animation: DEER_ART.animationArchive, build: DEER_ART.buildArchives[0] }],
+  ),
   // rook.lua: health, the home knownlocations remembers, and the player followermemory remembers.
-  rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, [
-    { animation: ROOK_ART.animationArchive, build: ROOK_ART.buildArchives[0] },
-  ]),
+  rooks: describePrefabs(rookRegistration.families.rooks, clockworkComponents, {
+    rook: [{ animation: ROOK_ART.animationArchive, build: ROOK_ART.buildArchives[0] }],
+    rook_nightmare: [{ animation: ROOK_NIGHTMARE_ART.animationArchive, build: ROOK_NIGHTMARE_ART.buildArchives[0] }],
+  }),
   // bishop.lua: the same component saves as rook.lua.
-  bishops: describePrefabs(bishopRegistration.families.bishops, clockworkComponents, [
-    { animation: BISHOP_ART.animationArchive, build: BISHOP_ART.buildArchives[0] },
-  ]),
+  bishops: describePrefabs(bishopRegistration.families.bishops, clockworkComponents, {
+    bishop: [{ animation: BISHOP_ART.animationArchive, build: BISHOP_ART.buildArchives[0] }],
+    bishop_nightmare: [
+      { animation: BISHOP_NIGHTMARE_ART.animationArchive, build: BISHOP_NIGHTMARE_ART.buildArchives[0] },
+    ],
+  }),
   // lavae.lua: health, the selfdestruct timer and the mother entitytracker holds.
   lavaes: describePrefabs(
     lavaeRegistration.families.lavaes,
@@ -3370,9 +3473,12 @@ const WORLD_PREFAB_DEFINITIONS = {
     [{ animation: SHADOW_LEECH_ART.animationArchive, build: SHADOW_LEECH_ART.buildArchives[0] }],
   ),
   // knight.lua: the same component saves as rook.lua.
-  knights: describePrefabs(knightRegistration.families.knights, clockworkComponents, [
-    { animation: KNIGHT_ART.animationArchive, build: KNIGHT_ART.buildArchives[0] },
-  ]),
+  knights: describePrefabs(knightRegistration.families.knights, clockworkComponents, {
+    knight: [{ animation: KNIGHT_ART.animationArchive, build: KNIGHT_ART.buildArchives[0] }],
+    knight_nightmare: [
+      { animation: KNIGHT_NIGHTMARE_ART.animationArchive, build: KNIGHT_NIGHTMARE_ART.buildArchives[0] },
+    ],
+  }),
   // leif.lua onsavefn (its scale, houndfriend and sleep) and health.
   leifs: describePrefabs(
     leifRegistration.families.leifs,
@@ -3990,6 +4096,11 @@ const WORLD_PREFAB_DEFINITIONS = {
   spellbookcooldowns: describePrefabs(spellbookcooldownRegistration.families.spellbookcooldowns, empty),
   flamethrowerFx: describePrefabs(flamethrowerFxRegistration.families.flamethrowerFx, empty),
   wargMutatedFx: describePrefabs(wargMutatedFxRegistration.families.wargMutatedFx, empty),
+  // deer_fx.lua: inst.persists = false.
+  deerFx: describePrefabs(deerFxRegistration.families.deerFx, empty),
+  // waterprojectiles.lua snowball: inst.persists = false; the Ice Flingomatic launches it.
+  waterProjectiles: describePrefabs(waterProjectileRegistration.families.waterProjectiles, empty),
+  winonaBatterySparks: describePrefabs(winonaBatterySparksRegistration.families.winonaBatterySparks, empty),
   // bramblefx.lua: inst.persists = false.
   brambleFx: describePrefabs(brambleFxRegistration.families.brambleFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.

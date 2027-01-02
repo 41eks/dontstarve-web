@@ -22,12 +22,44 @@ export interface FueledSave {
 export type FueledSectionFn<Inst> = LuaFn<[newsection: number, oldsection: number, inst: Inst, doer?: object]>;
 export type FueledUpdateFn<Inst> = LuaFn<[inst: Inst]>;
 export type FueledTakeFuelFn<Inst> = LuaFn<[inst: Inst, fuelvalue: number]>;
+/** Whether the inst takes the item from the doer, besides its fuel type. */
+export type FueledCanTakeFuelItemFn<Inst> = LuaFn<[inst: Inst, item: FuelItem | undefined, doer?: object], boolean>;
+/** Runs before the item is destroyed, where FueledTakeFuelFn runs after. */
+export type FueledTakeFuelItemFn<Inst> = LuaFn<[inst: Inst, item: FuelItem, fuelvalue: number, doer?: object]>;
+export type FueledMultiplierFn<Inst> = LuaFn<[inst: Inst, fuel_obj: FuelItem], number>;
 export type FueledDepletedFn<Inst> = LuaFn<[inst: Inst]>;
 
 /** tuning.lua WET_FUEL_PENALTY. */
 const WET_FUEL_PENALTY = 0.75;
 /** FUELTYPE.USAGE: worn items that are repaired by sewing. */
 const USAGE = 'USAGE';
+
+/** The tag of an inst that takes the fuel type. */
+const fueledTag = (fueltype: string): string => (fueltype === USAGE ? 'needssewing' : `${fueltype}_fueled`);
+
+/** Lua 5-33: onfueltype, and onsecondaryfueltype, which is the same with `fueltype` as the `other` type. */
+function onfueltype(
+  self: Pick<Fueled, 'accepting' | 'currentfuel' | 'maxfuel'>,
+  inst: FueledInst,
+  fueltype: string | undefined,
+  old_fueltype: string | undefined,
+  other: string | undefined,
+): void {
+  // Lua 6-8
+  if (old_fueltype !== undefined && old_fueltype !== other) {
+    inst.removeTag(fueledTag(old_fueltype));
+  }
+  // Lua 9-17
+  if (fueltype === undefined || fueltype === other) {
+    return;
+  } else if (fueltype === USAGE) {
+    if (self.currentfuel < self.maxfuel) {
+      inst.addTag('needssewing');
+    }
+  } else if (self.accepting) {
+    inst.addTag(`${fueltype}_fueled`);
+  }
+}
 
 /**
  * components/fueled.lua. StartConsuming runs DoPeriodicTask(period, OnDoUpdate) on the game time; an inventory item
@@ -52,10 +84,14 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   bonusmult = 1;
   private consumingState = false;
   private type = 'BURNABLE';
+  private secondaryType?: string;
   private acceptingState = false;
   private sectionfn?: FueledSectionFn<Inst>;
   private updatefn?: FueledUpdateFn<Inst>;
   private ontakefuelfn?: FueledTakeFuelFn<Inst>;
+  private cantakefuelitemfn?: FueledCanTakeFuelItemFn<Inst>;
+  private ontakefuelitemfn?: FueledTakeFuelItemFn<Inst>;
+  private multfn?: FueledMultiplierFn<Inst>;
   private depleted?: FueledDepletedFn<Inst>;
   private firstperiod?: number;
   private firstperiodfull?: number;
@@ -91,26 +127,34 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     return this.type;
   }
   set fueltype(value: string) {
-    this.inst.removeTag(this.type === USAGE ? 'needssewing' : `${this.type}_fueled`);
+    const old_fueltype = this.type;
     this.type = value;
-    if (value === USAGE) {
-      this.onmaxfuel();
-    } else if (this.acceptingState) {
-      this.inst.addTag(`${value}_fueled`);
-    }
+    onfueltype(this, this.inst, value, old_fueltype, this.secondaryType);
+  }
+  /** A second fuel type it takes, as the Ice Flingomatic's nitre. */
+  get secondaryfueltype(): string | undefined {
+    return this.secondaryType;
+  }
+  set secondaryfueltype(value: string | undefined) {
+    const old_fueltype = this.secondaryType;
+    this.secondaryType = value;
+    onfueltype(this, this.inst, value, old_fueltype, this.type);
   }
   get accepting(): boolean {
     return this.acceptingState;
   }
   set accepting(value: boolean) {
     this.acceptingState = value;
-    if (this.type === USAGE) {
-      return;
-    }
-    if (value) {
-      this.inst.addTag(`${this.type}_fueled`);
-    } else {
-      this.inst.removeTag(`${this.type}_fueled`);
+    // Lua 45-60: onaccepting
+    for (const fueltype of new Set([this.type, this.secondaryType])) {
+      if (fueltype === undefined || fueltype === USAGE) {
+        continue;
+      }
+      if (value) {
+        this.inst.addTag(`${fueltype}_fueled`);
+      } else {
+        this.inst.removeTag(`${fueltype}_fueled`);
+      }
     }
   }
 
@@ -128,6 +172,15 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   }
   SetTakeFuelFn(fn: FueledTakeFuelFn<Inst> | undefined): void {
     this.ontakefuelfn = fn;
+  }
+  SetCanTakeFuelItemFn(fn: FueledCanTakeFuelItemFn<Inst> | undefined): void {
+    this.cantakefuelitemfn = fn;
+  }
+  SetTakeFuelItemFn(fn: FueledTakeFuelItemFn<Inst> | undefined): void {
+    this.ontakefuelitemfn = fn;
+  }
+  SetMultiplierFn(fn: FueledMultiplierFn<Inst> | undefined): void {
+    this.multfn = fn;
   }
   SetFirstPeriod(firstperiod: number, firstperiodfull?: number): void {
     this.firstperiod = firstperiod;
@@ -151,11 +204,17 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   }
 
   CanAcceptFuelItem(item: Pick<FuelItem, 'components'> | undefined): boolean {
-    return this.acceptingState && !!item?.components.fuel && item.components.fuel.fueltype === this.type;
+    const fuel = item?.components.fuel;
+    // Lua 172
+    return this.acceptingState && !!fuel && (fuel.fueltype === this.type || fuel.fueltype === this.secondaryType);
   }
 
   TakeFuelItem(item: FuelItem, doer?: object): boolean {
     if (this.inst.isRemoved || item.isRemoved || !this.CanAcceptFuelItem(item)) {
+      return false;
+    }
+    // Lua 201
+    if (this.cantakefuelitemfn !== undefined && !this.cantakefuelitemfn(this.inst, item, doer)) {
       return false;
     }
     // The fuel joins what is left at this moment.
@@ -164,9 +223,11 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
       return false;
     }
     const fuel = item.components.fuel!;
-    const fuelvalue = fuel.fuelvalue * this.bonusmult * (item.GetIsWet() ? WET_FUEL_PENALTY : 1);
+    const mult = this.multfn?.(this.inst, item) ?? 1;
+    const fuelvalue = fuel.fuelvalue * this.bonusmult * mult * (item.GetIsWet() ? WET_FUEL_PENALTY : 1);
     this.DoDelta(fuelvalue, doer);
     fuel.Taken(this.inst);
+    this.ontakefuelitemfn?.(this.inst, item, fuelvalue, doer);
     item.remove();
     this.ontakefuelfn?.(this.inst, fuelvalue);
     this.inst.PushEvent?.('takefuel', { fuelvalue });
@@ -270,13 +331,21 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
 
   /** OnRemoveFromEntity. */
   dispose(): void {
-    this.StopConsuming();
-    this.inst.removeTag(this.type === USAGE ? 'needssewing' : `${this.type}_fueled`);
-    this.inst.removeTag('fueldepleted');
+    // The callbacks read inst.components.fueled, which is gone: settling the current period must not run them.
     this.sectionfn = undefined;
     this.updatefn = undefined;
     this.ontakefuelfn = undefined;
+    this.cantakefuelitemfn = undefined;
+    this.ontakefuelitemfn = undefined;
+    this.multfn = undefined;
     this.depleted = undefined;
+    this.StopConsuming();
+    this.inst.removeTag(fueledTag(this.type));
+    // Lua 121-123
+    if (this.secondaryType !== undefined && this.secondaryType !== this.type) {
+      this.inst.removeTag(fueledTag(this.secondaryType));
+    }
+    this.inst.removeTag('fueldepleted');
     this.percent.dispose();
   }
 
@@ -326,7 +395,7 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
 
   /** onmaxfuel: a USAGE inst below its maximum needs sewing. */
   private onmaxfuel(): void {
-    if (this.type !== USAGE) {
+    if (this.type !== USAGE && this.secondaryType !== USAGE) {
       return;
     }
     if (this.currentfuel < this.maxfuel) {

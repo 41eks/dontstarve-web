@@ -256003,6 +256003,72 @@
           "components": {}
         }
       ],
+      "atrium_statue_facing": [
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102893",
+          "transform": {
+            "position": [
+              573.0,
+              0.0,
+              1680.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -135
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102894",
+          "transform": {
+            "position": [
+              516.0,
+              0.0,
+              1701.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -44.999992370605
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102895",
+          "transform": {
+            "position": [
+              552.0,
+              0.0,
+              1701.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": -44.999992370605
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_atrium_statue_facing_id_102896",
+          "transform": {
+            "position": [
+              516.0,
+              0.0,
+              1623.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "savedrotation": {
+              "rotation": 90
+            }
+          }
+        }
+      ],
       "atrium_overgrowth": [
         {
           "id": "dst_04E26ADB66396E8D_atrium_overgrowth_index_000001",
@@ -376891,7 +376957,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.4,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104698",
@@ -376903,7 +376978,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.4,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104699",
@@ -376915,7 +376999,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.4,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_04E26ADB66396E8D_beefaloherd_id_104700",
@@ -376927,7 +377020,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.4,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         }
       ],
       "rockyherd": [
@@ -383907,6 +384009,1497 @@
           }
         }
       ],
+      "rook_nightmare": [
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102197",
+          "transform": {
+            "position": [
+              720.0,
+              0.0,
+              1188.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 720.0,
+                  "y": 0.0,
+                  "z": 1188.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102198",
+          "transform": {
+            "position": [
+              1372.848,
+              0.0,
+              1458.285
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1374.0,
+                  "y": 0.0,
+                  "z": 1461.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102199",
+          "transform": {
+            "position": [
+              1552.254,
+              0.0,
+              1649.064
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1554.030029,
+                  "y": 0.0,
+                  "z": 1650.719971
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102200",
+          "transform": {
+            "position": [
+              1315.242,
+              0.0,
+              1283.502
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1299.0,
+                  "y": 0.0,
+                  "z": 1287.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102201",
+          "transform": {
+            "position": [
+              1324.14,
+              0.0,
+              1451.046
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 660,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1323.0,
+                  "y": 0.0,
+                  "z": 1449.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102202",
+          "transform": {
+            "position": [
+              1346.091,
+              0.0,
+              1474.797
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1413.0,
+                  "y": 0.0,
+                  "z": 1542.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102203",
+          "transform": {
+            "position": [
+              1782.123,
+              0.0,
+              726.708
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 820,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1749.0,
+                  "y": 0.0,
+                  "z": 693.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102204",
+          "transform": {
+            "position": [
+              -992.499,
+              0.0,
+              -1101.303
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -990.0,
+                  "y": 0.0,
+                  "z": -1101.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102205",
+          "transform": {
+            "position": [
+              1393.506,
+              0.0,
+              1529.97
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1329.0,
+                  "y": 0.0,
+                  "z": 1629.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102206",
+          "transform": {
+            "position": [
+              1408.899,
+              0.0,
+              1552.908
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1401.0,
+                  "y": 0.0,
+                  "z": 1593.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102207",
+          "transform": {
+            "position": [
+              1345.206,
+              0.0,
+              1467.399
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1341.0,
+                  "y": 0.0,
+                  "z": 1578.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102208",
+          "transform": {
+            "position": [
+              630.0,
+              0.0,
+              1734.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 630.0,
+                  "y": 0.0,
+                  "z": 1734.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102209",
+          "transform": {
+            "position": [
+              1995.24,
+              0.0,
+              1387.83
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1995.240051,
+                  "y": 0.0,
+                  "z": 1387.829956
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102210",
+          "transform": {
+            "position": [
+              2415.75,
+              0.0,
+              1303.11
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2415.75,
+                  "y": 0.0,
+                  "z": 1303.109985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102211",
+          "transform": {
+            "position": [
+              -707.748,
+              0.0,
+              -950.868
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -705.210022,
+                  "y": 0.0,
+                  "z": -950.609985
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102212",
+          "transform": {
+            "position": [
+              -939.0,
+              0.0,
+              -1089.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -939.0,
+                  "y": 0.0,
+                  "z": -1089.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_rook_nightmare_id_102213",
+          "transform": {
+            "position": [
+              1386.003,
+              0.0,
+              1652.943
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1264.170044,
+                  "y": 0.0,
+                  "z": 1771.979919
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "bishop_nightmare": [
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102784",
+          "transform": {
+            "position": [
+              2236.26,
+              0.0,
+              1123.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2236.259949,
+                  "y": 0.0,
+                  "z": 1123.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102785",
+          "transform": {
+            "position": [
+              801.75,
+              0.0,
+              1582.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 801.75,
+                  "y": 0.0,
+                  "z": 1582.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102786",
+          "transform": {
+            "position": [
+              -873.0,
+              0.0,
+              -1386.18
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -873.0,
+                  "y": 0.0,
+                  "z": -1386.179993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102787",
+          "transform": {
+            "position": [
+              -981.0,
+              0.0,
+              -1065.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -981.0,
+                  "y": 0.0,
+                  "z": -1065.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102788",
+          "transform": {
+            "position": [
+              -756.0,
+              0.0,
+              996.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -756.0,
+                  "y": 0.0,
+                  "z": 996.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102789",
+          "transform": {
+            "position": [
+              -732.0,
+              0.0,
+              972.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -732.0,
+                  "y": 0.0,
+                  "z": 972.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102790",
+          "transform": {
+            "position": [
+              -729.819,
+              0.0,
+              -1017.189
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 880,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -729.390015,
+                  "y": 0.0,
+                  "z": -1019.789978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102791",
+          "transform": {
+            "position": [
+              830.25,
+              0.0,
+              1657.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 830.25,
+                  "y": 0.0,
+                  "z": 1657.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102792",
+          "transform": {
+            "position": [
+              819.75,
+              0.0,
+              1570.14
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 819.75,
+                  "y": 0.0,
+                  "z": 1570.140015
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102793",
+          "transform": {
+            "position": [
+              -806.07,
+              0.0,
+              -1060.077
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 720,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -807.0,
+                  "y": 0.0,
+                  "z": -1062.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102794",
+          "transform": {
+            "position": [
+              -610.911,
+              0.0,
+              -1024.656
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -609.0,
+                  "y": 0.0,
+                  "z": -1026.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102795",
+          "transform": {
+            "position": [
+              -854.07,
+              0.0,
+              -1374.54
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -854.070007,
+                  "y": 0.0,
+                  "z": -1374.539978
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102796",
+          "transform": {
+            "position": [
+              826.86,
+              0.0,
+              1571.46
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 826.859985,
+                  "y": 0.0,
+                  "z": 1571.460022
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102797",
+          "transform": {
+            "position": [
+              1709.394,
+              0.0,
+              669.429
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1707.0,
+                  "y": 0.0,
+                  "z": 669.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102798",
+          "transform": {
+            "position": [
+              1343.421,
+              0.0,
+              1309.362
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 253.75,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1341.0,
+                  "y": 0.0,
+                  "z": 1311.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102799",
+          "transform": {
+            "position": [
+              812.25,
+              0.0,
+              1669.89
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 812.25,
+                  "y": 0.0,
+                  "z": 1669.890015
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102800",
+          "transform": {
+            "position": [
+              738.0,
+              0.0,
+              1170.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 738.0,
+                  "y": 0.0,
+                  "z": 1170.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102801",
+          "transform": {
+            "position": [
+              1477.857,
+              0.0,
+              1733.736
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1479.179993,
+                  "y": 0.0,
+                  "z": 1732.049927
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102802",
+          "transform": {
+            "position": [
+              805.11,
+              0.0,
+              1668.57
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 805.109985,
+                  "y": 0.0,
+                  "z": 1668.570007
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102803",
+          "transform": {
+            "position": [
+              -1108.083,
+              0.0,
+              -849.93
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 832,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1110.0,
+                  "y": 0.0,
+                  "z": -849.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102804",
+          "transform": {
+            "position": [
+              -1189.164,
+              0.0,
+              -964.338
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1191.0,
+                  "y": 0.0,
+                  "z": -966.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_bishop_nightmare_id_102805",
+          "transform": {
+            "position": [
+              702.0,
+              0.0,
+              1206.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 702.0,
+                  "y": 0.0,
+                  "z": 1206.0
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "knight_nightmare": [
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102901",
+          "transform": {
+            "position": [
+              619.86,
+              0.0,
+              1737.96
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 619.859985,
+                  "y": 0.0,
+                  "z": 1737.960022
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102902",
+          "transform": {
+            "position": [
+              738.0,
+              0.0,
+              1206.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 738.0,
+                  "y": 0.0,
+                  "z": 1206.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102903",
+          "transform": {
+            "position": [
+              1913.259,
+              0.0,
+              1181.847
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 380,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1915.409912,
+                  "y": 0.0,
+                  "z": 1182.809967
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102904",
+          "transform": {
+            "position": [
+              1781.745,
+              0.0,
+              1078.443
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 850,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1795.829956,
+                  "y": 0.0,
+                  "z": 1074.660004
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102905",
+          "transform": {
+            "position": [
+              -611.187,
+              0.0,
+              -1058.991
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -609.0,
+                  "y": 0.0,
+                  "z": -1059.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102906",
+          "transform": {
+            "position": [
+              626.79,
+              0.0,
+              1743.39
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 626.789978,
+                  "y": 0.0,
+                  "z": 1743.390015
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102907",
+          "transform": {
+            "position": [
+              -686.439,
+              0.0,
+              -1018.08
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -685.710022,
+                  "y": 0.0,
+                  "z": -1020.179993
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102908",
+          "transform": {
+            "position": [
+              702.0,
+              0.0,
+              1170.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 702.0,
+                  "y": 0.0,
+                  "z": 1170.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102909",
+          "transform": {
+            "position": [
+              -1075.647,
+              0.0,
+              -850.599
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1077.0,
+                  "y": 0.0,
+                  "z": -849.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102910",
+          "transform": {
+            "position": [
+              2179.32,
+              0.0,
+              1468.98
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 2179.320007,
+                  "y": 0.0,
+                  "z": 1468.980011
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102911",
+          "transform": {
+            "position": [
+              1852.53,
+              0.0,
+              1516.65
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1852.530029,
+                  "y": 0.0,
+                  "z": 1516.649963
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102912",
+          "transform": {
+            "position": [
+              -1189.092,
+              0.0,
+              -932.253
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": -1191.0,
+                  "y": 0.0,
+                  "z": -933.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102913",
+          "transform": {
+            "position": [
+              1441.008,
+              0.0,
+              1761.894
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 900,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1443.359985,
+                  "y": 0.0,
+                  "z": 1760.579956
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102914",
+          "transform": {
+            "position": [
+              1337.937,
+              0.0,
+              1464.564
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 810,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1338.0,
+                  "y": 0.0,
+                  "z": 1467.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102915",
+          "transform": {
+            "position": [
+              1381.317,
+              0.0,
+              1581.393
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 810,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1380.0,
+                  "y": 0.0,
+                  "z": 1584.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_knight_nightmare_id_102916",
+          "transform": {
+            "position": [
+              1476.09,
+              0.0,
+              1201.185
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "health": {
+              "health": 784.5,
+              "maxhealth": 900
+            },
+            "knownlocations": {
+              "locations": [
+                {
+                  "name": "home",
+                  "x": 1475.039978,
+                  "y": 0.0,
+                  "z": 1203.390015
+                }
+              ]
+            }
+          }
+        }
+      ],
       "amulet": [
         {
           "id": "dst_04E26ADB66396E8D_amulet_index_000001",
@@ -383927,6 +385520,32 @@
               582.759,
               0.0,
               -298.209
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "armor_bramble": [
+        {
+          "id": "dst_04E26ADB66396E8D_armor_bramble_index_000001",
+          "transform": {
+            "position": [
+              1477.716,
+              0.0,
+              1092.129
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_armor_bramble_index_000002",
+          "transform": {
+            "position": [
+              1468.398,
+              0.0,
+              1087.041
             ],
             "rotationY": 0
           },
@@ -392689,6 +394308,116 @@
             "rotationY": 0
           },
           "components": {}
+        }
+      ],
+      "pumpkin_bomb": [
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_122964",
+          "transform": {
+            "position": [
+              1212.741,
+              0.0,
+              -1500.066
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 18
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_122966",
+          "transform": {
+            "position": [
+              1212.741,
+              0.0,
+              -1500.066
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103519",
+          "transform": {
+            "position": [
+              1209.171,
+              0.0,
+              -1497.096
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 9
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103521",
+          "transform": {
+            "position": [
+              1453.086,
+              0.0,
+              1188.174
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 4
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_index_000005",
+          "transform": {
+            "position": [
+              880.044,
+              0.0,
+              -568.869
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103529",
+          "transform": {
+            "position": [
+              1280.886,
+              0.0,
+              -1537.365
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
+        {
+          "id": "dst_04E26ADB66396E8D_pumpkin_bomb_id_103531",
+          "transform": {
+            "position": [
+              1280.886,
+              0.0,
+              -1537.365
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 3
+            }
+          }
         }
       ],
       "pumpkin_seeds": [

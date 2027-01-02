@@ -14,6 +14,7 @@ import {
 } from './config-helpers.mjs';
 import { floatingEffects, launchHaunt } from './held-item.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'FruitFlyFruitInstance';
 const fly = 'FriendlyFruitFlyInstance';
@@ -40,6 +41,14 @@ const flyComponents = { friendlyfruitfly: ['health', 'follower'] };
  */
 const profile = {
   file: 'prefabs/fruitfly.lua',
+  scenes: standardScenes('fruitflyfruit', {
+    chains: ['fire', 'sinking'],
+    prefabFiles: ['prefabs/fruitfly.lua', 'prefabs/ash.lua'],
+    animations: { fruitflyfruit: ['fruitflyfruit.zip'], fruitfly: ['fruitfly.zip'], ashes: ['ash.zip'] },
+    extraModules: ['components/lootdropper'],
+    // Its fruit fly is dead, which is when it can burn.
+    prepare: [{ load: ['subject', { deadchild: true }] }],
+  }),
   scenarios: [
     { name: 'client', prefab: 'fruitflyfruit', master: false, seed: 42 },
     master('master', {

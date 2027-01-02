@@ -28,20 +28,26 @@ export class ErodeAway {
     this.tickTime = tickTime;
     this.inst = inst;
     this.erodeTask = new ComponentTimer(remove);
-    this.delayTask = new ComponentTimer(() => {
-      this.inst?.DynamicShadow?.Enable(false);
-      this.erodeTask.start(1);
-      if (this.tickTime) {
-        this.tick();
-      }
-    });
+    this.delayTask = new ComponentTimer(() => this.erode());
     this.delay = this.delayTask.snapshot;
     this.timer = this.erodeTask.snapshot;
     this.active = createMemo(() => this.delay.get().status !== 'stopped' || this.timer.get().status !== 'stopped');
   }
 
   start(delay = 0): void {
-    this.delayTask.start(delay);
+    if (delay > 0) {
+      this.delayTask.start(delay);
+    } else {
+      this.erode();
+    }
+  }
+
+  private erode(): void {
+    this.inst?.DynamicShadow?.Enable(false);
+    this.erodeTask.start(1);
+    if (this.tickTime) {
+      this.tick();
+    }
   }
 
   /** Presentation interpolation samples the deadline; completion never depends on rendering. */

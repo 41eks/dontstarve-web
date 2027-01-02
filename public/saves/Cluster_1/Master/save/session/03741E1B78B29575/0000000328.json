@@ -704164,6 +704164,68 @@
           }
         }
       ],
+      "firesuppressor": [
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105848",
+          "transform": {
+            "position": [
+              1131.0,
+              0.0,
+              -478.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 866.5
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105850",
+          "transform": {
+            "position": [
+              1249.5,
+              0.0,
+              988.5
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 2165
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_firesuppressor_id_105852",
+          "transform": {
+            "position": [
+              1278.0,
+              0.0,
+              1050.0
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "building": {},
+            "fueled": {
+              "fuel": 2314
+            },
+            "machine": {
+              "ison": false
+            }
+          }
+        }
+      ],
       "tent": [
         {
           "id": "dst_03741E1B78B29575_tent_id_102698",
@@ -837323,6 +837385,15 @@
                       "stack": 2
                     }
                   }
+                },
+                "4": {
+                  "id": "dst_03741E1B78B29575_treasurechest_id_102935_3",
+                  "prefab": "pumpkin_bomb",
+                  "components": {
+                    "stackable": {
+                      "stack": 6
+                    }
+                  }
                 }
               }
             },
@@ -860597,6 +860668,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117217",
                 "dst_03741E1B78B29575_beefalo_id_117315"
               ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -860626,6 +860705,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117319",
                 "dst_03741E1B78B29575_beefalo_id_117273"
               ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -860654,6 +860741,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117223",
                 "dst_03741E1B78B29575_beefalo_id_117285"
               ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -860678,6 +860773,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117337",
                 "dst_03741E1B78B29575_beefalo_id_117329",
                 "dst_03741E1B78B29575_beefalo_id_117321"
+              ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
               ]
             }
           }
@@ -860708,6 +860811,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117349",
                 "dst_03741E1B78B29575_beefalo_id_117225"
               ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
             }
           }
         },
@@ -860721,7 +860832,16 @@
             ],
             "rotationY": 0
           },
-          "components": {}
+          "components": {
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
+              ]
+            }
+          }
         },
         {
           "id": "dst_03741E1B78B29575_beefaloherd_id_104573",
@@ -860748,6 +860868,14 @@
                 "dst_03741E1B78B29575_beefalo_id_117259",
                 "dst_03741E1B78B29575_beefalo_id_117231",
                 "dst_03741E1B78B29575_beefalo_id_117233"
+              ]
+            },
+            "mood": {
+              "daysleft": 0.9,
+              "version": 2,
+              "inmood": false,
+              "moodseasons": [
+                "spring"
               ]
             }
           }
@@ -865987,6 +866115,20 @@
               1266.576,
               0.0,
               940.827
+            ],
+            "rotationY": 0
+          },
+          "components": {}
+        }
+      ],
+      "armor_bramble": [
+        {
+          "id": "dst_03741E1B78B29575_armor_bramble_id_105355",
+          "transform": {
+            "position": [
+              1233.12,
+              0.0,
+              988.839
             ],
             "rotationY": 0
           },
@@ -883397,6 +883539,40 @@
             "rotationY": 0
           },
           "components": {}
+        }
+      ],
+      "pumpkin_bomb": [
+        {
+          "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115662",
+          "transform": {
+            "position": [
+              1320.918,
+              0.0,
+              968.544
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 20
+            }
+          }
+        },
+        {
+          "id": "dst_03741E1B78B29575_pumpkin_bomb_id_115664",
+          "transform": {
+            "position": [
+              1320.918,
+              0.0,
+              973.692
+            ],
+            "rotationY": 0
+          },
+          "components": {
+            "stackable": {
+              "stack": 19
+            }
+          }
         }
       ],
       "purplegem": [

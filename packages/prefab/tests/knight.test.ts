@@ -28,13 +28,21 @@ import { BindTileMapSize } from '../../componets/src/tileManager';
 import type { KnightStateName } from '../../stategraphs/src/SGknight';
 import { addComponent } from '../src/components';
 import { KNIGHT_CONFIG as CONFIG } from '../src/generated/knight.schema';
+import { KNIGHT_NIGHTMARE_CONFIG as NIGHTMARE } from '../src/generated/knight_nightmare.schema';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { Update } from '../src/update';
-import { KNIGHT_ID as ID, KnightInstance, knightPrefabs } from '../src/knight';
+import { KnightInstance, knightPrefabs } from '../src/knight';
 import type { EntitySaveRecord } from '../src/saveRecord';
 import { SoundEmitter } from '../src/soundEmitter';
 
 const position = new Vector3(3, 0, -6);
+/** What the postinits of the two prefabs of MakeKnight make of them. */
+const KINDS = {
+  [CONFIG.prefab]: { ...CONFIG, loot: CONFIG.lootTable },
+  [NIGHTMARE.prefab]: { ...NIGHTMARE, loot: NIGHTMARE.loot.entries },
+};
+type Kind = keyof typeof KINDS;
+const IDS = Object.keys(KINDS) as Kind[];
 
 async function setup() {
   vi.stubGlobal('window', new EventTarget());
@@ -73,7 +81,7 @@ async function setup() {
     registry,
     spawnLoot,
     knight(id?: string) {
-      const inst = id ? prefabs.get(id) : prefabs.instances(ID).next().value;
+      const inst = id ? prefabs.get(id) : [...IDS.flatMap(prefab => [...prefabs.instances(prefab)])][0];
       if (!(inst instanceof KnightInstance)) {
         throw new Error('Expected a knight in the shared manager');
       }
@@ -108,49 +116,54 @@ const saved: EntitySaveRecord = {
   },
 };
 
-it('loads a saved knight idle with its tags and art, and is the same after its tile sleeps and wakes', async () => {
-  const context = await setup();
-  const archives = vi.spyOn(SpriteResources.prototype, 'archive');
-  try {
-    await context.registry.restoreAll({ [ID]: [saved] });
-    const knight = context.knight('saved:knight');
-    const clip = () => knight.sprite.sprite.value.clip;
-    expect(knight.listTags()).toEqual(expect.arrayContaining([...CONFIG.tags]));
-    expect(knight.sg.stateName).toBe('idle');
-    expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
-    await vi.waitFor(() => expect(knight.sprite.loaded).toBe(true));
-    expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          animationArchive: CONFIG.animationArchive,
-          buildArchives: expect.arrayContaining([CONFIG.buildArchive]),
-          bank: CONFIG.bank,
-        }),
-      ]),
-    );
-    expect(context.fetch.mock.calls.flat()).toEqual(
-      expect.arrayContaining(
-        [CONFIG.animationArchive, CONFIG.buildArchive].map(archive => `/dst/data/anim/${archive}`),
-      ),
-    );
+it.each(IDS)(
+  'loads a saved %s idle with its tags and art, and is the same after its tile sleeps and wakes',
+  async ID => {
+    const context = await setup();
+    const archives = vi.spyOn(SpriteResources.prototype, 'archive');
+    try {
+      await context.registry.restoreAll({ [ID]: [saved] });
+      const knight = context.knight('saved:knight');
+      const clip = () => knight.sprite.sprite.value.clip;
+      expect([...knight.listTags()]).toEqual(expect.arrayContaining([...KINDS[ID].tags]));
+      expect(knight.hasTag('shadow_aligned')).toBe(ID === NIGHTMARE.prefab);
+      expect(knight.components.acidinfusible !== undefined).toBe(ID === NIGHTMARE.prefab);
+      expect(knight.sg.stateName).toBe('idle');
+      expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
+      await vi.waitFor(() => expect(knight.sprite.loaded).toBe(true));
+      expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            animationArchive: CONFIG.animationArchive,
+            buildArchives: expect.arrayContaining([KINDS[ID].buildArchive]),
+            bank: CONFIG.bank,
+          }),
+        ]),
+      );
+      expect(context.fetch.mock.calls.flat()).toEqual(
+        expect.arrayContaining(
+          [CONFIG.animationArchive, KINDS[ID].buildArchive].map(archive => `/dst/data/anim/${archive}`),
+        ),
+      );
 
-    await context.area.visit(new Vector3(250, 0, 250));
-    await vi.waitFor(() => expect(knight.status.value).toBe('asleep'));
-    scheduler.advance(1);
-    await context.area.visit(position);
-    await vi.waitFor(() => expect(knight.status.value).toBe('active'));
-    expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
-    expect(knight.components.health.currenthealth).toBe(700);
-    expect(knight.components.knownlocations.GetLocation('home')).toMatchObject({ x: home.x, y: home.y, z: home.z });
-    expect(knight.components.followermemory.IsRememberedLeader({ userid: 'KU_test', prefab: 'wilson' } as never)).toBe(
-      true,
-    );
-  } finally {
-    context.dispose();
-  }
-});
+      await context.area.visit(new Vector3(250, 0, 250));
+      await vi.waitFor(() => expect(knight.status.value).toBe('asleep'));
+      scheduler.advance(1);
+      await context.area.visit(position);
+      await vi.waitFor(() => expect(knight.status.value).toBe('active'));
+      expect(clip()).toMatchObject({ name: CONFIG.clips.idle_loop.name, loop: true });
+      expect(knight.components.health.currenthealth).toBe(700);
+      expect(knight.components.knownlocations.GetLocation('home')).toMatchObject({ x: home.x, y: home.y, z: home.z });
+      expect(
+        knight.components.followermemory.IsRememberedLeader({ userid: 'KU_test', prefab: 'wilson' } as never),
+      ).toBe(true);
+    } finally {
+      context.dispose();
+    }
+  },
+);
 
-it('spawns with c_spawn, refuses c_give, and comes back through c_save as it was', async () => {
+it.each(IDS)('spawns %s with c_spawn, refuses c_give, and comes back through c_save as it was', async ID => {
   const inventory = testInventoryStore([], SAVE_CATALOG.items);
   const context = await setup();
   let entities: Record<string, readonly EntitySaveRecord[]> = {};
@@ -251,8 +264,12 @@ interface Recording {
   };
   replay?: { secondsPerTick: number; operations: Operation[] };
 }
-const lua: { recordings: Recording[] } = JSON.parse(
-  await readFile(new URL('../../../tools/profile/snapshots/knight.json', import.meta.url), 'utf8'),
+const recordings = await Promise.all(
+  IDS.map(async prefab => {
+    const file = new URL(`../../../tools/profile/snapshots/${prefab}.json`, import.meta.url);
+    const lua: { recordings: Recording[] } = JSON.parse(await readFile(file, 'utf8'));
+    return lua.recordings.filter(r => r.replay).map(r => [prefab, r.scenario.name, r] as const);
+  }),
 );
 
 type Actor = PrefabInstance & {
@@ -261,7 +278,7 @@ type Actor = PrefabInstance & {
 };
 
 /** Drives the TS knight with a scenario's steps; what it does is recorded per tick, as the Lua recording is. */
-async function replay(context: Context, { scenario, replay: recorded }: Recording) {
+async function replay(context: Context, ID: Kind, { scenario, replay: recorded }: Recording) {
   const input = scenario.replay!;
   const dt = recorded!.secondsPerTick;
   const targets = new Map<string, Actor>();
@@ -430,94 +447,91 @@ function expectNear(actual: [unknown, number][], expected: [unknown, number][], 
 /** The brain functions that choose a target, by their knightbrain.lua and clockwork_common.lua names. */
 const DECISIONS = ['GetTraderFn', 'GetFaceTargetFn', 'GetFaceLeaderFn', 'GetRunAwayTarget', 'Retarget'];
 
-it.each(lua.recordings.filter(r => r.replay).map(r => [r.scenario.name, r] as const))(
-  'replays %s as the Lua recording does',
-  async (name, recording) => {
-    const context = await setup();
-    try {
-      const run = await replay(context, recording);
-      const { operations } = recording.replay!;
-      const self = operations.find(o => o.kind === 'transition')!.entity;
-      const own = operations.filter(o => o.entity === self);
-      const calls = (target: string, ...names: string[]) =>
-        own.filter(o => o.kind === 'call' && o.target === target && names.includes(o.name));
-      // Lua's timeouts and timeline frames compare float sums of dt, which reach a frame's time on its tick or the next;
-      // stategraph.ts compares them with an epsilon, on the tick. The order holds; a tick of difference may add up over a
-      // state's timeout and its own first frames.
-      expectNear(
-        run.states,
-        own.filter(o => o.kind === 'transition').map(o => [o.name, o.tick]),
-        1,
-      );
-      expect(run.animations).toEqual(
-        calls('AnimState', 'PlayAnimation', 'PushAnimation').map(o => [
-          o.name,
-          o.args[0],
-          o.args[1] === true || (o.name === 'PushAnimation' && o.args.length === 1),
-        ]),
-      );
-      // A frame on the tick its state ends plays on one side only, as with walk's landing (frame 19 of a 20 frame
-      // timeout, which SGManager's timeout re-enters walk before). Every sound of Lua's plays here in order, and another
-      // only at a state change or the replay's end.
-      const heard = calls('SoundEmitter', 'PlaySound');
-      const changes = [...run.states.map(([, at]) => at), run.tick];
-      let next = 0;
-      for (const [path, at] of run.sounds) {
-        const expected = heard[next];
-        if (expected?.args[0] === path && Math.abs(expected.tick - at) <= 2) {
-          next++;
-        } else {
-          expect(
-            changes.some(change => Math.abs(change - at) <= 1),
-            `${path} at ${at}, Lua ${expected?.args[0]} at ${expected?.tick}`,
-          ).toBe(true);
-        }
+it.each(recordings.flat())('replays %s in %s as the Lua recording does', async (ID, name, recording) => {
+  const context = await setup();
+  try {
+    const run = await replay(context, ID, recording);
+    const { operations } = recording.replay!;
+    const self = operations.find(o => o.kind === 'transition')!.entity;
+    const own = operations.filter(o => o.entity === self);
+    const calls = (target: string, ...names: string[]) =>
+      own.filter(o => o.kind === 'call' && o.target === target && names.includes(o.name));
+    // Lua's timeouts and timeline frames compare float sums of dt, which reach a frame's time on its tick or the next;
+    // stategraph.ts compares them with an epsilon, on the tick. The order holds; a tick of difference may add up over a
+    // state's timeout and its own first frames.
+    expectNear(
+      run.states,
+      own.filter(o => o.kind === 'transition').map(o => [o.name, o.tick]),
+      1,
+    );
+    expect(run.animations).toEqual(
+      calls('AnimState', 'PlayAnimation', 'PushAnimation').map(o => [
+        o.name,
+        o.args[0],
+        o.args[1] === true || (o.name === 'PushAnimation' && o.args.length === 1),
+      ]),
+    );
+    // A frame on the tick its state ends plays on one side only, as with walk's landing (frame 19 of a 20 frame
+    // timeout, which SGManager's timeout re-enters walk before). Every sound of Lua's plays here in order, and another
+    // only at a state change or the replay's end.
+    const heard = calls('SoundEmitter', 'PlaySound');
+    const changes = [...run.states.map(([, at]) => at), run.tick];
+    let next = 0;
+    for (const [path, at] of run.sounds) {
+      const expected = heard[next];
+      if (expected?.args[0] === path && Math.abs(expected.tick - at) <= 2) {
+        next++;
+      } else {
+        expect(
+          changes.some(change => Math.abs(change - at) <= 1),
+          `${path} at ${at}, Lua ${expected?.args[0]} at ${expected?.tick}`,
+        ).toBe(true);
       }
-      expect(next).toBe(heard.length);
-      expectNear(
-        run.attacks,
-        calls('components.combat', 'DoAttack').map(o => [(o.args[0] as { id?: string } | undefined)?.id, o.tick]),
-        1,
-      );
-      expect(run.tests).toEqual(
-        own.filter(o => o.kind === 'return' && o.target === 'components.sleeper').map(o => o.args[0]),
-      );
-
-      // Each decision's first target: simutil.lua AllPlayers are the replay's first entities, before the knight.
-      const id = (value: unknown) => {
-        const entity = value as { id?: string; kind?: string; entity?: number } | undefined;
-        return entity?.kind === 'reference' ? `player${entity.entity! - 1}` : entity?.id;
-      };
-      const chosen = (values: (string | undefined)[]) => values.find(value => value !== undefined);
-      for (const fn of DECISIONS) {
-        expect(chosen(run.calls.filter(c => c.name === fn).map(c => run.idOf(c.returns))), fn).toBe(
-          chosen(own.filter(o => o.function?.name === fn).map(o => id(o.returns?.[0]))),
-        );
-      }
-
-      // knightbrain.lua ShouldAttack / ShouldDodge leave hit_recovery as their last write does.
-      const recovery = own.filter(o => o.kind === 'write' && o.name === 'hit_recovery').at(-1)?.args[0];
-      expect(run.inst.hit_recovery).toBe(typeof recovery === 'number' ? recovery : undefined);
-
-      const { inst } = run;
-      if (name === 'replay-attacked-share') {
-        expect(inst.components.combat.target).toBe(run.targets.get('player'));
-      } else if (name === 'replay-befriend') {
-        const player = run.targets.get('player')!;
-        expect(inst.components.follower.GetLeader()).toBe(player);
-        expect(inst.components.combat.target).toBeUndefined();
-        expect(inst.components.followermemory.IsRememberedLeader(player)).toBe(true);
-        expect(inst.hasTag('befriendable_clockwork')).toBe(true);
-      } else if (name === 'replay-regen') {
-        // CLOCKWORK_HEALTH_REGEN_DELAY passed at 6 s; the new target cancelled the source before its first period.
-        expect(inst._regen).toBeUndefined();
-      } else if (name === 'replay-gohome') {
-        expect(inst.components.locomotor.bufferedaction).toMatchObject({ action: 'WALKTO' });
-      } else if (name === 'replay-death') {
-        expect(context.spawnLoot).toHaveBeenCalledTimes(CONFIG.lootTable.length);
-      }
-    } finally {
-      context.dispose();
     }
-  },
-);
+    expect(next).toBe(heard.length);
+    expectNear(
+      run.attacks,
+      calls('components.combat', 'DoAttack').map(o => [(o.args[0] as { id?: string } | undefined)?.id, o.tick]),
+      1,
+    );
+    expect(run.tests).toEqual(
+      own.filter(o => o.kind === 'return' && o.target === 'components.sleeper').map(o => o.args[0]),
+    );
+
+    // Each decision's first target: simutil.lua AllPlayers are the replay's first entities, before the knight.
+    const id = (value: unknown) => {
+      const entity = value as { id?: string; kind?: string; entity?: number } | undefined;
+      return entity?.kind === 'reference' ? `player${entity.entity! - 1}` : entity?.id;
+    };
+    const chosen = (values: (string | undefined)[]) => values.find(value => value !== undefined);
+    for (const fn of DECISIONS) {
+      expect(chosen(run.calls.filter(c => c.name === fn).map(c => run.idOf(c.returns))), fn).toBe(
+        chosen(own.filter(o => o.function?.name === fn).map(o => id(o.returns?.[0]))),
+      );
+    }
+
+    // knightbrain.lua ShouldAttack / ShouldDodge leave hit_recovery as their last write does.
+    const recovery = own.filter(o => o.kind === 'write' && o.name === 'hit_recovery').at(-1)?.args[0];
+    expect(run.inst.hit_recovery).toBe(typeof recovery === 'number' ? recovery : undefined);
+
+    const { inst } = run;
+    if (name === 'replay-attacked-share') {
+      expect(inst.components.combat.target).toBe(run.targets.get('player'));
+    } else if (name === 'replay-befriend') {
+      const player = run.targets.get('player')!;
+      expect(inst.components.follower.GetLeader()).toBe(player);
+      expect(inst.components.combat.target).toBeUndefined();
+      expect(inst.components.followermemory.IsRememberedLeader(player)).toBe(true);
+      expect(inst.hasTag('befriendable_clockwork')).toBe(true);
+    } else if (name === 'replay-regen') {
+      // CLOCKWORK_HEALTH_REGEN_DELAY passed at 6 s; the new target cancelled the source before its first period.
+      expect(inst._regen).toBeUndefined();
+    } else if (name === 'replay-gohome') {
+      expect(inst.components.locomotor.bufferedaction).toMatchObject({ action: 'WALKTO' });
+    } else if (name === 'replay-death') {
+      expect(context.spawnLoot).toHaveBeenCalledTimes(KINDS[ID].loot.length);
+    }
+  } finally {
+    context.dispose();
+  }
+});

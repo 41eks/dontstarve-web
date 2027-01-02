@@ -67,10 +67,12 @@ import { spellbookcooldownRegistration } from '@dontstarve-web/prefab/spellbookc
 import { flamethrowerFxRegistration } from '@dontstarve-web/prefab/flamethrower_fx';
 import { wargMutatedFxRegistration } from '@dontstarve-web/prefab/warg_mutated_fx';
 import { brambleFxRegistration } from '@dontstarve-web/prefab/bramblefx';
+import { deerFxRegistration } from '@dontstarve-web/prefab/deer_fx';
+import { waterProjectileRegistration } from '@dontstarve-web/prefab/waterprojectiles';
+import { winonaBatterySparksRegistration } from '@dontstarve-web/prefab/winona_battery_sparks';
 import {
   registerMolehills,
   registerLightFlierFlowers,
-  createRabbitWorld,
   registerBeeQueenHives,
   registerBeeQueens,
   registerDragonflies,
@@ -193,11 +195,13 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, flamethrowerFxRegistration);
   registerPrefabFamily(target, wargMutatedFxRegistration);
   registerPrefabFamily(target, brambleFxRegistration);
-  const moleWorld = registerMolehills(target, services);
+  registerPrefabFamily(target, deerFxRegistration);
+  registerPrefabFamily(target, waterProjectileRegistration);
+  registerPrefabFamily(target, winonaBatterySparksRegistration);
+  const moleWorld = registerMolehills(target);
   const lightflierWorld = registerLightFlierFlowers(target, services, retain);
-  const rabbitWorld = createRabbitWorld(services);
   const farmMap = prepareFarmMap(target, services, retain);
-  registerItems(target, services, { moleWorld, lightflierWorld, rabbitWorld, birdWorld: rabbitWorld }, reskinEffects);
+  registerItems(target, services, { moleWorld, lightflierWorld }, reskinEffects);
   registerBundleContainer(target, services);
   registerStaffLights(target);
   registerStaffCastingLights(target);
@@ -265,7 +269,7 @@ export function registerScenePrefabs(
   registerHerds(target);
   registerBeefalos(target, services);
   registerChestCompanions(target, services);
-  registerLightningGoats(target, services);
+  registerLightningGoats(target);
   registerStagehand(target, services);
   registerPigmen(target, services);
   registerBunnymen(target, services);
@@ -312,7 +316,7 @@ export function registerScenePrefabs(
   registerPrefabFamily(target, bullkelpPlantRegistration, {});
   registerPrefabFamily(target, oceanVineRegistration);
   registerPrefabFamily(target, reedsRegistration, {});
-  registerPrefabFamily(target, wormlightPlantRegistration, { cameraHeading: services.view.cameraHeading });
+  registerPrefabFamily(target, wormlightPlantRegistration, {});
   registerPrefabFamily(target, catcoondenRegistration, {});
   registerPrefabFamily(target, tentacleRegistration);
   registerMastMalbatross(target);

@@ -14,6 +14,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 const instance = 'CarratInstance';
 const master = (name, seed, options = {}) => ({
@@ -54,8 +55,37 @@ const replay = (name, steps, entities, options = {}) =>
     },
   });
 const food = [{ id: 'bait', position: [0.5, 0, 0], tags: ['edible_VEGGIE'], food: true }];
+const carratScenes = {
+  noEvent: true,
+  // SetSharedLootTable, which its file calls as it loads, and behaviours that other brains load.
+  extraModules: ['components/lootdropper', 'behaviours/standstill', 'behaviours/avoidelectricfence'],
+  prefabFiles: [
+    'prefabs/carrat.lua',
+    'prefabs/meats.lua',
+    'prefabs/veggies.lua',
+    'prefabs/seeds.lua',
+    'prefabs/ash.lua',
+    'prefabs/fx.lua',
+  ],
+  animations: {
+    carrat: banks.map(path => path.slice('anim/'.length)),
+    plant_meat: ['plant_meat.zip'],
+    seeds: ['seeds.zip'],
+    farm_plant_seeds: ['farm_plant_seeds.zip'],
+    ashes: ['ash.zip'],
+  },
+};
 const profile = {
   file: 'prefabs/carrat.lua',
+  scenes: [
+    ...standardScenes('carrat', { ...carratScenes, chains: ['combat', 'freeze', 'ignite', 'sinking'] }),
+    // Only a burrowed one is dug, and takes the heat of a star.
+    ...standardScenes('carrat', {
+      ...carratScenes,
+      chains: ['blast', 'fire'],
+      prepare: [{ call: ['subject', 'GoToSubmerged'] }, { advance: 5 }],
+    }),
+  ],
   requires: ['class', 'brain', 'behaviourtree', 'util', 'behaviours/standstill', 'behaviours/avoidelectricfence'],
   typeImports: [
     [instance, '../carrat'],

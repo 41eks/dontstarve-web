@@ -14,6 +14,7 @@ import {
   workableRegistrations,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const prefab = 'icebox';
@@ -102,6 +103,17 @@ const profile = {
   file,
   prefabFiles: [...Object.values(FROST), BATS].map(fxFile),
   requires: ['class', 'prefabutil'],
+  scenes: standardScenes(prefab, {
+    chains: ['blast', 'sinking'],
+    contents: ['meat'],
+    prefabFiles: [file, 'prefabs/meats.lua', 'prefabs/gears.lua', 'prefabs/goldnugget.lua'],
+    animations: {
+      [prefab]: ['ice_box.zip'],
+      meat: ['meat.zip'],
+      gears: ['gears.zip'],
+      goldnugget: ['gold_nugget.zip'],
+    },
+  }),
   scenarios: [
     { name: 'client', prefab, master: false, seed: 42 },
     // prefabutil.lua MakePlacer("icebox_placer", "icebox", "ice_box", "closed").

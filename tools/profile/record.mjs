@@ -219,8 +219,8 @@ async function recordScene(factory, clips, scene, readSource) {
       throw new Error(recorded.error);
     }
     const { name, seed, entities, steps } = scene;
-    const { operations, states } = sortKeys(recorded);
-    return { recording: { name, seed, entities, steps, operations, states }, coverage: recorded.coverage };
+    const { operations, states, traits } = sortKeys(recorded);
+    return { recording: { name, seed, entities, steps, operations, states }, coverage: recorded.coverage, traits };
   } catch (error) {
     throw new Error(`Scene ${scene.name}: ${error.message}`, { cause: error });
   } finally {
@@ -509,12 +509,15 @@ export async function recordPrefab(
   const recordedScenes = [];
   const clips = scenes.length ? sceneClips(sourceRoot, prefab, scenes) : undefined;
   for (const scene of scenes) {
-    recordedScenes.push(await recordScene(factory, clips, scene, readSource));
+    // Without scenarios, no other recording tells which components the prefab has.
+    const traits = scenarios.length ? undefined : prefab;
+    recordedScenes.push(await recordScene(factory, clips, { ...scene, traits }, readSource));
   }
   const sceneRecords = recordedScenes.length
     ? {
         scenes: recordedScenes.map(({ recording }) => recording),
         sceneClips: clips,
+        ...(scenarios.length ? {} : { traits: recordedScenes.find(({ traits }) => traits)?.traits }),
         sceneCoverage: mergeCoverage(recordedScenes.map(({ coverage }) => coverage)),
       }
     : {};

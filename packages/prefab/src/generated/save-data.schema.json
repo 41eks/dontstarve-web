@@ -2885,6 +2885,120 @@
       ],
       "additionalProperties": false
     },
+    "chessjunk1": {
+      "title": "Chessjunk1SaveData",
+      "type": "object",
+      "properties": {
+        "repaired": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:130"
+        },
+        "repairerchar": {
+          "type": "string",
+          "examples": [
+            "wendy",
+            "wilson"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:132"
+        },
+        "repairerid": {
+          "type": "string",
+          "examples": [
+            "KU_test"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:131"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chessjunk2": {
+      "title": "Chessjunk2SaveData",
+      "type": "object",
+      "properties": {
+        "repaired": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:130"
+        },
+        "repairerchar": {
+          "type": "string",
+          "examples": [
+            "wendy",
+            "wilson"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:132"
+        },
+        "repairerid": {
+          "type": "string",
+          "examples": [
+            "KU_test"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:131"
+        }
+      },
+      "additionalProperties": false
+    },
+    "chessjunk3": {
+      "title": "Chessjunk3SaveData",
+      "type": "object",
+      "properties": {
+        "repaired": {
+          "type": "boolean",
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:130"
+        },
+        "repairerchar": {
+          "type": "string",
+          "examples": [
+            "wendy",
+            "wilson"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:132"
+        },
+        "repairerid": {
+          "type": "string",
+          "examples": [
+            "KU_test"
+          ],
+          "x-dst-sources": [
+            "runtime",
+            "static"
+          ],
+          "x-dst-lua": "prefabs/chessjunk.lua:131"
+        }
+      },
+      "additionalProperties": false
+    },
     "chesspiece_malbatross": {
       "title": "ChesspieceMalbatrossSaveData",
       "type": "object",
@@ -5904,6 +6018,7 @@
         "charged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:171"
@@ -5911,6 +6026,7 @@
         "chargeleft": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:172"
@@ -12084,6 +12200,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:601"
@@ -12132,6 +12249,7 @@
         "horror": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1057"
@@ -12139,6 +12257,7 @@
         "nightmare": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1056"
@@ -12215,6 +12334,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:974"
@@ -12222,12 +12342,18 @@
         "destroyed": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:972"
         },
         "engineerid": {
+          "type": "string",
+          "examples": [
+            "winona"
+          ],
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:983"
@@ -12235,6 +12361,7 @@
         "heated": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:981"
@@ -12242,6 +12369,7 @@
         "lightdir": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:976"
@@ -12263,6 +12391,7 @@
         "ranged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:982"

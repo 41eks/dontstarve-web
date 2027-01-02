@@ -1,3 +1,5 @@
+import { bindTestCamera } from '../../../tests/fixtures/worldContentFixture';
+import { FACING } from '@dontstarve-web/animation/facing';
 import { testPicker } from '../../../tests/fixtures/pickerFixture';
 import { PrefabDisplayGroup, prefabDisplay } from '@dontstarve-web/display';
 import * as THREE from 'three';
@@ -5,7 +7,6 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMemo, createSignal } from '@dontstarve-web/signals';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
-import { FACING } from '@dontstarve-web/animation/facing';
 import { scheduler } from '../../componets/src/gameTimeScheduler';
 import { PrefabEntityManager, type PrefabInstance } from '../src/prefabInstance';
 import type { EntitySaveRecord } from '../src/saveRecord';
@@ -38,10 +39,7 @@ function setup(playerPosition = new THREE.Vector3()) {
   const prefabs = new PrefabEntityManager<string, PrefabInstance>(displays, '/dst/data/anim', {
     tickingarea: () => createMemo(() => awake.get()),
   });
-  const cameraHeading = createSignal(0);
-  const definitions = wormlightPlantPrefabs({
-    cameraHeading,
-  });
+  const definitions = wormlightPlantPrefabs({});
   prefabs.register(definitions);
   const registry = new EntityRegistry([], prefabs, () => playerPosition);
   registry.registerPrefabs(PREFAB_DEFINITIONS.wormlightPlants);
@@ -56,7 +54,7 @@ function setup(playerPosition = new THREE.Vector3()) {
     prefabs.dispose();
     displays.dispose();
   };
-  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, cameraHeading, dispose };
+  return { scene, awake, prefabs, registry, definitions, spawn, records, requested, dispose };
 }
 /** The imported default save's wormlight plants, as the game's save reader parses them. */
 async function importedPlants(): Promise<EntitySaveRecord[]> {
@@ -131,18 +129,24 @@ it('turns the light off when picked and back on with the regrown berry idle', ()
   }
 });
 
-it('turns the two-facing art by its rotation and the camera heading', () => {
-  // Transform:SetRotation(math.random()*360): 90 degrees, so the side depends on the camera heading alone.
+it('gives the two-facing art its random rotation', () => {
+  // Transform:SetRotation(math.random()*360): 90 degrees.
   vi.spyOn(Math, 'random').mockReturnValue(0.25);
-  const { spawn, cameraHeading, dispose } = setup();
+  const camera = bindTestCamera();
+  const { spawn, dispose } = setup();
   try {
     const inst = spawn({ id: 'facing-wormlight', transform: { position: [0, 0, 0], rotationY: 0 }, components: {} });
     expect(inst.rotation).toBeCloseTo(90);
-    expect(inst.sprite.sprite.value.facing).toBe(FACING.RIGHT);
-    cameraHeading.set(180);
-    expect(inst.sprite.sprite.value.facing).toBe(FACING.LEFT);
+    expect(inst.transform.facing.peek()).toEqual({ faces: 2, rotation: inst.rotation });
+    // The manager's display picks the side from the camera alone.
+    const { drawnFacing } = prefabDisplay(inst.transform.model)!;
+    camera.turn(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2));
+    expect(drawnFacing.value).toBe(FACING.RIGHT);
+    camera.turn(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2));
+    expect(drawnFacing.value).toBe(FACING.LEFT);
   } finally {
     dispose();
+    camera.unbind();
   }
 });
 

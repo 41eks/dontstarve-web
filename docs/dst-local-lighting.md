@@ -235,8 +235,7 @@ LightWatcher 的 CPU 采样读取同一列表。提灯同样暂用 `K0 = log(fal
 的真实脚点与堆叠记录。背包中的荧光果不作为场景光源。Prefab API 另提供
 `setLit()`，可以单独控制开关。
 
-源 Lua 还调用 `SetBloomEffectHandle("shaders/anim.ksh")` 并添加腐坏、食物和燃料组件，
-这些尚未移植到当前荧光果实现。`tests/browser/lightbulb.spec.ts` 验证原版地面资源、
+地面的荧光果按源 Lua 调用 `SetBloomEffectHandle` 泛光。`tests/browser/lightbulb.spec.ts` 验证原版地面资源、
 照明范围、开关、失败的转移、拾回熄灭和存档恢复。
 
 ### 唤星者魔杖与矮星
@@ -275,7 +274,7 @@ Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比�
 脉动相位与 Lua 的 `GetTimeAlive()` 一样从恢复时重新开始，已经进入消失阶段的矮星不再保存。
 
 应用中执行 `c_give("yellowstaff")`，装备到手部后右键地面。当前不消耗耐久和理智，
-矮星的加热、烹饪、引燃、声音、独立施法特效与 Bloom 尚未接入。
+矮星的加热、烹饪、引燃、声音与独立施法特效尚未接入。
 `tests/browser/yellowstaff.spec.ts` 验证基础及 4 个皮肤手持、多方向、施法时序、
 重复点击、取消与卸下、夜间照明、独立寿命和销毁；保存读写测试验证计时记录及范围。
 
@@ -289,8 +288,8 @@ Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比�
 `AnimState:SetLightOverride(1)`。当前 `BuildCursor` 同样保留预览的世界坐标、
 地面吸附、面向相机和脚点深度排序；预览继续参与世界遮挡。
 预览子树中每个实体在 sprite json 上声明 `lightOverride: 1`（`sprite.setLightOverride(1)`）；
-`localLighting.ts` 绘制时从最近的 display 读取该声明，传给子网格材质的 `dstLightOverride` uniform，
-用 `max(dstLight, vec3(dstLightOverride))` 覆盖光照下限。
+display 经 `ArchiveSprite.setLightOverride()` 写入该 sprite 的 `SpriteStyle`，由它的私有材质（uniform `spriteLight`）
+或实例属性交给 `vSpriteLightOverride`，`localLighting.ts` 用 `max(dstLight, vec3(vSpriteLightOverride))` 覆盖光照下限。
 这只改变预览本身，不产生局部光源；季节颜色校正仍作用于世界预览。
 落地或取消时清除覆盖，后续动画帧恢复普通环境光和局部光照。
 预览使用独立的动画/皮肤 atlas 材质，不修改其他世界实体的共享材质。
@@ -303,9 +302,9 @@ Falloff `0.9 - 0.4k`；颜色取法杖的 `fxcolour`，半径乘场景单位比�
 将其烘焙为合并帧几何的逐顶点 `spriteLightOverride` 属性；跟随实体合入拥有者帧时保留自身的值。
 `localLighting.ts` 对所有接入的材质读取该属性，没有该属性的几何体经
 `defaultAttributeValues` 取 0，最终光照下限为
-`max(dstLight, max(dstLightOverride, vSpriteLightOverride))`。实例批次沿用同名实例属性。
-光照覆盖不再写在材质上：启迪之冠的 `alterguardian_hat_equipped` 只按源码为 `flame_swap`
-声明 0.5，`fx_glow` 与 bloom 近似光晕不设覆盖，由冠冕光源照亮。
+`max(dstLight, vSpriteLightOverride)`，其中 `vSpriteLightOverride` 已取符号覆盖与整个 sprite 的 `SetLightOverride` 中较大的值。
+启迪之冠的 `alterguardian_hat_equipped` 只按源码为 `flame_swap`
+声明 0.5，`fx_glow` 不设覆盖，由冠冕光源照亮。
 
 鼠标 label 的 DOM、样式与按钮字形由 `packages/ui/src/cursor-label.ts`
 管理，prefab 通过 `WorldContext.createCursorLabel` 注入显示接口。

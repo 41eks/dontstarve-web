@@ -107,6 +107,15 @@
             }
           }
         },
+        "13": {
+          "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_12",
+          "prefab": "pumpkin_bomb",
+          "components": {
+            "stackable": {
+              "stack": 6
+            }
+          }
+        },
         "14": {
           "id": "dst_03741E1B78B29575_A7MO82FN9PR9_items_13",
           "prefab": "flint",

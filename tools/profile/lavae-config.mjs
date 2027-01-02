@@ -13,6 +13,7 @@ import {
 import { assertChecks, attacked, player, reader } from './hound-profile.mjs';
 import { entered, plays } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'LavaeInstance';
 const clips = () => bankClips('anim/lavae.zip', 'lavae');
@@ -87,6 +88,34 @@ const reset = [{ advance: 46 }, { advance: 30 }];
 
 const profile = {
   file: 'prefabs/lavae.lua',
+  scenes: standardScenes('lavae', {
+    chains: ['combat', 'freeze'],
+    prefabFiles: [
+      'prefabs/lavae.lua',
+      'prefabs/lavae_move_fx.lua',
+      'prefabs/hound.lua',
+      'prefabs/fire.lua',
+      'prefabs/firefx_light.lua',
+      'prefabs/inv_rocks.lua',
+      'prefabs/ash.lua',
+      'prefabs/fx.lua',
+    ],
+    animations: {
+      lavae: ['lavae.zip'],
+      fire: ['fire.zip'],
+      ashes: ['ash.zip'],
+      rocks: ['rocks.zip'],
+      lavae_move_fx: ['lavae_move_fx.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/wander',
+      'behaviours/doaction',
+      'behaviours/attackwall',
+      'behaviours/standstill',
+    ],
+  }),
   // lavaebrain.lua uses StandStill without requiring it: other brains have loaded it.
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/standstill'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'lavae'),

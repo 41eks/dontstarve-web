@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { byName, entered, plays, replayOps } from './spider-profile.mjs';
+import { clockworkScenes } from './nightmare-clockwork-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'BishopInstance';
@@ -94,6 +95,15 @@ const doattack = () => ({ event: 'doattack', data: { target: 'player' }, dataTar
 
 const profile = {
   file: 'prefabs/bishop.lua',
+  scenes: clockworkScenes('bishop', 'prefabs/bishop.lua', {
+    chains: ['combat', 'freeze', 'sinking'],
+    prefabFiles: ['prefabs/bishop_charge.lua'],
+    animations: {
+      bishop: ['bishop.zip'],
+      bishop_attack: ['bishop_attack.zip'],
+      wx78_taser_blast_fx: ['wx78_taser_blast_fx.zip'],
+    },
+  }),
   prefabFiles: ['prefabs/bishop_charge.lua'],
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/follow'],
   brainConstants: {
@@ -773,4 +783,4 @@ function signatures(snapshot) {
   });
 }
 
-export default { prefab: 'bishop', profile, config, signatures };
+export default { prefab: 'bishop', profile, config, signatures, clips };

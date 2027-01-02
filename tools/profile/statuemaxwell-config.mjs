@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'StatueMaxwellInstance';
 /** doCharlieTest's two math.random() < 0.5 rolls; the source literal, which the seeds below straddle. */
@@ -27,6 +28,12 @@ const master = (name, options = {}) => ({ name, master: true, seed: 42, ...optio
 
 const profile = {
   file: 'prefabs/statuemaxwell.lua',
+  scenes: standardScenes('statuemaxwell', {
+    chains: ['blast'],
+    prefabFiles: ['prefabs/statuemaxwell.lua'],
+    animations: { statue_maxwell: ['statue_maxwell.zip'] },
+    extraModules: ['components/lootdropper'],
+  }),
   // componentutil.lua defines MakeRoseTarget_CreateFuel; it reads STRINGS while it loads.
   requires: ['strings', 'componentutil'],
   scenarios: [

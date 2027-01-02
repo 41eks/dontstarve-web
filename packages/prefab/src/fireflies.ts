@@ -247,7 +247,10 @@ export function firefliesPrefabs(world: ItemPrefabWorld): Record<string, ItemPre
         inst.sprite.resetPresentation({ name: 'swarm_pre', none: true, billboard: true });
         bindItemWorld(inst, world);
 
-        // SetBloomEffectHandle("shaders/anim.ksh"): its luminous swarm art stays visible at night.
+        // Lua 184
+        inst.sprite.setAnimState(inst.AnimState.json);
+        inst.AnimState.SetBloomEffectHandle();
+        // The bloom buffer takes the swarm as the frame shows it, which the night would darken.
         inst.sprite.setLightOverride(1);
 
         inst.addTag('firefly');

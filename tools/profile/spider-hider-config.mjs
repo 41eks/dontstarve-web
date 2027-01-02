@@ -28,6 +28,7 @@ import {
   spiderTypeImports,
 } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'SpiderInstance';
 /** spider.lua hiderassets: ds_spider_basic, the spider_hider bank's ds_spider_caves and its boat hop, parasite death. */
@@ -62,6 +63,26 @@ const attacker = { ...player, position: [20, 0, 0] };
  */
 const profile = {
   file: 'prefabs/spider.lua',
+  scenes: standardScenes('spider_hider', {
+    chains: ['combat', 'freeze', 'hiredCombat', 'setOnFire', 'sinking'],
+    // Until it has been washed ashore.
+    sinkFor: 400,
+    // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.
+    gift: 'monstermeat',
+    leaderTags: ['spiderwhisperer', 'playermonster', 'monster'],
+    nearAt: [-16, 0, 0],
+    // Three bites of 20, up to 7 s apart.
+    fight: 720,
+    prefabFiles: ['prefabs/spider.lua', 'prefabs/meats.lua', 'prefabs/silk.lua', 'prefabs/spidergland.lua'],
+    animations: {
+      spider_hider: ['ds_spider_basic.zip', 'ds_spider_caves.zip'],
+      monstermeat: ['meat_monster.zip'],
+      silk: ['silk.zip'],
+      spider_gland: ['spider_gland.zip'],
+    },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/faceentity', 'behaviours/follow'],
+  }),
   requires: spiderRequires,
   brainConstants: spiderBrainConstants,
   scenarios: [

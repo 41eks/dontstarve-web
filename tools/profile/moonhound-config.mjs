@@ -17,6 +17,7 @@ import {
   reader,
   typeImports,
 } from './hound-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const { master, replay } = houndScenarios('moonhound');
 const tuning = [
@@ -45,6 +46,13 @@ const track = { componentCall: ['entitytracker', 'TrackEntity', 'moonbase', 'bas
 
 const profile = {
   file: 'prefabs/hound.lua',
+  scenes: standardScenes('moonhound', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/hound.lua', 'prefabs/meats.lua', 'prefabs/houndstooth.lua'],
+    animations: { hound: ['hound_basic.zip'], monstermeat: ['meat_monster.zip'], houndstooth: ['hounds_tooth.zip'] },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/follow', 'components/lootdropper'],
+  }),
   requires: houndRequires,
   typeImports,
   brainConstants: {

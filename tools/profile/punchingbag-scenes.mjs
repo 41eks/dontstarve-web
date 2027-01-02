@@ -1,4 +1,5 @@
 import { defineScene, pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const scene = (name, seed, { prefabFiles = [], animations = {}, ...rest }) =>
   defineScene(name, seed, {
@@ -77,5 +78,10 @@ export const punchingbagScenes = [
       ...['bag', 'lunar', 'shadow'].map(target => ({ attack: [from, target] })),
       { advance: 10 },
     ]),
+  }),
+  ...standardScenes('punchingbag', {
+    chains: ['blast', 'fire', 'ignite', 'sinking'],
+    prefabFiles: ['prefabs/punchingbag.lua', 'prefabs/ash.lua', 'prefabs/cutgrass.lua'],
+    animations: { punchingbag: ['punchingbag.zip'], ashes: ['ash.zip'], cutgrass: ['cutgrass.zip'] },
   }),
 ];

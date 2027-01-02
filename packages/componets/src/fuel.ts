@@ -39,6 +39,7 @@ export class Fuel {
 }
 
 export interface FuelItem {
+  readonly prefab?: string;
   readonly isRemoved: boolean;
   readonly components: { readonly fuel?: Fuel };
   GetIsWet(): boolean;

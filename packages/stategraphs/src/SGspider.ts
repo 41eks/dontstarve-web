@@ -31,8 +31,7 @@ import { SpawnPrefab } from '../../prefab/src/SpawnPrefab';
 /**
  * stategraphs/SGspider.lua, for the spider, the spider warrior, the spider dropper, the spider healer, the spider
  * spitter, the spider hider and the moon spider. Not ported: the parasite_revive state and its branches;
- * CommonHandlers.OnHop with AddHopStates (no common hop states), OnSink / OnFallInVoid with
- * AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable), OnCorpseChomped and the corpse prefab's states, and
+ * CommonHandlers.OnHop with AddHopStates (no common hop states), OnCorpseChomped and the corpse prefab's states, and
  * AddLunarPreRiftMutationStates (no lunar rift mutation).
  */
 export type SpiderStateName =
@@ -66,6 +65,12 @@ export type SpiderStateName =
   | 'thaw'
   | 'electrocute'
   | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop'
   | 'corpse';
 type Name = SpiderStateName;
 
@@ -123,11 +128,11 @@ const onattacked = luaFunction('SGspider.attacked', (inst: Inst, data: unknown) 
       return;
     } else if (!inst.sg.hasStateTag('electrocute')) {
       if (['spider_warrior', 'spider_spitter', 'spider_moon'].some(tag => inst.hasTag(tag))) {
-        if (!inst.sg.hasAnyStateTag('attack', 'moving')) {
+        if (!inst.sg.hasAnyStateTag('attack', 'moving', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
           // don't interrupt attack, exit shield or moviment
           inst.sg.goToState('hit'); // can still attack
         }
-      } else if (!inst.sg.hasStateTag('shield')) {
+      } else if (!inst.sg.hasAnyStateTag('shield', 'knockback') || inst.sg.hasStateTag('caninterrupt')) {
         inst.sg.goToState('hit_stunlock'); // can't attack during hit reaction
       }
     }
@@ -561,7 +566,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 575-590
   State<Inst, Name>({
     name: 'trapped',
-    tags: ['busy', 'trapped', 'noelectrocute'],
+    tags: ['busy', 'trapped', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.ClearBufferedAction();
@@ -576,7 +581,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 592-645
   State<Inst, Name>({
     name: 'mutate',
-    tags: ['busy', 'mutating', 'noelectrocute'],
+    tags: ['busy', 'mutating', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.AnimState.PlayAnimation(clips.mutate_pre.name);
@@ -622,7 +627,7 @@ const states: StateDefinition<Inst, Name>[] = [
   // Lua 647-660. The mutate states of SGspider and SGspider_water enter it on the spider the mutator makes.
   State<Inst, Name>({
     name: 'mutate_pst',
-    tags: ['busy', 'mutating', 'noelectrocute'],
+    tags: ['busy', 'mutating', 'noelectrocute', 'noknockback'],
     onenter: inst => {
       inst.physics.Stop();
       inst.AnimState.PlayAnimation(clips.mutate_pst.name);
@@ -639,7 +644,11 @@ CommonStates.AddSleepStates(states, {
 });
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
-// Not ported (Lua 704-706): AddHopStates, AddSinkAndWashAshoreStates and AddVoidFallStates.
+CommonStates.AddKnockbackStates(states);
+// Not ported (Lua 704): CommonStates.AddHopStates(states, true, { pre = "boat_jump_pre", ... }).
+// Lua 705-706
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
 // Lua 708
 CommonStates.AddCorpseStates(states, undefined, undefined, 'spidercorpse');
 
@@ -650,7 +659,10 @@ export function SpiderStateGraph(inst: SpiderInstance): SpiderGraph {
     CommonHandlers.OnSleep<Inst, Name>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
+    CommonHandlers.OnSink<Inst, Name>(),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),
+    CommonHandlers.OnKnockback<Inst, Name>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

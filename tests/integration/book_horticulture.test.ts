@@ -69,7 +69,7 @@ function world() {
     tickingarea: () => createMemo(() => true),
   });
   prefabs.register(bookHorticultureSpellPrefabs());
-  prefabs.register(herdPrefabs({} as never));
+  prefabs.register(herdPrefabs({ secondsUntilNextDay: () => 480 }));
   // Dry, barren soil.
   TheWorld.AddComponent('farming_manager', new Proxy({}, { get: () => () => false }) as never);
   prefabs.register(

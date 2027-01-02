@@ -545,7 +545,7 @@ export async function checkEvergreenPartRendering() {
     colour: [1, 1, 1],
     instancedAnimations: ['sway1_loop_tall'],
   });
-  instancedAssets.instancedSprites.bindMembers(new Set([{ sprite: instanced.instanced, lightOverride: 0 }]));
+  instancedAssets.instancedSprites.bindMembers(new Set([{ sprite: instanced.instanced }]));
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
   renderer.setSize(400, 400);
   renderer.setClearColor(0, 0);

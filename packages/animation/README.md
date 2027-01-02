@@ -95,17 +95,23 @@ sprite.playOnce('change', () => sprite.start('idle_loop'));
 岩石的 `PrefabEntityDefinition` 同样声明 `instancedAnimations: 'all'`：`full/med/low`、落石的 `idle/idle_raised`
 按 Lua 保持非循环播放，开采切换姿态后重新选择对应共享图集批次。动画与 build 分离的落石及其
 `swap_boulder2..8` 符号覆盖也按外观合批，实体明暗和拾取代理保持独立。
-月岩壳破碎后在 sprite json 上声明侵蚀量，display 经 `ArchiveSprite.setErosion()` 写入独立的实例侵蚀量，
-深度与颜色 pass 使用同一侵蚀属性；侵蚀量与完成移除都由游戏时间调度器逐 tick 推进，不依赖绘制帧。
+月岩壳破碎后在 sprite json 上声明侵蚀量，display 经 `ArchiveSprite.setErosion()` 写入 sprite 的样式；侵蚀量与完成移除都由
+游戏时间调度器逐 tick 推进，不依赖绘制帧。
+
+颜色、透明度、叠加色、tint、侵蚀、海面参数和光照下限（`SetLightOverride`）都在每个 sprite 唯一的 `SpriteStyle`（`spriteStyle.ts`）里，两条绘制路径都读它：
+自己的 mesh 由 `SpriteMaterialDresser` 的 `MESH_STYLE` 写进私有材质，共享批次由 `InstancedSpriteBatches` 的 `BATCH_STYLE`
+写进实例属性，片元代码共用 `styleFragment()`。海面着色共用 `injectOceanShading()`。
+光照下限两边都经 `vSpriteLightOverride` 交给世界光照，与部件自己的符号光照覆盖取较大值。
+样式的每个字段两条路径都能画，不会因此离开批次；合成页的着色器用满 15 个顶点属性，再加字段时要并进已有的 vec4。
 
 `InstancedArchiveSprites` 只绘制 display 层列出的成员：每个 `PrefabDisplay` 在其绘制的 sprite
 变化时把实例（`ArchiveSprite.instanced`）登记到对应批次的成员列表（`bindMembers()`），
-每实例的 `spriteLightOverride` 属性直接读取成员的 sprite json `lightOverride`，不沿场景父链查找。
+成员只指明实例，外观都在实例的 `SpriteStyle` 里。
 
 源 atlas 中分散的部件经 `rgbaSpriteAtlas.ts` 按动画变换及层顺序预合成完整帧。图集使用源纹理密度、
 按设备上限分页（每页不超过 4096），同一 clip 共用固定边界和像素网格，避免逐帧裁切取整导致抖动。
 每个可见图集页绘制一次深度预处理和一次透明颜色 pass；颜色 pass 排在地皮之后、动态角色之前且不写深度。
-实例也继承实体祖先上的 `lightOverride`，按实例属性交给既有共享 lightmap 着色；萤火虫的
+实体的 `lightOverride` 按实例属性交给既有共享 lightmap 着色；萤火虫的
 `swarm_loop` 使用此路径保留夜间自亮，开始和结束动画仍使用普通共享帧。
 嵌套在逻辑实体下的 sprite 可通过 `options.foot` 指定实际脚点节点，排序与抛出时视觉高度分开。
 实例按完整帧的世界包围球做视锥裁剪；离屏实体继续推进动画并保留共享资源，但不参与本帧的实例排序和上传。

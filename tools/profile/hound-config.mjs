@@ -18,6 +18,7 @@ import {
   reader,
   typeImports,
 } from './hound-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const { master, replay } = houndScenarios('hound', ['amphibiouscreature', 'embarker']);
 const home = { id: 'home', position: [5, 0, 0], tags: ['houndmound'], noncombat: true };
@@ -33,6 +34,13 @@ const pet = { call: ['OnLoad', { ispet: true }] };
 
 const profile = {
   file: 'prefabs/hound.lua',
+  scenes: standardScenes('hound', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/hound.lua', 'prefabs/meats.lua', 'prefabs/houndstooth.lua'],
+    animations: { hound: ['hound_basic.zip'], monstermeat: ['meat_monster.zip'], houndstooth: ['hounds_tooth.zip'] },
+    // Its brain uses behaviours that other brains load.
+    extraModules: ['behaviours/follow', 'components/lootdropper'],
+  }),
   requires: houndRequires,
   typeImports,
   brainConstants: {

@@ -13,6 +13,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'FriendlyFruitFlyInstance';
 const clips = () => bankClips('anim/fruitfly.zip', 'fruitfly');
@@ -75,6 +76,24 @@ const fruit = position => ({ id: 'fruit', position, tags: ['fruitflyfruit'] });
  */
 const profile = {
   file: 'prefabs/fruitfly.lua',
+  scenes: standardScenes('friendlyfruitfly', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/fruitfly.lua', 'prefabs/veggies.lua'],
+    animations: { fruitfly: ['fruitfly.zip'], fruitflyfruit: ['fruitflyfruit.zip'], seeds: ['seeds.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/follow',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/findfarmplant',
+      'behaviours/chaseandattack',
+      'behaviours/runaway',
+      'behaviours/doaction',
+      'behaviours/leash',
+      'behaviours/panic',
+      'behaviours/standstill',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'ocean_util', 'components/sleeper'],
   replayAnimationSeconds: () => clipSeconds(clips(), 'fruitfly'),
   brainConstants: ['MIN_FOLLOW_DIST', 'TARGET_FOLLOW_DIST', 'MAX_FOLLOW_DIST', 'MAX_WANDER_DIST'],
