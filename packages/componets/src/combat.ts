@@ -33,8 +33,8 @@ const DEFAULT_SHARE_TARGET_MUST_TAGS = ['_combat'];
 //   local AREAATTACK_MUST_TAGS = { "_combat" }
 
 // tuning.lua 657-658
-const ELECTRIC_WET_DAMAGE_MULT = 1;
-const ELECTRIC_DAMAGE_MULT = 1.5;
+export const ELECTRIC_WET_DAMAGE_MULT = 1;
+export const ELECTRIC_DAMAGE_MULT = 1.5;
 
 /** An entity combat attacks with, as combat.lua's `weapon`: the equipped item, or a projectile's launcher. */
 export interface CombatWeapon {
@@ -1724,17 +1724,16 @@ export class Combat {
     }
     // Lua 1108
     if (stimuli === undefined) {
-      // Not ported (Lua 1109-1116): the weapon's own stimuli; no ported weapon has one.
-      //   if weapon and weapon.components.weapon then
-      //     if weapon.components.weapon.overridestimulifn then
-      //       stimuli = weapon.components.weapon.overridestimulifn(weapon, self.inst, targ)
-      //     end
-      //     if stimuli == nil and weapon.components.weapon.stimuli == "electric" then
-      //       stimuli = "electric"
-      //     end
-      //   end
-      // Lua 1117-1119
-      if (this.inst.components.electricattacks !== undefined) {
+      // Lua 1134-1141
+      const weapon_cmp = weapon?.components.weapon;
+      if (weapon_cmp !== undefined) {
+        stimuli = weapon_cmp.overridestimulifn?.(weapon!, this.inst, targ);
+        if (stimuli === undefined && weapon_cmp.stimuli === 'electric') {
+          stimuli = 'electric';
+        }
+      }
+      // Lua 1142-1144
+      if (stimuli === undefined && this.inst.components.electricattacks !== undefined) {
         stimuli = 'electric';
       }
     }
@@ -1796,10 +1795,14 @@ export class Combat {
     if (targ.components.combat !== undefined) {
       // Lua 1171
       let mult = 1;
-      // Lua 1175-1180. Not ported: weapon.stimuli and the weapon's own electric multipliers; no ported weapon has them.
-      if (stimuli === 'electric' && !IsEntityElectricImmune(targ)) {
-        // Lua 1184
-        mult = ELECTRIC_DAMAGE_MULT + ELECTRIC_WET_DAMAGE_MULT * (targ.GetWetMultiplier?.() ?? 0);
+      // Lua 1196
+      const weapon_cmp = weapon?.components.weapon;
+      // Lua 1198-1203
+      if ((stimuli === 'electric' || weapon_cmp?.stimuli === 'electric') && !IsEntityElectricImmune(targ)) {
+        // Lua 1205-1208
+        const electric_damage_mult = weapon_cmp?.electric_damage_mult ?? ELECTRIC_DAMAGE_MULT;
+        const electric_wet_damage_mult = weapon_cmp?.electric_wet_damage_mult ?? ELECTRIC_WET_DAMAGE_MULT;
+        mult = electric_damage_mult + electric_wet_damage_mult * (targ.GetWetMultiplier?.() ?? 0);
       }
       // Lua 1187
       const [basedmg, spdmg] = this.CalcDamage(targ, weapon, mult);

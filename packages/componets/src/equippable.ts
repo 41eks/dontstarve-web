@@ -17,6 +17,7 @@ export interface EquippableOwner {
 
 export type EquippableOnEquipFn<Inst> = LuaFn<[inst: Inst, owner: EquipmentOwner]>;
 export type EquippableOnUnequipFn<Inst> = LuaFn<[inst: Inst, owner: EquipmentOwner]>;
+export type EquippableOnPocketFn<Inst> = LuaFn<[inst: Inst, owner?: EquipmentOwner]>;
 export type EquippableDappernessFn<Inst> = LuaFn<[inst: Inst, owner: EquippableOwner | undefined], number>;
 
 /** equippable.lua: the equip slot, dapperness and the prefab's onequip/onunequip; the owner's inventory calls Equip/Unequip. */
@@ -35,6 +36,7 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   isequipped = false;
   onequipfn?: EquippableOnEquipFn<Inst>;
   onunequipfn?: EquippableOnUnequipFn<Inst>;
+  onpocketfn?: EquippableOnPocketFn<Inst>;
   readonly inst: Inst;
   /** The owner's view for this equip; its AnimState slot is closed after onunequip. */
   private view?: EquipmentOwnerView;
@@ -49,6 +51,9 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
   SetOnUnequip(fn: EquippableOnUnequipFn<Inst> | undefined): void {
     this.onunequipfn = fn;
   }
+  SetOnPocket(fn: EquippableOnPocketFn<Inst> | undefined): void {
+    this.onpocketfn = fn;
+  }
   IsEquipped(): boolean {
     return this.isequipped;
   }
@@ -59,6 +64,10 @@ export class Equippable<Inst extends EquippableInst = EquippableInst> {
     this.view = owner.OpenEquipmentView?.(this.inst);
     this.onequipfn?.(this.inst, this.view ?? owner);
     this.inst.PushEvent('equipped', { owner });
+  }
+  /** An inventory took the inst into an item slot or in its hand, rather than equipping it. */
+  ToPocket(owner?: EquipmentOwner): void {
+    this.onpocketfn?.(this.inst, owner);
   }
   Unequip(owner: EquipmentOwner): void {
     this.isequipped = false;

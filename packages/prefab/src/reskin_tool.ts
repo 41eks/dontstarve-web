@@ -203,7 +203,14 @@ export class ReskinEffects {
     }
     const effect = new ReskinFx(instance, toolSkinId);
     const display = this.displays.add(
-      { root: instance.transform.model, name: prefab, sprite, light: instance.light, art: { archive } },
+      {
+        root: instance.transform.model,
+        name: prefab,
+        sprite,
+        light: instance.light,
+        facing: instance.transform.facing,
+        art: { archive },
+      },
       effect.footPosition,
     );
     bindInstance(display.model, instance);

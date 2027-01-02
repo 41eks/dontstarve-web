@@ -125,6 +125,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `campfire` → `building`、`fueled.fuel`（0～270，满燃料时 Lua 不写）、`queued_charcoal`（只接受 `true`）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `nightlight` → `building`、`fueled.fuel`（0～540，满燃料时 Lua 不写）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴各有 1 个。
 - `firesuppressor` → `building`、`fueled.fuel`（0～2400，满燃料时 Lua 不写）、`machine.ison`（布尔）；燃料写在开关之前，因为 `machine.lua` 读档时会调用关机回调，它要判断有没有燃料。其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表有 3 个（都已关机），洞穴没有。
+- `winona_spotlight` → `building`、`winonaSpotlight`；`winona_battery_low` → `building`、`fueled.fuel`（0～180，满燃料时 Lua 不写）、`winonaBatteryLow`；物品 `winona_battery_low_item` → `fueled.fuel`、`winonaBatteryLow`（`nightmare`、`horror`，由 `dst-region-item.py` 转换）。前两者的 Lua 字段逐个转换，字段清单见 `dst-region-entities.py`，其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。
 - `oceantree_pillar` → `oceantreePillar`：保留 `droppedvines`（源码只写 `true`）；没有该字段时导入为空状态，其他字段或值报错。
 - `bullkelp_plant` → `pickable`（`caninteractwith`、`picked`、`time` → `regrowSeconds`，上限 1440 秒）。源父株没有自定义的存档回调；随机起始帧和色调在读档时重新取样。水下叶片由父株构造，源设置 `persists = false`，只保存父株。
 - `oceanvine` → `pickable`（`picked`、`time` → `regrowSeconds`、`paused`、`protected_cycles`）。`oceanvine.lua` 的 fn 设 `max_cycles = nil`、`cycles_left = 1`，所以 pickable.lua 的 OnSave 总写 `cycles_left`；藤蔓不会被移栽，周期不会减少，转换器只接受 `cycles_left` 为 1 并交给 fn，同时丢弃默认的 `caninteractwith: true`；`max_cycles` 和其他字段报错。
@@ -249,6 +250,8 @@ uv run scripts/saveconvert/import-dst-region.py --cluster public/saves/Cluster_6
 玻璃刀 `glasscutter` 按交互物品导入。地面记录保留 `finiteuses.uses`（0.5～75，以 0.5 为步长）、可选的 `inventoryitemmoisture` 和白名单内的 `skinname`。省略耐久字段时按原版满耐久 75 读取。最新 `Cluster_65` 的地表 10/10 把、洞穴 4/4 把均已导入，洞穴记录含 49.5 点耐久的玻璃刀。
 
 铥矿棒 `ruins_bat` 按同一规则导入：`finiteuses.uses`（1～200 的整数，省略时按满耐久 200）、可选的 `inventoryitemmoisture` 和皮肤 `ruins_bat_an`／`ruins_bat_arcane`／`ruins_bat_heavy`。`weapon` 和 `shadowlevel` 没有 `OnSave`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。`shadowtentacle` 的 `persists = false`，源档不含它。
+
+晨星锤 `nightstick` 按同一规则导入：`fueled.fuel`（0～360，省略时按满燃料 360）、可选的 `inventoryitemmoisture` 和皮肤 `nightstick_swamp`。最新 `Cluster_65` 的地表和洞穴都是 0/0 把。光源 `nightstickfire` 的 `persists = false`，源档不含它。
 
 天气风向标 `staff_tornado` 按同一规则导入：`finiteuses.uses`（1～15 的整数，省略时按满耐久 15）、可选的 `inventoryitemmoisture` 和皮肤 `tornado_stick_crow`。`spellcaster` 没有 `OnSave`。最新 `Cluster_65` 的地表 0/0 把、洞穴 1/1 把已导入。`tornado` 的 `persists = false`，源档不含它。
 

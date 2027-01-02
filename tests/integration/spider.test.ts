@@ -53,7 +53,6 @@ import { SpiderInstance } from '../../packages/prefab/src/spider';
 import { SpriteState } from '../../packages/display/src/spriteState';
 import { BufferedAction } from '../../packages/stategraphs/src/bufferedaction';
 import type { SpiderGraph, SpiderStateName } from '../../packages/stategraphs/src/SGspider';
-import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -132,7 +131,6 @@ async function setup() {
     area.query,
     undefined,
     undefined,
-    { cameraHeading: createSignal(0) },
     () => light.level,
   );
   // spider_web_spit.lua's spits, which the spitter's weapon spawns through the world's SpawnPrefab.

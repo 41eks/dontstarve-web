@@ -7237,6 +7237,26 @@
       "frames": 13
     }
   ],
+  "sparks.zip": [
+    {
+      "name": "sparks_1",
+      "bank": 2264685142,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_2",
+      "bank": 2264685142,
+      "frameRate": 30.0,
+      "frames": 13
+    },
+    {
+      "name": "sparks_3",
+      "bank": 2264685142,
+      "frameRate": 30.0,
+      "frames": 13
+    }
+  ],
   "fire_large_character.zip": [
     {
       "name": "pre_large",

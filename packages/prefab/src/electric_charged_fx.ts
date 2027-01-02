@@ -104,8 +104,9 @@ function fxfn(): ElecChargedFxInstance {
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
   inst.AnimState.PlayAnimation(CLIP);
-  // Not ported (Lua 57): bloom is not rendered.
-  //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+  // Lua 57
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
 
   // Lua 59-63
   inst.light.set(LIGHT);

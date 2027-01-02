@@ -11,7 +11,7 @@ import { BindTileMapSize } from '../../packages/componets/src/tileManager';
 import { Combat } from '../../packages/componets/src/combat';
 import { Health } from '../../packages/componets/src/health';
 import { addComponent } from '../../packages/prefab/src/components';
-import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
+import { PrefabInstance, prefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { MoonAltarInstance, moonAltarPrefabs } from '../../packages/prefab/src/moon_altar';
 import { moonFissurePrefabs } from '../../packages/prefab/src/moon_fissure';
 import { worldFxPrefabs } from '../../packages/prefab/src/world_fx';
@@ -265,7 +265,10 @@ it('uses the load post-pass query and restores the parented eight-facing shock t
     await vi.waitFor(() => expect(display.fxRenderEntries.value).toHaveLength(1));
     const child = [...inst.sprite.fx.value.values()][0]!;
     expect(child.sortLayer).toBe(2);
-    expect(child.sprite.sprite.value.facingMode).toBe(8);
+    expect(prefabInstance(child.display!.model)!.transform.facing.peek()).toEqual({
+      faces: 8,
+      rotation: inst.transform.rotation,
+    });
     await context.area.visit(new Vector3(400, 0, 400));
     expect(inst.status.value).toBe('asleep');
     expect(child.sprite.sprite.value.status).toBe('asleep');

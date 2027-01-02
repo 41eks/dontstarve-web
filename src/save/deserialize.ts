@@ -561,6 +561,7 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
       ...extra,
       ...(spec.savesSubmersible ? ['submersible'] : []),
       ...(spec.savesCharge ? ['rechargeable'] : []),
+      ...(spec.savesShadowFuel ? ['winonaBatteryLow'] : []),
       ...(spec.savesRecallMark ? ['recallmark'] : []),
       ...(spec.savesPossessedAxe ? ['possessedaxe'] : []),
       ...(spec.savesWeight ? ['weighable'] : []),
@@ -582,6 +583,16 @@ export function deserializeSave(text: string, catalog: SaveCatalog, sessionPlaye
         fail(`${path}.submersible.force_no_repositioning`, 'expected boolean');
       }
       data.submersible = { force_no_repositioning: saved.force_no_repositioning };
+    }
+    if (o.winonaBatteryLow !== undefined) {
+      const p = `${path}.winonaBatteryLow`,
+        saved = object(o.winonaBatteryLow, p, ['nightmare', 'horror']);
+      data.winonaBatteryLow = {};
+      for (const key of ['nightmare', 'horror'] as const) {
+        if (saved[key] !== undefined) {
+          data.winonaBatteryLow[key] = number(saved[key], `${p}.${key}`, 0, spec.maxFuel);
+        }
+      }
     }
     if (o.rechargeable !== undefined) {
       const p = `${path}.rechargeable`,

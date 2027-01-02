@@ -3,17 +3,9 @@ import { stackRecord } from '@dontstarve-web/inventory';
 import type { EntityEventData } from '../../componets/src/entityEvents';
 import { addComponent } from './components';
 import { Vector3 } from 'three';
-import {
-  createEffect,
-  createMemo,
-  WorldContentKey,
-  watchSignal,
-  type ReadonlySignal,
-  GetTime,
-} from '@dontstarve-web/signals';
+import { createEffect, WorldContentKey, GetTime } from '@dontstarve-web/signals';
 import type { EntityPersistData } from './saveRecord';
 import { ItemEntity, type InventoryStack } from '@dontstarve-web/inventory';
-import { fourFacingFromRotation } from '@dontstarve-web/animation/facing';
 import { Eater } from '../../componets/src/eater';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
@@ -47,7 +39,6 @@ export const MOLE_SOUNDS: SoundEventPath[] = (
   ['death', 'emerge', 'emerge_voice', 'hurt', 'move', 'retract', 'jump', 'pickup', 'sniff', 'sleep'] as const
 ).map(name => `${SOUND_PREFIX}${name}` as const);
 export interface MoleWorld {
-  cameraHeading: ReadonlySignal<number>;
   getMoles(): readonly Mole[];
   makeHome(mole: Mole): MolehillInstance;
   registerMole(mole: Mole): () => void;
@@ -187,6 +178,7 @@ export function MakeMole(inst: Mole, random: () => number = Math.random): void {
   }
   inst.randomSource = random;
   inst.AddSoundEmitter();
+  inst.SetFourFaced();
   MakeCharacterPhysics(inst, 99999, 0.5);
   inst.make_home_delay = 5 + Math.floor(inst.random() * 6);
   inst.peek_interval = 15 + Math.floor(inst.random() * 11);
@@ -521,14 +513,9 @@ export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
         const mole = inst,
           sprite = inst.sprite;
         BindMoleWorld(mole, moleWorld);
-        // The camera heading only shapes the drawn mole, so its bridge follows it only while it is awake.
-        const awake = createMemo(() => inst.status.get() === 'active');
         BindMolePhysics(mole, world.physics);
-        const heading = watchSignal(moleWorld.cameraHeading, stop => inst.onRemove(stop), awake);
-        // Released after the bridges that read it.
-        inst.onRemove(() => awake.dispose());
-        // Visibility and facing change the sprite json only when their value does.
-        let visible: boolean | undefined, facing: number | undefined;
+        // Visibility changes the sprite json only when its value does.
+        let visible: boolean | undefined;
         inst.StartUpdatingComponent({
           OnUpdate: dt => {
             if (inst.status.value !== 'active') {
@@ -538,10 +525,6 @@ export function molePrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDe
             const nextVisible = inWorld(mole);
             if (nextVisible !== visible) {
               sprite.setVisible((visible = nextVisible));
-            }
-            const nextFacing = fourFacingFromRotation(mole.facing, heading.value);
-            if (nextFacing !== facing) {
-              sprite.setFacing((facing = nextFacing));
             }
           },
         });

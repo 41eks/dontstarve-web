@@ -8,7 +8,6 @@ import { hutchRegistration, type HutchWorld } from '@dontstarve-web/prefab/hutch
 import { chesterRegistration, getShadowContainer } from '@dontstarve-web/prefab/chester';
 import { LIGHTFLIER_FLOWER_ID, lightflierFlowerRegistration } from '@dontstarve-web/prefab/lightflier_flower';
 import { LightFlierHabitat } from '../../packages/prefab/src/lightflier';
-import type { RabbitWorld } from '../../packages/prefab/src/rabbit';
 import { MAX_PHYSICS_FRAME_TIME } from '../physicsTiming';
 import { createMoleHabitat, molehillRegistration } from '../../packages/prefab/src/molehill';
 import { TUNING } from '../tuning';
@@ -56,15 +55,14 @@ import { fissureRegistration } from '@dontstarve-web/prefab/nightmarefissure';
 import { NightmareCreatureInstance, nightmareCreatureRegistration } from '@dontstarve-web/prefab/nightmarecreature';
 import { nightmareLightRegistration } from '@dontstarve-web/prefab/nightmarelight';
 import { beefaloRegistration, type BeefaloWorld } from '@dontstarve-web/prefab/beefalo';
-import { lightningGoatRegistration, type LightningGoatWorld } from '@dontstarve-web/prefab/lightninggoat';
+import { lightningGoatRegistration } from '@dontstarve-web/prefab/lightninggoat';
 import { PREFAB_DEFINITIONS } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 import { TheWorld } from '@dontstarve-web/prefab/TheWorld';
 
-export function registerMolehills(target: ScenePrefabTarget, { view }: ScenePrefabInputs<'view'>) {
+export function registerMolehills(target: ScenePrefabTarget) {
   const habitat = createMoleHabitat({
-    cameraHeading: view.cameraHeading,
     // The spawned mole is set down where it comes out, as SpawnPrefab and Transform:SetPosition do.
     showMole: (entity, position) => {
       entity.setPosition(position.x, 0, position.z);
@@ -74,23 +72,15 @@ export function registerMolehills(target: ScenePrefabTarget, { view }: ScenePref
   return habitat;
 }
 
-/** The rabbits' world, which the birds share: the camera heading the art follows. */
-export function createRabbitWorld({ view }: ScenePrefabInputs<'view'>): RabbitWorld {
-  return {
-    cameraHeading: view.cameraHeading,
-  };
-}
-
 /** lightflier_flower on the shared manager, and the lightfliers' world: their formations and SpawnPrefab("lightflier"). */
 export function registerLightFlierFlowers(
   target: ScenePrefabTarget,
-  { view, dstLighting }: ScenePrefabInputs<'view' | 'dstLighting'>,
+  { dstLighting }: ScenePrefabInputs<'dstLighting'>,
   retain: (dispose: () => void) => void,
 ) {
   const { prefabs } = target;
   const habitat = new LightFlierHabitat({
     maxMovementStep: MAX_PHYSICS_FRAME_TIME,
-    cameraHeading: view.cameraHeading,
     getHomes: () =>
       prefabs.instances(LIGHTFLIER_FLOWER_ID) as Iterable<
         import('@dontstarve-web/prefab/lightflier_flower').LightFlierFlowerInstance
@@ -164,20 +154,8 @@ export function registerBeefalos(
   });
 }
 
-export function registerLightningGoats(target: ScenePrefabTarget, { worldState }: ScenePrefabInputs<'worldState'>) {
-  const { prefabs, registry } = target;
-  const goatWorld: LightningGoatWorld = {
-    // The scheduler runs on world seconds (src/scene.ts), so the next boundary is the next multiple of the day length.
-    secondsUntilNextDay: now => TUNING.TOTAL_DAY_TIME - (now % TUNING.TOTAL_DAY_TIME),
-    clock: worldState.clock,
-  };
-  prefabs.register(lightningGoatRegistration.create(goatWorld));
-  registry.register(PREFAB_DEFINITIONS.lightningGoats, {
-    restore: (id, record) => prefabs.restore(id, record),
-    debugSpawn: (id, position) => prefabs.spawn(id, position),
-    exportRecords: () => [],
-    dispose: () => {},
-  });
+export function registerLightningGoats(target: ScenePrefabTarget) {
+  registerPrefabFamily(target, lightningGoatRegistration);
 }
 
 export function registerStagehand(

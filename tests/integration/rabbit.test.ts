@@ -21,7 +21,6 @@ import { RabbitInstance } from '../../packages/prefab/src/rabbit';
 import { WORLD_SCALE } from '../../packages/prefab/src/tile';
 import { PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import { SpriteState } from '../../packages/display/src/spriteState';
-import { createSignal } from '../../packages/signals/src';
 import initialWorld from '../../public/saves/initial-world.json' with { type: 'json' };
 import { executeDebugCommand } from '../../src/debugCommands';
 import { EntityRegistry } from '../../src/entityRegistry';
@@ -73,7 +72,6 @@ async function setup(physics?: CANNON.World) {
     area.query,
     physics,
     undefined,
-    { cameraHeading: createSignal(0) },
   );
   const registry = new EntityRegistry([], world.prefabs, () => position, world.displays);
   registry.registerPrefabs(PREFAB_DEFINITIONS.groundItems);

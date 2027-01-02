@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Animation, ResolvedSprite } from '../src/animationAssets';
+import { bloomDraws } from '../src/bloomedSprites';
 import { InstancedArchiveSprites } from '../src/instancedArchiveSprites';
 import { InstancedPartMaterial } from '../src/instancedPartMaterial';
 import { installMatrixGate } from '../src/matrixGate';
@@ -463,6 +464,42 @@ it('draws each run of a page at its place in the key order, cut where an ordinar
     s.entries[0].handle.setDepthOffset(true);
     s.render();
     expect(drawn().map(([, order]) => order)).toEqual([[1, 2, 0]]);
+  } finally {
+    s.dispose();
+  }
+});
+
+it('draws its bloomed instances alone for the bloom buffer, in one batch a page, and stays batched in the world', () => {
+  const s = setup();
+  /** The instance x positions of each batch drawn under `root`. */
+  const drawn = (root: THREE.Object3D) => {
+    const batches: number[][] = [];
+    root.traverse(object => {
+      if (object instanceof THREE.InstancedMesh && object.count > 0) {
+        batches.push(Array.from({ length: object.count }, (_, i) => object.instanceMatrix.array[i * 16 + 12]));
+      }
+    });
+    return batches;
+  };
+  try {
+    s.render();
+    expect(bloomDraws(s.scene)).toEqual([]);
+    s.entries[0].handle.setBloom(true);
+    s.entries[2].handle.setBloom(true);
+    s.render();
+    const [batch, ...others] = bloomDraws(s.scene);
+    expect(others).toEqual([]);
+    expect(drawn(batch)).toEqual([[-3, 3]]);
+    expect(drawn(s.scene)).toEqual([[-3, 0, 3]]);
+    expect(bloomDraws(new THREE.Scene())).toEqual([]);
+    // It follows the instance, and leaves with the bloom or the sprite.
+    s.entries[2].model.position.x = 5;
+    s.entries[0].handle.setBloom(false);
+    s.render();
+    expect(drawn(bloomDraws(s.scene)[0])).toEqual([[5]]);
+    s.entries[2].handle.dispose();
+    s.render();
+    expect(bloomDraws(s.scene)).toEqual([]);
   } finally {
     s.dispose();
   }

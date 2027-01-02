@@ -1432,7 +1432,10 @@ share. A scene declares:
   `work: [id, worker, work]` (`workable:WorkedBy`), `repair: [item, target, doer]` (`repairable:Repair`),
   `stateTags: [id, tag, ...]` (what a plain fighter is doing, as `chopping`, for those who look at its stategraph; no tag
   ends it), `setTrap: [trap, bait]` (`trap:Set`, and `SetBait` if a bait is named), `checkTrap: [trap, doer]`
-  (`trap:Harvest`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
+  (`trap:Harvest`), `deploy: [item, deployer, x, z, id]` (`deployable:Deploy`, which must place an entity then named `id`, or
+  must refuse if no `id` is given), `skills: [id, event, skill, ...]` (the skills on from here, and the event
+  `skilltree_<character>.lua` pushes on `TheWorld`), `season: name` (of a world with a `clock`), `save: id` (records
+  `GetPersistData`), `component: [id, component, method, ...]` (a component's method; a string that names an entity stands for
   it), `face: [id, degrees]`, `read: [book, reader]` (and the reason of a reading that must fail), and `stopChannel: id`. A step may name a spawned entity.
 - `clock: { phase }`: a world whose time passes, from a new moon on, by the original `clock` and `worldstate`; the step
   `nextPhase` takes it to the next of day, dusk and night, and each state keeps the `world`'s `phase`, `moonphase` and
@@ -1460,7 +1463,10 @@ share. A scene declares:
   shadow trap's `ms_forcenightmarestate`), `sleep: id` and `wake: id` (out of the reach of every player and back),
   `work: [id, worker, work]` and `inspect: [id, viewer]`, whose status is recorded.
 - `engineCalls`: more engine setters to record, as `{ Light: ['SetRadius'] }`.
-- `calls`: the component methods to record by component, `quiet`: the events to leave out, and `positions`: whether the
+- `fields`: by prefab, paths of what the state after each step keeps of the entity, as `_target` or
+  `_lightinst.Light.IsEnabled`; a name that is a method is called. `frames`: `AnimState:SetFrame` skips into the clip.
+  `offsets`: a child stands where its own position puts it beside its parent, instead of on it.
+- `calls`: the component methods to record by component (`returns`: with what they return), `quiet`: the events to leave out, and `positions`: whether the
   state after each step has the place and rotation of the entities.
 
 The snapshot's `scenes` keep the operations of the named entities in order, each with its tick, and the health, armor
@@ -1502,6 +1508,27 @@ have none (`cavein_boulder` was ported without a profile); in their scenes a pla
 | | `suppressor-fuel` | out of fuel it leaves a fire alone and watches nothing; nitre switches it on again |
 | | `suppressor-asleep` | asleep, it puts a fire out 1 to 2 s after it found it, without a snowball |
 | | `suppressor-plants` | a snowball for the grass that can wither, protected for 60 s, and one for the withered grass, which grows again; the grass out of its range is left alone |
+| `winona_spotlight` | `spotlight-night` | Winona's spotlight on a generator finds the player at nightfall, turns after them no nearer than 5.4, goes out when they are out of reach and by day; one without a generator stays dark |
+| | `spotlight-players` | two spotlights light a player each, share one while the other is out of reach, and leave the dead for the living |
+| | `spotlight-power` | the generator runs dry, is fuelled with nitre and is hammered down: out, on again, and without its wire; a second generator is out of the circuit's range |
+| | `spotlight-asleep` | asleep it is unlit and at a load of 0.05; awake it searches again |
+| | `spotlight-skills` | only Winona unfolds it; with her skills it warms whoever it lights, in winter but not in summer, and is wider; it loses and regains them as she does |
+| | `spotlight-taken-down` | folded while wired and not, hit, and hammered into its loot, with what it saves |
+| | `spotlight-load` | what a save restores: shining for the power it had, turned but dark, burnt and destroyed |
+| `winona_battery_low` | `battery-built` | a generator just built is wired and burns fuel only once it has unfolded; one without fuel stays off |
+| | `battery-load` | two generators share the load of a spotlight both reach, until one runs dry; hit, asleep and awake; one without a circuit idles at 0.1 |
+| | `battery-folded` | folded up, a generator keeps its fuel and takes more; only a handyperson unfolds it, with what it had, empty or with the nightmare fuel a save left in it |
+| | `battery-charges` | a morning star draws what it lacks or what is left, a plain `batteryuser` (WX-78) a whole charge as long as the bars look like one |
+| `lightninggoat` | `goat-struck` | the morning star charges a Volt Goat, which answers with electric blows (37.5); a plain blow only angers it (25) |
+| | `goat-retaliates` | charged, each melee blow comes back at once: 37.5, 62.5 if wet, nothing in a raincoat |
+| | `goat-herd` | of the goats within 20 only the charged one joins the fight |
+| | `goat-hunts` | charged it goes for a player within 8 rather than a wall, and leaves a wall for one who comes; uncharged it runs |
+| | `goat-discharges` | three new days take the charge; one struck twice watches the days twice and loses two a day; the save before and after |
+| | `goat-hunted` | `spawnedforhunt` calls `ms_sendlightningstrike` at the goat |
+| `nightstick` | `star-held` | a morning star taken in the hand burns its fuel and lights its wearer; out of the hand, dropped or in a pocket it does neither; taken up again, used, turning it on costs half a second of fuel |
+| | `star-strikes` | electric hits: 43.35 on the dry, 72.25 on the wet, 28.9 and the other sparks on one in a raincoat, and a pigman electrocuted |
+| | `star-runs-out` | used up in the hand it leaves it, is gone, and its wearer hears `itemranout` |
+| | `star-emptied` | used up on the ground it is gone without one |
 | `deer` | `deer-circles` | Klaus commands his deer: the fire circle of the red one lights a pigman, the ice circle of the blue one puts it out the tick after it appears, and freezes it and a player once it takes effect; Klaus and the deer resist |
 | `deer_ice_circle` | `fire-and-ice` | the fire circle lights one pigman, which the ice circle puts out at once and then freezes; one frozen thaws at once in the fire and is lit a second later; where both circles reach, the ice wins until it is killed |
 | `book_moon` | `moon-night` | Lunar Grimoire read at night: `moonphase` full a tick later, the moon dial filled and lit, a pigman turned werepig, a second reading refused as `ALREADYFULLMOON`; by day the moon wanes and the werepig turns back |
@@ -1655,7 +1682,7 @@ The list shows up in three places:
 
 `pnpm fx:definitions` (`fx-definitions.mjs`, with `DST_LUA_ROOT` or `--source-root`) writes `packages/prefab/src/generated/fxDefinitions.ts` from DST's `scripts/fx.lua`, the table `prefabs/fx.lua` turns into one-shot effects; `--check` fails when the file is out of date. `world_fx.ts` spreads its `FX_LUA_PREFABS` into `FX_PREFABS`, whose own entries win, so `SpawnPrefab(id, ...)` takes those ids.
 
-An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate`, which copies a parent's rotation, is not applied. `bloom` has no renderer: those entries are generated and listed. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. `TurnFx(fx, rotation)` turns a faced entry's view.
+An entry is generated only when every field it sets has an `FxDefinition` field that does the same: `bank`, `build` (the archive, with the clip in it or in the bank's archive as `animArchive`), `anim`, `sound`/`sounddelay` and `sound2`/`sounddelay2`, `tint`, `tintalpha` (`opacity`), a uniform `transform` (`scale`), the facing (`facings`: 4 by default as `SetFourFaced`, 6 or 8; none for `nofaced`), and an `fn` that is `FinalOffset1`–`3`, `GroundOrientation`, `UsePointFiltering` or only `inst.AnimState:SetFinalOffset(n)` with `n` above 0. `autorotate`, which copies a parent's rotation, is not applied. `bloom` is `SetBloomEffectHandle`. The archive must be mirrored under `public/dst/data/anim` and the sound be in `packages/prefab/src/sound.ts`. Every other entry is listed at the end of the file with the reason (an unported sound, `twofaced`, `animqueue`, `update_while_paused`, an `fn` that does more): a port that spawns one adds what it lacks, or its hand entry in `FX_PREFABS`. `TurnFx(fx, rotation)` turns a faced entry's view.
 
 A scaffold spawns such an effect with the global `SpawnPrefab`. When the Lua only places it, the spawn is one expression with what it is then given: `SpawnPrefab("collapse_small", position)?.SetMaterial("wood")` or `SpawnPrefab(id, position)?.setScale(x, y, z)`, and the statements it takes are marked as ported. Otherwise the effect is a local like any other spawned entity. `SpawnPrefab(id).entity:SetParent(p.entity)` is `SpawnPrefab(id)!.entityParent = p`.
 
@@ -1768,6 +1795,40 @@ The CLI writes the recorded skins into `animatedBuildings.wood_chair.skinArchive
 The client and MasterSim record the same ground declarations. The MasterSim scenarios run unskinned and skinned equip and unequip, attack callbacks with representative targets, and the original floater's bank swap and child ripple setup. The schema reads the weapon, swap symbols, skins, equip sound and ripple definitions from these recordings. Clip tables come from the mirrored ground, float and ripple banks. The generator writes the allowed skins and durability bounds to `definitions.json` for the save converter.
 
 The held-item profiles (`glasscutter`, `multitool_axe_pickaxe`) also write `ground` to their `equipment` row: the archive and swap archive, bank, idle clip, loop, tags and floater, from `held-item.mjs`'s `heldItemGround`. `groundItems.ts` applies every row that has one over the catalog's ground art, so the next recorded item needs only its profile's catalog row. Its module passes its schema to `recordedFloatingArt` for `bindItemWorld`'s floating art.
+
+
+### `lightninggoat`
+
+The scenarios charge, save, load and discharge it, and replay `SGlightninggoat` and `lightninggoatbrain` for one goat.
+`--unexecuted` lists `RetargetFn`, `KeepTargetFn`, `IsChargedGoat`, `OnAttacked` and `onspawnedforhunt`, which run in its
+scenes (`lightninggoat-scenes.mjs`). `standard-combat`, `standard-freeze` and `standard-ignite` are recorded, and the last
+stands for `fire`; `blast` and `sinking` do not apply. Nothing enters `taunt` in the game: its replay does. Lua 290-294 of
+`SGlightninggoat.lua` never runs, as `AddSleepStates` reads `starttimeline`, not `startsleeptimeline`. The salt lick
+(`AnchorToSaltlick`) and the corpse states are not reached: no scene has a salt lick or a rift.
+
+`lightninggoatReplay.test.ts` and `lightninggoatScenes.test.ts` in `packages/prefab/tests` hold the port to them. The
+raincoat is not ported: who wears it there wears an `eyebrellahat`, which insulates as well.
+
+```sh
+pnpm extract:lua --prefab lightninggoat --scaffold setcharged --state-drafts   # or any function of the schema
+pnpm extract:lua --scene lightninggoat --scaffold 'prefabs/lightninggoat.lua#OnAttacked' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'stategraphs/SGlightninggoat.lua#State:attack' --state-drafts
+pnpm extract:lua --prefab lightninggoat --scaffold 'brains/lightninggoatbrain.lua#LightningGoatBrain:OnStart' --state-drafts
+```
+
+### `nightstick`, `nightstickfire`
+
+The morning star is a held item (`held-item.mjs`) whose scenarios record the setters, the skinned and unskinned equip
+callbacks, the float and the mannequin. What `--unexecuted` lists runs in scenes: `onpocket`, `onremovefire`,
+`OnRemoveEntity`, `onfuelchange` and `onattack` in its own (`nightstick-scenes.mjs`), `CalcBatteryChargeMult` and
+`OnBatteryUsed` in `battery-charges` of `winona_battery_low`. Of the standard scenes `sinking` applies; it has no
+`workable`, `propagator` or `health`. `nightstickfire` is the light it puts on its wearer, a prefab without art.
+
+```bash
+pnpm extract:lua --prefab nightstick --scaffold onequip --state-drafts   # or any function of the schema
+pnpm extract:lua --prefab nightstickfire --scaffold fn --state-drafts
+pnpm extract:lua --scene nightstick --scaffold 'prefabs/nightstick.lua#onfuelchange' --state-drafts
+```
 
 
 ## Multitool axe-pickaxe
@@ -2090,6 +2151,41 @@ What no scenario runs is run by a scene (`SpreadProtectionAtPoint` and the sleep
 the fade of the light) or cannot run: the prefab has no `burnable`, so `onhammered`, `onsave` and `onload` never meet a burnt or
 burning one, nothing passes `instant` to `TurnOn` or `TurnOff`, so `idle_on` is never told of an emergency, and no code enters
 `place`.
+
+## Winona's Spotlight (`winona_spotlight`, `winona_spotlight_item`)
+
+`winona_spotlight` records its client and MasterSim constructors, its head (`winona_spotlight_head`) and the placer of its
+item. The `master-*` scenarios keep stand-ins of the components and run the callbacks by themselves; what the light does over
+time runs with the original components and `winona_battery_low` in `winona-spotlight-scenes.mjs`. `winona_spotlight_item`
+records the folded item, with its own fire and sinking. There is no stategraph and no brain.
+
+```sh
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight --base-only
+pnpm extract:lua --prefab winona_spotlight
+pnpm extract:lua --prefab winona_spotlight_item
+python3 packages/prefab/scripts/import-building-skins.py --prefab winona_spotlight
+pnpm extract:lua --scaffold prefabs/winona_spotlight.lua --state-drafts
+pnpm extract:lua --scaffold components/circuitnode.lua --state-drafts
+pnpm extract:lua --scaffold components/powerload.lua --state-drafts
+pnpm extract:lua --scaffold components/portablestructure.lua --state-drafts
+# One function, with what its scenes did not run marked.
+pnpm extract:lua --scene winona_spotlight --scaffold 'prefabs/winona_spotlight.lua#UpdateTarget' --state-drafts
+```
+
+What neither a scenario nor a scene runs is the client's copy of a networked spotlight: `_DoEnableHeat_Client`,
+`OnUpdateLightClient`, `OnLightDistDirty` and `OnHeadEntityReplicated`.
+
+`winona_battery_low`, the generator that powers it, and `winona_battery_low_item`, the folded one, have their own profiles,
+with their scenes in the same file. They cover its power, load, sounds, damage and fire, folding and unfolding it, and what
+`components/battery.lua` asks of it. Its skills, and adding the shadow fuels they allow, are not recorded; `--unexecuted`
+lists them.
+
+```sh
+pnpm extract:lua --prefab winona_battery_low
+pnpm extract:lua --prefab winona_battery_low_item
+pnpm extract:lua --scaffold prefabs/winona_battery_low.lua --state-drafts
+pnpm extract:lua --scene winona_battery_low --scaffold 'prefabs/winona_battery_low.lua#UpdateCircuitPower' --state-drafts
+```
 
 ## Stagehand
 

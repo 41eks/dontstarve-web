@@ -8,9 +8,7 @@ import { ITEM_PREFAB_REGISTRATION } from '../prefabDefinitions';
 import { registerPrefabFamily, type ScenePrefabTarget } from './registry';
 import type { ScenePrefabInputs } from './services';
 
-type ItemCompanionWorlds = Required<
-  Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld' | 'rabbitWorld' | 'birdWorld'>
->;
+type ItemCompanionWorlds = Required<Pick<ItemPrefabWorld, 'moleWorld' | 'lightflierWorld'>>;
 
 type ItemWorldInputs = ScenePrefabInputs<
   | 'worldState'

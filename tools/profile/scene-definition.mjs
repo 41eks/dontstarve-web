@@ -44,7 +44,10 @@ const modules = [
  * without it; `worldEvents`, the events pushed on the world to record; `worldComponents`, more original components of the
  * world; `season`, that of a world without `clock`, autumn if not given; `light`, how light it is everywhere, 1 if not given,
  * whatever the hour; `nightmare`, for a cave whose ruins go through the nightmare cycle, from its `phase` on; `noEvent`, for a world without a special event, whose loot everything killed
- * would roll for.
+ * would roll for; `fields`, paths into an entity to keep after each step, by its prefab (`_lightinst.Light.GetRadius`);
+ * `frames`, for clips that start at the frame AnimState:SetFrame gives, which other scenes ignore;
+ * `returns`, for what the calls of `calls` return;
+ * `offsets`, for children that stand beside their parent, where other scenes put them on it.
  */
 export const defineScene = (
   name,
@@ -69,6 +72,10 @@ export const defineScene = (
     light,
     nightmare,
     noEvent,
+    fields,
+    frames,
+    offsets,
+    returns,
   },
 ) => ({
   name,
@@ -91,6 +98,10 @@ export const defineScene = (
   light,
   nightmare,
   noEvent,
+  fields,
+  frames,
+  offsets,
+  returns,
   entities,
   steps,
 });

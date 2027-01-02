@@ -57,7 +57,6 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 async function fixture(daytime = false) {
   const cycle = createSignal<WorldPhase>(daytime ? 'day' : 'dusk'),
-    heading = createSignal(0),
     awake = createSignal(true);
   const items: ItemEntity[] = [],
     drops: { entity?: ItemEntity; prefab: string; position: THREE.Vector3 }[] = [];
@@ -102,7 +101,6 @@ async function fixture(daytime = false) {
   const fx = vi.fn();
   mockWorldFx({ spawn: fx });
   const habitat = createMoleHabitat({
-    cameraHeading: heading,
     showMole: () => undefined,
   });
   prefabs.register(molehillPrefabs(habitat));
@@ -465,7 +463,6 @@ it('spawns a mole as its own entity, whose brain stops while it is held and is r
   bindWorldContent(sources);
   const habitat = () =>
     createMoleHabitat({
-      cameraHeading: createSignal(0),
       showMole: () => undefined,
     });
   const fixture = (store: typeof inventory) =>

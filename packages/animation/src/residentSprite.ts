@@ -1,3 +1,4 @@
+import type { SpriteDrawing } from './spriteDrawing';
 import type { ReadonlyVector3 } from './transformRoot';
 import { NO_OCEAN_SHADING, type SpriteOceanShading } from './oceanShading';
 import * as THREE from 'three';
@@ -71,6 +72,8 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   private paused = false;
   /** The camera rotation in the root's space, as the display last gave it; a sprite drawn later is turned to it too. */
   private facing?: THREE.Quaternion;
+  /** The FACING bit its clips are drawn in. */
+  private clipFacing?: number;
   private readonly batchFacing = createSignal(false);
   /**
    * The drawn sprite is a billboard the shared batches draw, turned to the camera in their shader: the rotation
@@ -257,6 +260,9 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
     this.model.add(sprite.model);
     if (this.facing) {
       sprite.faceCamera(this.facing);
+    }
+    if (this.clipFacing !== undefined) {
+      sprite.setFacing(this.clipFacing);
     }
     sprite.onDrawnInstanced?.(this.syncBatchFacing);
     if (this.oceanShading !== NO_OCEAN_SHADING) {
@@ -485,6 +491,7 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
     return this.sprite?.loadBaseBuild?.();
   }
   setFacing(facing: number): void {
+    this.clipFacing = facing;
     this.sprite?.setFacing(facing);
   }
   // Appearance is not kept here: the owning prefab dresses each drawn sprite from its own state through an
@@ -497,6 +504,9 @@ export class ResidentSprite implements ArchiveSprite, TransientSpriteAnimationCo
   }
   setDepthOffset(enabled: boolean): void {
     this.sprite?.setDepthOffset(enabled);
+  }
+  get drawing(): SpriteDrawing | undefined {
+    return this.sprite?.drawing;
   }
   get drawnInstanced(): boolean {
     return this.sprite?.drawnInstanced ?? false;

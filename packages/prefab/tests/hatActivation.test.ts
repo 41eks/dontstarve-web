@@ -93,6 +93,7 @@ describe('Enlightened Crown source activation', () => {
       expect(layer.instance.sprite.currentAnimation).toBe('activate_pre');
       expect(layer.instance.sprite.sprite.value.colour).toEqual([0.7, 0.7, 0.7]);
       const state = layer.instance.sprite.sprite.value.appearance.get('anim-state');
+      expect(state?.kind === 'anim-state' && state.state.value.bloom).toBe(true);
       expect(state?.kind === 'anim-state' && state.state.value.symbolLightOverrides.get(smallHash('flame_swap'))).toBe(
         0.5,
       );
@@ -102,11 +103,9 @@ describe('Enlightened Crown source activation', () => {
     }
     expect(swapHatHidden).toHaveBeenLastCalledWith(true);
     const initial = [frame(0), frame(1)];
-    // Base art has five pieces; the bloom approximation supplies their five halos.
-    expect(initial.flat()).toHaveLength(10);
+    expect(initial.flat()).toHaveLength(5);
     expect(initial[0].every(({ element }) => element.layerHash === smallHash('front'))).toBe(true);
     expect(initial[1].every(({ element }) => element.layerHash === smallHash('back'))).toBe(true);
-    expect(initial.flat().filter(({ materials }) => materials[0].endsWith(':bloom'))).toHaveLength(5);
     // The owner's display takes up its declared followers in a later task, then advances them with its own frames.
     await tick();
     ticks(owner.sprite, 15 / 30);

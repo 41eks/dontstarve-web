@@ -3,6 +3,7 @@ import type { Vector3 } from 'three';
 /** The herd entity a member belongs to, as far as herdmember.lua asks it. */
 export interface HerdMemberHerd {
   isValid(): boolean;
+  getPosition(): Vector3;
   readonly components: { herd?: { RemoveMember(member: never): void; GatherNearbyMembers(): void } };
 }
 

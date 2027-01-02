@@ -416,6 +416,9 @@ import { LIGHTNING_ROD_ID } from '@dontstarve-web/prefab/lightning_rod';
 import { CAMPFIRE_CONFIG } from '../packages/prefab/src/generated/campfire.schema';
 import { CAMPFIRE_ID } from '@dontstarve-web/prefab/campfire';
 import { FIRE_PIT_ID } from '@dontstarve-web/prefab/firepit';
+import { WINONA_BATTERY_LOW_FUEL_MAX, WINONA_BATTERY_LOW_ID } from '@dontstarve-web/prefab/winona_battery_low';
+import { winonaBatterySparksRegistration } from '@dontstarve-web/prefab/winona_battery_sparks';
+import { WINONA_SPOTLIGHT_ID } from '@dontstarve-web/prefab/winona_spotlight';
 import { FIRESUPPRESSOR_FUEL_MAX, FIRESUPPRESSOR_ID } from '@dontstarve-web/prefab/firesuppressor';
 import { MAGICIAN_CHEST_ID } from '@dontstarve-web/prefab/magician_chest';
 import { NIGHT_LIGHT_FUEL_MAX, NIGHT_LIGHT_ID } from '@dontstarve-web/prefab/nightlight';
@@ -1983,6 +1986,66 @@ const campfire = componentParser({
 });
 /** firesuppressor.lua onsave writes burnt, which it never is; machine.lua its switch and fueled.lua a level other than full. */
 const firesuppressor = componentParser({ keys: ['building', 'fueled', 'machine'], maxFuel: FIRESUPPRESSOR_FUEL_MAX });
+/** `{ [key]: number }` when saved, to spread into the parsed state. */
+const optional = <Key extends string>(value: unknown, key: Key, path: string, min: number, max?: number) =>
+  (value === undefined ? {} : { [key]: number(value, `${path}.${key}`, min, max) }) as { [K in Key]?: number };
+/** A flag that Lua writes only when it is set. */
+const flag = (value: unknown, path: string): boolean => {
+  if (value !== undefined && value !== true) {
+    fail(path, 'expected true');
+  }
+  return value === true;
+};
+/** winona_battery_low.lua OnSave: its fuel is fueled.lua's, which a burnt one no longer has. */
+const winonaBatteryLow: PrefabComponentParser = (value, path, context) => {
+  const { winonaBatteryLow: own, ...rest } = object(value, path, ['building', 'fueled', 'winonaBatteryLow']);
+  const components = componentParser({
+    keys: ['building', 'fueled'],
+    burntStructure: true,
+    maxFuel: WINONA_BATTERY_LOW_FUEL_MAX,
+  })(rest, path, context);
+  if (own !== undefined) {
+    const p = `${path}.winonaBatteryLow`;
+    if (components.building?.burnt) {
+      fail(p, 'a burnt generator saves nothing else');
+    }
+    const saved = object(own, p, ['nightmare', 'horror', 'noidledrain', 'efficiency', 'engineerid']);
+    components.winonaBatteryLow = {
+      ...optional(saved.nightmare, 'nightmare', p, 0, WINONA_BATTERY_LOW_FUEL_MAX),
+      ...optional(saved.horror, 'horror', p, 0, WINONA_BATTERY_LOW_FUEL_MAX),
+      ...(flag(saved.noidledrain, `${p}.noidledrain`) ? { noidledrain: true } : {}),
+      ...(saved.efficiency === undefined ? {} : { efficiency: integer(saved.efficiency, `${p}.efficiency`, 1, 3) }),
+      ...(saved.engineerid === undefined ? {} : { engineerid: string(saved.engineerid, `${p}.engineerid`) }),
+    };
+  }
+  return components;
+};
+/** winona_spotlight.lua OnSave: destroyed alone, a burnt one's heading, or where it points and its power and skills. */
+const winonaSpotlight: PrefabComponentParser = (value, path, context) => {
+  const { winonaSpotlight: own, ...rest } = object(value, path, ['building', 'winonaSpotlight']);
+  const components = burntBuilding(rest, path, context);
+  if (own !== undefined) {
+    const p = `${path}.winonaSpotlight`;
+    const saved = object(own, p, ['lightdist', 'lightdir', 'power', 'heated', 'ranged', 'engineerid', 'destroyed']);
+    const keys = Object.keys(saved);
+    if (saved.destroyed !== undefined && keys.length > 1) {
+      fail(p, 'a destroyed spotlight saves nothing else');
+    }
+    if (components.building?.burnt && keys.some(key => key !== 'lightdir')) {
+      fail(p, 'a burnt spotlight saves only its heading');
+    }
+    components.winonaSpotlight = {
+      ...optional(saved.lightdist, 'lightdist', p, 0, 26),
+      ...optional(saved.lightdir, 'lightdir', p, -180, 180),
+      ...optional(saved.power, 'power', p, 0),
+      ...(flag(saved.heated, `${p}.heated`) ? { heated: true } : {}),
+      ...(flag(saved.ranged, `${p}.ranged`) ? { ranged: true } : {}),
+      ...(saved.engineerid === undefined ? {} : { engineerid: string(saved.engineerid, `${p}.engineerid`) }),
+      ...(flag(saved.destroyed, `${p}.destroyed`) ? { destroyed: true } : {}),
+    };
+  }
+  return components;
+};
 /** nightlight.lua has no OnSave; fueled.lua saves a level other than full. */
 const nightlight = componentParser({ keys: ['building', 'fueled'], maxFuel: NIGHT_LIGHT_FUEL_MAX });
 /** resurrectionstatue.lua onsave writes burnt; attunable.lua the userids linked to it, which a burnt one has lost. */
@@ -2883,6 +2946,8 @@ const WORLD_PREFAB_DEFINITIONS = {
       [LIGHTNING_ROD_ID]: lightningRod,
       [FIRE_PIT_ID]: firepit,
       [FIRESUPPRESSOR_ID]: firesuppressor,
+      [WINONA_BATTERY_LOW_ID]: winonaBatteryLow,
+      [WINONA_SPOTLIGHT_ID]: winonaSpotlight,
       [CAMPFIRE_ID]: campfire,
       [NIGHT_LIGHT_ID]: nightlight,
       [RESURRECTIONSTATUE_ID]: resurrectionStatue,
@@ -4035,6 +4100,7 @@ const WORLD_PREFAB_DEFINITIONS = {
   deerFx: describePrefabs(deerFxRegistration.families.deerFx, empty),
   // waterprojectiles.lua snowball: inst.persists = false; the Ice Flingomatic launches it.
   waterProjectiles: describePrefabs(waterProjectileRegistration.families.waterProjectiles, empty),
+  winonaBatterySparks: describePrefabs(winonaBatterySparksRegistration.families.winonaBatterySparks, empty),
   // bramblefx.lua: inst.persists = false.
   brambleFx: describePrefabs(brambleFxRegistration.families.brambleFx, empty),
   // ruinsnightmare_horn_attack.lua: inst.persists = false.

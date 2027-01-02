@@ -1,5 +1,11 @@
 {
  "global": [
+  "meta4/winona_battery/battery_level_1_f19",
+  "meta4/winona_battery/battery_level_2_f19",
+  "meta4/winona_battery/battery_level_3_f19",
+  "meta4/winona_battery/battery_level_4_f19",
+  "meta4/winona_battery/battery_level_5_f19",
+  "meta4/winona_battery/battery_level_6_f19",
   "dontstarve_DLC001/common/iceboulder_hit",
   "dontstarve/beefalo/chew",
   "dontstarve/creatures/monkey/throw",
@@ -4650,6 +4656,7 @@
    "dontstarve_DLC001/creatures/lightninggoat/jump",
    "dontstarve_DLC001/creatures/lightninggoat/chew",
    "dontstarve_DLC001/creatures/lightninggoat/death",
+   "dontstarve_DLC001/creatures/lightninggoat/headbutt",
    "dontstarve_DLC001/creatures/lightninggoat/hoof",
    "dontstarve_DLC001/creatures/lightninggoat/hurt",
    "dontstarve_DLC001/creatures/lightninggoat/jacobshorn",
@@ -5482,6 +5489,9 @@
    "dontstarve/cave/nightmare_spawner_open_warning",
    "dontstarve/cave/nightmare_spawner_open_LP",
    "dontstarve/cave/nightmare_spawner_open"
+  ],
+  "nightstick": [
+   "dontstarve_DLC001/common/morningstar"
   ],
   "ocean_trawler": [
    "monkeyisland/trawlingpole/open",
@@ -8139,6 +8149,143 @@
   ],
   "wetpouch": [
    "dontstarve/common/together/packaged"
+  ],
+  "winona_battery_high": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_high_shatterfx": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP"
+  ],
+  "winona_battery_low": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_battery_low_item": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_battery_low_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "meta4/winona_battery/battery_low_collapse",
+   "meta4/winona_battery/battery_low_deploy",
+   "dontstarve/common/together/battery/place",
+   "dontstarve/common/together/battery/up",
+   "dontstarve/common/together/battery/down",
+   "dontstarve/common/together/battery/on_LP",
+   "meta4/winona_battery/nightmarefuel_powered"
+  ],
+  "winona_catapult": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_catapult_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_catapult_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_remote": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_spotlight": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_head": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_spotlight_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity",
+   "dontstarve/common/together/spot_light/on",
+   "dontstarve/common/together/spot_light/on_hum_LP",
+   "dontstarve/common/together/spot_light/place",
+   "dontstarve/common/together/spot_light/destroy",
+   "meta4/winona_spotlight/collapse",
+   "meta4/winona_spotlight/deploy"
+  ],
+  "winona_storage_robot": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_storage_robot_placer": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_telebrella": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_telebrella_swap_fx": [
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad_item": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
+  ],
+  "winona_teleport_pad_item_placer": [
+   "dontstarve/common/together/catapult/hit",
+   "dontstarve/common/together/spot_light/electricity"
   ],
   "winter_deciduoustree": [
    "dontstarve/creatures/together/deer/chain",

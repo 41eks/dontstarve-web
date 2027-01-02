@@ -55,6 +55,7 @@ it('releases the drawn sprite while unloaded and rebuilds it with the logical cl
   );
   resident.start('sway');
   resident.setAnimScale(-1, 1);
+  resident.setFacing(4);
   const stop = createEffect(() => {
     resident.art.get();
     resident.setBuildArchive('bloom');
@@ -67,7 +68,7 @@ it('releases the drawn sprite while unloaded and rebuilds it with the logical cl
   await new Promise(resolve => setTimeout(resolve, 0));
   stop();
   expect(created).toHaveLength(2);
-  expect(created[1].calls).toEqual(expect.arrayContaining(['build:bloom', 'start:sway', 'scale:-1,1']));
+  expect(created[1].calls).toEqual(expect.arrayContaining(['build:bloom', 'start:sway', 'scale:-1,1', 'facing:4']));
   expect(resident.model.children[0]).toBe(created[1].sprite.model);
 });
 

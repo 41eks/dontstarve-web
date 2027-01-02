@@ -573,16 +573,16 @@ describe('wild beefalo behavior', () => {
 
   it('declares a six-faced heading on the transform, which the record saves and a reload restores', () => {
     const s = setup();
-    expect(s.inst.sprite.sprite.value).toMatchObject({ facingRotation: 0, facingMode: 6 });
+    expect(s.inst.transform.facing.peek()).toEqual({ faces: 6, rotation: 0 });
     s.addPlayer(new THREE.Vector3(1, 0, -10));
     s.tick(1);
     const heading = s.inst.transform.rotation;
     expect(heading).not.toBe(0);
-    expect(s.inst.sprite.sprite.value).toMatchObject({ facingRotation: heading, facingMode: 6 });
+    expect(s.inst.transform.facing.peek()).toEqual({ faces: 6, rotation: heading });
     expect(s.inst.position.y).toBe(0);
     const restored = s.restore({ ...s.record(), id: 'restored' });
     expect(restored.transform.rotation).toBeCloseTo(heading);
-    expect(restored.sprite.sprite.value.facingRotation).toBeCloseTo(heading);
+    expect(restored.transform.facing.peek()).toEqual({ faces: 6, rotation: restored.transform.rotation });
     s.dispose();
   });
 });

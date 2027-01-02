@@ -411,6 +411,7 @@
     "staff_tornado",
     "multitool_axe_pickaxe",
     "pickaxe_lunarplant",
+    "nightstick",
     "voidcloth_umbrella",
     "bomb_lunarplant",
     "hutch_fishbowl",
@@ -471,6 +472,8 @@
     "campfire",
     "nightlight",
     "firesuppressor",
+    "winona_battery_low",
+    "winona_spotlight",
     "magician_chest",
     "tent",
     "siestahut",
@@ -921,6 +924,10 @@
       "source": 0,
       "imported": 0
     },
+    "nightstick": {
+      "source": 0,
+      "imported": 0
+    },
     "voidcloth_umbrella": {
       "source": 2,
       "imported": 2
@@ -1160,6 +1167,14 @@
     "firesuppressor": {
       "source": 3,
       "imported": 3
+    },
+    "winona_battery_low": {
+      "source": 0,
+      "imported": 0
+    },
+    "winona_spotlight": {
+      "source": 0,
+      "imported": 0
     },
     "magician_chest": {
       "source": 0,

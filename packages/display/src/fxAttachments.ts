@@ -57,9 +57,11 @@ export interface FollowedSymbol {
 /** Whether the owner's billboard draws the effect's frame in its own. */
 const isMerged = (fx: FxOptions): boolean => fx.follow?.layered === true;
 
-/** Transform:SetNoFaced, declared as facing 0: the effect has one facing whatever its owner's. */
+const UNFACED: ReadonlySignal<number | undefined> = { get: () => undefined, value: undefined };
+
+/** Whether the effect is drawn in its own facing whatever its owner's. */
 const keepsFacing = (fx: FxJson): boolean =>
-  fx.follow?.symbol.value.ownFacing === true || fx.sprite.sprite.value.facing === 0;
+  fx.follow?.symbol.value.ownFacing === true || fx.display?.isNoFaced === true;
 
 /** An effect entity drawn by its own display (including children that unload with their tile); its tags and persistence belong to its instance. */
 export type DisplayedFxJson = FxOptions & { readonly sprite: ArchiveSpriteCommands; readonly display: PrefabDisplay };
@@ -359,6 +361,8 @@ class SharedFrameFollower {
  */
 export class FxAttachments {
   private readonly owner: THREE.Group;
+  /** The facing the owner is drawn in. */
+  private readonly ownerFacing: ReadonlySignal<number | undefined>;
   private readonly attached = new Map<string, Attached>();
   /** The attached effects that order at the owner's foot, whether shown now or not. */
   private readonly sorted = createSignal<readonly Attached[]>([]);
@@ -381,8 +385,14 @@ export class FxAttachments {
     return entries ?? NO_ENTRIES;
   });
 
-  constructor(owner: THREE.Group, changed: () => void = () => {}, symbolPosition: SymbolPosition = () => false) {
+  constructor(
+    owner: THREE.Group,
+    changed: () => void = () => {},
+    ownerFacing: ReadonlySignal<number | undefined> = UNFACED,
+    symbolPosition: SymbolPosition = () => false,
+  ) {
     this.owner = owner;
+    this.ownerFacing = ownerFacing;
     this.changed = changed;
     this.symbolPosition = symbolPosition;
   }
@@ -448,6 +458,17 @@ export class FxAttachments {
         stops.push(() => shown.dispose());
         const entry = { object: model, footPosition: this.owner.position, cameraDepth: 0, sortLayer: fx.sortLayer };
         sorted = { entry, shown };
+      }
+      if (fx.follow) {
+        const { display } = fx;
+        const { symbol } = fx.follow;
+        const followed = watchSignal(symbol, stop => stops.push(stop));
+        const inherited = createMemo(() => (followed.get().ownFacing ? undefined : this.ownerFacing.get()));
+        display.followOwnerFacing(inherited);
+        stops.push(() => {
+          display.followOwnerFacing(undefined);
+          inherited.dispose();
+        });
       }
       // A billboard effect is drawn under the owner, so its own display takes no foot order of its own.
       fx.display.setAttachedAsFx(true);
@@ -576,7 +597,7 @@ export class FxAttachments {
     });
   }
 
-  update(dt: number, owner?: SpriteJson): void {
+  update(dt: number): void {
     for (const { fx, follower, particles, node, enabled } of this.attached.values()) {
       const follow = fx.follow;
       if (follow && (follow.onPosition || (enabled && node))) {
@@ -613,9 +634,6 @@ export class FxAttachments {
         continue;
       }
       const merged = isMerged(fx);
-      if ((merged || node) && owner?.facing !== undefined && !keepsFacing(fx)) {
-        fx.sprite.setFacing(owner.facing);
-      }
       if (merged) {
         fx.sprite.update(dt);
       } else {

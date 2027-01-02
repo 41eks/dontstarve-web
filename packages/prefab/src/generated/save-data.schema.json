@@ -6018,6 +6018,7 @@
         "charged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:171"
@@ -6025,6 +6026,7 @@
         "chargeleft": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/lightninggoat.lua:172"
@@ -12198,6 +12200,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:601"
@@ -12246,6 +12249,7 @@
         "horror": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1057"
@@ -12253,6 +12257,7 @@
         "nightmare": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_battery_low.lua:1056"
@@ -12329,6 +12334,7 @@
         "burnt": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:974"
@@ -12336,12 +12342,18 @@
         "destroyed": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:972"
         },
         "engineerid": {
+          "type": "string",
+          "examples": [
+            "winona"
+          ],
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:983"
@@ -12349,6 +12361,7 @@
         "heated": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:981"
@@ -12356,6 +12369,7 @@
         "lightdir": {
           "type": "number",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:976"
@@ -12377,6 +12391,7 @@
         "ranged": {
           "type": "boolean",
           "x-dst-sources": [
+            "runtime",
             "static"
           ],
           "x-dst-lua": "prefabs/winona_spotlight.lua:982"

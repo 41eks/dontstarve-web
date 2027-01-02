@@ -82,7 +82,9 @@ function fn(position: ReadonlyVector3): FireInstance {
   const inst = new FireInstance(FIRE_ID, new SpriteState({ name: firelevels[0].anim, none: true, billboard: true }));
   inst.setPosition(position.x, position.y, position.z);
   inst.AddSoundEmitter();
-  // Not ported (Lua 36): inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh"), which has no renderer here.
+  // Lua 36
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 40: SetFinalOffset(FINALOFFSET_MAX)
   inst.sprite.setDepthOffset(true);
   inst.addTag('FX');

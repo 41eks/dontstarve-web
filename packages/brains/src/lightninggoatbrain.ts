@@ -1,74 +1,82 @@
-import { Brain } from './brain';
-import { BT, PriorityNode, SequenceNode } from '../../behaviours/src/behaviourtree';
-import { PanicTrigger } from './braincommon';
-import { FaceEntity, type FaceEntityInst } from '../../behaviours/src/faceentity';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { AttackWall } from '../../behaviours/src/attackwall';
+import { BT, IfNode, PriorityNode, SequenceNode } from '../../behaviours/src/behaviourtree';
+import { ChaseAndAttack } from '../../behaviours/src/chaseandattack';
+import { FaceEntity } from '../../behaviours/src/faceentity';
 import { RunAway } from '../../behaviours/src/runaway';
-import { Wander } from '../../behaviours/src/wander';
 import type { BrainEntity } from '../../behaviours/src/types';
-import { GetClosestInstWithTag } from '../../behaviours/src/simutil';
+import { Wander } from '../../behaviours/src/wander';
+import { luaFunction } from '../../componets/src/luaTrace';
+import { LIGHTNINGGOAT_CONFIG as CONFIG } from '../../prefab/src/generated/lightninggoat.schema';
+import type { LightningGoatInstance as Inst } from '../../prefab/src/lightninggoat';
+import { FindClosestPlayerToInst } from '../../prefab/src/simutil';
+import { TheWorld } from '../../prefab/src/TheWorld';
+import { Brain } from './brain';
+import { PanicTrigger } from './braincommon';
 
-/** lightninggoatbrain.lua, in DST units. */
-const WANDER_DIST_DAY = 20;
-const WANDER_DIST_NIGHT = 5;
-const RUN_AWAY_DIST = 8;
-const STOP_RUN_AWAY_DIST = 12;
-const START_FACE_DIST = 10;
-const KEEP_FACE_DIST = 14;
+// Lua 12-21
+const {
+  WANDER_DIST_DAY,
+  WANDER_DIST_NIGHT,
+  MAX_CHASE_TIME,
+  RUN_AWAY_DIST,
+  STOP_RUN_AWAY_DIST,
+  START_FACE_DIST,
+  KEEP_FACE_DIST,
+} = CONFIG.brainConstants;
 
 const HUNTER_PARAMS = { tags: ['character'], notags: ['notarget'] } as const;
 
-/**
- * lightninggoatbrain.lua. The combat branches (AttackWall while it has a target, ChaseAndAttack) need the goat's combat,
- * which is not ported. No salt lick is ported, so BrainCommon.ShouldSeekSalt is false (`_brainsaltlick` is never set)
- * and AnchorToSaltlick's WhileNode never runs; both are left out.
- */
-export class LightningGoatBrain extends Brain {
-  private readonly goat: FaceEntityInst;
-  private readonly scale: number;
-  constructor(inst: FaceEntityInst, worldScale = 1) {
-    super(inst);
-    this.goat = inst;
-    this.scale = worldScale;
-  }
+// Lua 25-30. Not ported (Lua 26): BrainCommon.ShouldSeekSalt, always false without a salt lick, which is not ported.
+const GetFaceTargetFn = luaFunction('GetFaceTargetFn', (inst: Inst): BrainEntity | undefined => {
+  const target = FindClosestPlayerToInst(inst, dstUnitsToWorld(START_FACE_DIST), true);
+  return target !== undefined && !target.hasTag('notarget') ? (target as unknown as BrainEntity) : undefined;
+});
 
+// Lua 32-36. Not ported (Lua 33): BrainCommon.ShouldSeekSalt.
+const KeepFaceTargetFn = luaFunction(
+  'KeepFaceTargetFn',
+  (inst: Inst, target: BrainEntity): boolean =>
+    !target.hasTag('notarget') && inst.IsNear(target as never, dstUnitsToWorld(KEEP_FACE_DIST)),
+);
+
+// Lua 38-40
+const GetWanderDistFn = luaFunction('GetWanderDistFn', (_inst: Inst): number =>
+  dstUnitsToWorld(TheWorld.state.isday.value ? WANDER_DIST_DAY : WANDER_DIST_NIGHT),
+);
+
+/** brains/lightninggoatbrain.lua. */
+export class LightningGoatBrain extends Brain<Inst> {
+  /** Lua 46-65. */
   protected override OnStart(): void {
-    const inst = this.goat,
-      scale = this.scale;
-    // GetFaceTargetFn: FindClosestPlayerToInst(inst, START_FACE_DIST, true), alive players only.
-    const GetFaceTargetFn = (): BrainEntity | undefined => {
-      const target = GetClosestInstWithTag(['player'], inst, START_FACE_DIST * scale);
-      return target && !target.hasTag('notarget') && !target.hasTag('playerghost') ? target : undefined;
-    };
-    const KeepFaceTargetFn = (_inst: unknown, target: BrainEntity) =>
-      !target.hasTag('notarget') && inst.IsNear(target, KEEP_FACE_DIST * scale);
-    this.bt = new BT(
-      inst,
-      new PriorityNode(
-        [
-          PanicTrigger(inst),
-          new SequenceNode([
-            new FaceEntity(inst, GetFaceTargetFn, KeepFaceTargetFn, 0.25),
-            new RunAway(inst, HUNTER_PARAMS, RUN_AWAY_DIST * scale, STOP_RUN_AWAY_DIST * scale),
-          ]),
-          new FaceEntity(inst, GetFaceTargetFn, KeepFaceTargetFn),
-          new Wander(
-            inst,
-            () => inst.components.knownlocations?.GetLocation('herd'),
-            () => (inst.world.isDay ? WANDER_DIST_DAY : WANDER_DIST_NIGHT) * scale,
-            undefined,
-            undefined,
-            undefined,
-            // wander.lua's default wander_dist (12), in this world's units.
-            { wander_dist: 12 * scale },
-          ),
-        ],
-        0.25,
-      ),
+    const { inst } = this;
+    const faceTarget = () => GetFaceTargetFn(inst);
+    const keepFacing = (_: unknown, target: BrainEntity) => KeepFaceTargetFn(inst, target);
+    const root = new PriorityNode(
+      [
+        PanicTrigger(inst),
+        IfNode(() => inst.components.combat.target !== undefined, 'hastarget', new AttackWall(inst)),
+        new ChaseAndAttack(inst, MAX_CHASE_TIME),
+        new SequenceNode([
+          new FaceEntity(inst, faceTarget, keepFacing, 0.25),
+          new RunAway(inst, HUNTER_PARAMS, dstUnitsToWorld(RUN_AWAY_DIST), dstUnitsToWorld(STOP_RUN_AWAY_DIST)),
+        ]),
+        new FaceEntity(inst, faceTarget, keepFacing),
+        // Not ported (Lua 60): BrainCommon.AnchorToSaltlick(self.inst); salt licks are not ported.
+        new Wander(
+          inst,
+          () => inst.components.knownlocations.GetLocation('herd'),
+          () => GetWanderDistFn(inst),
+        ),
+      ],
+      0.25,
     );
+
+    this.bt = new BT(inst, root);
   }
 
-  /** OnInitializationComplete: the goat remembers where it started. */
+  /** Lua 67-69. */
   protected override OnInitializationComplete(): void {
-    this.goat.components.knownlocations?.RememberLocation('spawnpoint', this.goat.getPosition());
+    this.inst.components.knownlocations.RememberLocation('spawnpoint', this.inst.getPosition());
   }
 }

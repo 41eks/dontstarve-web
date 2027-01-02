@@ -33,6 +33,13 @@ export const LIGHTBULB_LIGHT: PrefabLocalLight = {
 /** lightbulb.lua: its Light is on while it is in the scene; RemoveFromScene turns it off while it is held. */
 export function lightbulbPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
-    [LIGHTBULB_ID]: groundItemPrefab(LIGHTBULB_ID, world, { configure: inst => inst.light.set(LIGHTBULB_LIGHT) }),
+    [LIGHTBULB_ID]: groundItemPrefab(LIGHTBULB_ID, world, {
+      configure: inst => {
+        // Lua 27
+        inst.sprite.setAnimState(inst.AnimState.json);
+        inst.AnimState.SetBloomEffectHandle();
+        inst.light.set(LIGHTBULB_LIGHT);
+      },
+    }),
   };
 }

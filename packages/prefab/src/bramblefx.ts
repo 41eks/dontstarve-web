@@ -160,8 +160,11 @@ function MakeFX(
   const fn = (): BrambleFxInstance => {
     // Lua 73
     const inst = new BrambleFxInstance(name, new SpriteState({ name: anim, billboard: true }));
-    // Not ported (Lua 79-81): the upgraded thorns' bloom.
-    //   if planardamage then inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh") end
+    // Lua 79-81: the upgraded thorns'.
+    if (planardamage) {
+      inst.sprite.setAnimState(inst.AnimState.json);
+      inst.AnimState.SetBloomEffectHandle();
+    }
     // Lua 83-87
     inst.addTag('FX');
     inst.addTag('thorny');

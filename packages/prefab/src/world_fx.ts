@@ -40,6 +40,8 @@ interface FxDefinition {
   /** fx.lua `transform`, or AnimState:SetScale(x, y) in the entry's fn, asked for each effect. */
   readonly animScale?: () => readonly [number, number];
   readonly tint?: readonly [number, number, number];
+  /** fx.lua `bloom`: AnimState:SetBloomEffectHandle. */
+  readonly bloom?: boolean;
   /** AnimState:SetFinalOffset: drawn after what shares its foot point, or before it when negative. */
   readonly finalOffset?: number;
   /** Frames between animover and Remove, as wortox_portal_fx.lua's DoTaskInTime(2 * FRAMES). */
@@ -162,21 +164,24 @@ const FX_PREFABS = {
     bank: 'explode',
     anim: 'small',
     sound: 'dontstarve/creatures/slurtle/explode',
+    bloom: true,
   },
   explode_small_slurtlehole: {
     archive: 'explode.zip',
     bank: 'explode',
     anim: 'small',
     sound: 'dontstarve/creatures/slurtle/mound_explode',
+    bloom: true,
   },
   // staff_projectile.lua OnHitFire → fx.lua fire_fail_fx: bank/build fire_fail_fx, clip fx, fireOut sound.
   fire_fail_fx: { archive: 'fire_fail_fx.zip', bank: 'fire_fail_fx', anim: 'fx', sound: 'dontstarve/common/fireOut' },
-  // fx.lua halloween_moonpuff: bank fx_moon_tea, build moon_tea_fx, clip puff, FinalOffset3, fireAddFuel (bloom is not rendered).
+  // fx.lua halloween_moonpuff: bank fx_moon_tea, build moon_tea_fx, clip puff, FinalOffset3, fireAddFuel.
   halloween_moonpuff: {
     archive: 'moon_tea_fx.zip',
     bank: 'fx_moon_tea',
     anim: 'puff',
     sound: 'dontstarve/common/fireAddFuel',
+    bloom: true,
     finalOffset: 3,
   },
   // fx.lua splash_green: Transform:SetScale(2, 2, 2) and SetFinalOffset(1). SGspider_water's hop states spawn it.
@@ -254,11 +259,12 @@ const FX_PREFABS = {
     finalOffset: 1,
   },
   // prefabs/fireringfx.lua: the dragonfly's ground pound. The proxy and the entity PlayRingAnim draws are one here, so
-  // the proxy's DoTaskInTime(3, inst.Remove) has nothing left to remove. Not ported: SetBloomEffectHandle.
+  // the proxy's DoTaskInTime(3, inst.Remove) has nothing left to remove.
   firering_fx: {
     archive: 'dragonfly_ring_fx.zip',
     bank: 'dragonfly_ring_fx',
     anim: 'idle',
+    bloom: true,
     ground: true,
     finalOffset: 3,
   },
@@ -328,18 +334,20 @@ const FX_PREFABS = {
     anim: 'younger_bottom',
     finalOffset: -1,
   },
-  // fx.lua pocketwatch_heal_fx (nofaced, FinalOffset1; its bloom is not rendered): on whom the ageless watch heals.
+  // fx.lua pocketwatch_heal_fx (nofaced, FinalOffset1): on whom the ageless watch heals.
   pocketwatch_heal_fx: {
     archive: 'pocketwatch_casting_fx.zip',
     bank: 'pocketwatch_cast_fx',
     anim: 'pocketwatch_heal_fx',
+    bloom: true,
     finalOffset: 1,
   },
-  // fx.lua pocketwatch_ground_fx (its bloom is not rendered): under whom the second chance watch revives.
+  // fx.lua pocketwatch_ground_fx: under whom the second chance watch revives.
   pocketwatch_ground_fx: {
     archive: 'pocketwatch_casting_fx.zip',
     bank: 'pocketwatch_cast_fx',
     anim: 'pocketwatch_ground',
+    bloom: true,
     ground: true,
   },
   // fx.lua wanda_attack_*: where a shadow weapon of a grown Wanda lands.
@@ -434,7 +442,7 @@ const COLLAPSE_PREFABS = {
   collapse_big: { ...COLLAPSE, anim: 'collapse_large' },
 } as const satisfies Record<string, FxDefinition>;
 type CollapsePrefab = keyof typeof COLLAPSE_PREFABS;
-export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot';
+export type CollapseMaterial = 'wood' | 'metal' | 'stone' | 'rock' | 'straw' | 'pot' | 'none';
 
 /** collapse_small and collapse_big: `inst.material`, set by whoever spawns the fx in the same tick. */
 export class CollapseFxInstance extends PrefabInstance {
@@ -450,6 +458,9 @@ function SetMaterial(inst: CollapseFxInstance, material: CollapseMaterial | unde
 /** structure_collapse_fx.lua playfx's sounds, a tick after the spawn so that the material is known; rock has its own. */
 function playfx(inst: CollapseFxInstance): void {
   const { material } = inst;
+  if (material === 'none') {
+    return;
+  }
   PlaySound('dontstarve/common/destroy_smoke', inst.position);
   if (material !== undefined) {
     PlaySound(
@@ -496,6 +507,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     scale,
     animScale,
     tint = [1, 1, 1],
+    bloom,
     finalOffset,
     lingerFrames,
     tags,
@@ -508,7 +520,7 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
     fn,
   } = definition;
   return {
-    fn: () => {
+    fn: (_position, sprites) => {
       const anim = typeof animOf === 'string' ? animOf : animOf();
       // One with levels plays nothing until SetLevel, whose clip is then drawn even while the art loads.
       const sprite = new SpriteState({ name: anim, billboard: true, none: levels !== undefined });
@@ -523,6 +535,12 @@ function define(prefab: string, definition: FxDefinition): PrefabEntityDefinitio
       }
       if (animScale) {
         inst.sprite.setAnimScale(...animScale());
+      }
+      if (bloom || overrideSymbol) {
+        inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
+      }
+      if (bloom) {
+        inst.AnimState.SetBloomEffectHandle();
       }
       if (finalOffset !== undefined && finalOffset < 0) {
         inst.sprite.setBehindFoot(true);

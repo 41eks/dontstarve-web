@@ -587,7 +587,7 @@ export const FIRESUPPRESSOR_PLACER: BuildingPlacerSpec = {
   }),
   onground: true,
   scale: PLACER_SCALE,
-  linked: { animation: FLINGO_PLACER.animation, art: FLINGO_PLACER.art, scale: 1 / PLACER_SCALE },
+  linked: [{ animation: FLINGO_PLACER.animation, art: FLINGO_PLACER.art, scale: 1 / PLACER_SCALE }],
 };
 
 /** Lua 488-489, and the range ring its deployhelper shows. */

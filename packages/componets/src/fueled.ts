@@ -22,6 +22,11 @@ export interface FueledSave {
 export type FueledSectionFn<Inst> = LuaFn<[newsection: number, oldsection: number, inst: Inst, doer?: object]>;
 export type FueledUpdateFn<Inst> = LuaFn<[inst: Inst]>;
 export type FueledTakeFuelFn<Inst> = LuaFn<[inst: Inst, fuelvalue: number]>;
+/** Whether the inst takes the item from the doer, besides its fuel type. */
+export type FueledCanTakeFuelItemFn<Inst> = LuaFn<[inst: Inst, item: FuelItem | undefined, doer?: object], boolean>;
+/** Runs before the item is destroyed, where FueledTakeFuelFn runs after. */
+export type FueledTakeFuelItemFn<Inst> = LuaFn<[inst: Inst, item: FuelItem, fuelvalue: number, doer?: object]>;
+export type FueledMultiplierFn<Inst> = LuaFn<[inst: Inst, fuel_obj: FuelItem], number>;
 export type FueledDepletedFn<Inst> = LuaFn<[inst: Inst]>;
 
 /** tuning.lua WET_FUEL_PENALTY. */
@@ -84,6 +89,9 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   private sectionfn?: FueledSectionFn<Inst>;
   private updatefn?: FueledUpdateFn<Inst>;
   private ontakefuelfn?: FueledTakeFuelFn<Inst>;
+  private cantakefuelitemfn?: FueledCanTakeFuelItemFn<Inst>;
+  private ontakefuelitemfn?: FueledTakeFuelItemFn<Inst>;
+  private multfn?: FueledMultiplierFn<Inst>;
   private depleted?: FueledDepletedFn<Inst>;
   private firstperiod?: number;
   private firstperiodfull?: number;
@@ -165,6 +173,15 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
   SetTakeFuelFn(fn: FueledTakeFuelFn<Inst> | undefined): void {
     this.ontakefuelfn = fn;
   }
+  SetCanTakeFuelItemFn(fn: FueledCanTakeFuelItemFn<Inst> | undefined): void {
+    this.cantakefuelitemfn = fn;
+  }
+  SetTakeFuelItemFn(fn: FueledTakeFuelItemFn<Inst> | undefined): void {
+    this.ontakefuelitemfn = fn;
+  }
+  SetMultiplierFn(fn: FueledMultiplierFn<Inst> | undefined): void {
+    this.multfn = fn;
+  }
   SetFirstPeriod(firstperiod: number, firstperiodfull?: number): void {
     this.firstperiod = firstperiod;
     this.firstperiodfull = firstperiodfull;
@@ -196,15 +213,21 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
     if (this.inst.isRemoved || item.isRemoved || !this.CanAcceptFuelItem(item)) {
       return false;
     }
+    // Lua 201
+    if (this.cantakefuelitemfn !== undefined && !this.cantakefuelitemfn(this.inst, item, doer)) {
+      return false;
+    }
     // The fuel joins what is left at this moment.
     this.Settle();
     if (this.inst.isRemoved) {
       return false;
     }
     const fuel = item.components.fuel!;
-    const fuelvalue = fuel.fuelvalue * this.bonusmult * (item.GetIsWet() ? WET_FUEL_PENALTY : 1);
+    const mult = this.multfn?.(this.inst, item) ?? 1;
+    const fuelvalue = fuel.fuelvalue * this.bonusmult * mult * (item.GetIsWet() ? WET_FUEL_PENALTY : 1);
     this.DoDelta(fuelvalue, doer);
     fuel.Taken(this.inst);
+    this.ontakefuelitemfn?.(this.inst, item, fuelvalue, doer);
     item.remove();
     this.ontakefuelfn?.(this.inst, fuelvalue);
     this.inst.PushEvent?.('takefuel', { fuelvalue });
@@ -308,6 +331,14 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
 
   /** OnRemoveFromEntity. */
   dispose(): void {
+    // The callbacks read inst.components.fueled, which is gone: settling the current period must not run them.
+    this.sectionfn = undefined;
+    this.updatefn = undefined;
+    this.ontakefuelfn = undefined;
+    this.cantakefuelitemfn = undefined;
+    this.ontakefuelitemfn = undefined;
+    this.multfn = undefined;
+    this.depleted = undefined;
     this.StopConsuming();
     this.inst.removeTag(fueledTag(this.type));
     // Lua 121-123
@@ -315,10 +346,6 @@ export class Fueled<Inst extends FueledInst = FueledInst> {
       this.inst.removeTag(fueledTag(this.secondaryType));
     }
     this.inst.removeTag('fueldepleted');
-    this.sectionfn = undefined;
-    this.updatefn = undefined;
-    this.ontakefuelfn = undefined;
-    this.depleted = undefined;
     this.percent.dispose();
   }
 

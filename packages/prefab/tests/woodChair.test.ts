@@ -116,8 +116,7 @@ it('loads the imported chair with its Lua clip, tags, layers, rotation, back chi
     expect(json.behindFoot).toBe(true);
     expect(json.appearance.get('layer:back_over')).toEqual({ kind: 'layer', layer: 'back_over', hidden: true });
     // savedrotation:LoadPostPass restores the saved heading to the four-faced transform.
-    expect(json).toMatchObject({ facingMode: 4 });
-    expect(json.facingRotation).toBeCloseTo(-75, 4);
+    expect(inst.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(-75, 4) });
     expect(inst.transform.rotation).toBeCloseTo(-75, 4);
     // Constructor tags in Lua order, inspectable's, sittable's cansit, the burnable's canlight and HAMMER_workable.
     expect([...inst.listTags()].sort()).toEqual(
@@ -159,7 +158,7 @@ it('loads the imported chair with its Lua clip, tags, layers, rotation, back chi
     expect(backJson.clip).toMatchObject({ name: 'idle', loop: false });
     expect(backJson.depthOffset).toBe(true);
     expect(backJson.appearance.get('layer:parts')).toEqual({ kind: 'layer', layer: 'parts', hidden: true });
-    expect(backJson.facingRotation).toBe(json.facingRotation);
+    expect(back.transform.facing.peek()).toEqual(inst.transform.facing.peek());
 
     // SetBank("wood_chair") from anim/wood_chair.zip, SetBuild("wood_chair_chair").
     await prefabDisplay(inst.transform.model)!.artLoaded();
@@ -226,7 +225,7 @@ it('keeps the declared idle, layers and facing through a tile sleep, and loads a
     expect(charred.components.burnable).toBeUndefined();
     expect(charred.components.inspectable.GetStatus()).toBe('BURNT');
     // No saved rotation: the chair stays at 0, which savedrotation does not save.
-    expect(charred.sprite.sprite.value.facingRotation).toBe(0);
+    expect(charred.transform.facing.peek()).toEqual({ faces: 4, rotation: 0 });
     await prefabDisplay(charred.back!.transform.model)!.artLoaded();
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/dst/data/anim/dynamic/wood_chair_rose.zip'));
     const exported = registry.exportRecords()[ID].find(entry => entry.id === 'burnt_chair')!;
@@ -281,9 +280,9 @@ it(`keeps a c_spawn ${ID} through c_save and a reload, and refuses c_give`, asyn
 
     await second.registry.restoreAll({ [ID]: records });
     const restored = second.chair();
-    expect(restored.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false }, facingMode: 4 });
-    expect(restored.sprite.sprite.value.facingRotation).toBeCloseTo(90, 9);
-    expect(restored.back!.sprite.sprite.value.facingRotation).toBeCloseTo(90, 9);
+    expect(restored.sprite.sprite.value).toMatchObject({ clip: { name: 'idle', loop: false } });
+    expect(restored.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(90, 9) });
+    expect(restored.back!.transform.facing.peek()).toEqual(restored.transform.facing.peek());
     // The back stands where the chair stands: under its transform, with no position of its own.
     expect(restored.back!.transform.model.parent).toBe(restored.transform.model);
     // ApplyPostPassRotation's DoTaskInTime(0) sets the same heading again.
@@ -310,15 +309,15 @@ it('turns its four-faced placer against the camera and builds the chair at the p
       .find(instance => instance?.prefab === `${ID}_placer`)!;
     // MakePlacer(..., fixedcameraoffset 15, "four"): 15 - heading 45, drawn with four facings.
     expect(preview.rotation).toBeCloseTo(-30);
-    expect(preview.sprite.sprite.value).toMatchObject({ facingRotation: -30, facingMode: 4 });
+    expect(preview.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(-30) });
     (world.cameraHeading as ReturnType<typeof createSignal<number>>).set(90);
     placement.update(0);
-    expect(preview.sprite.sprite.value).toMatchObject({ facingRotation: -75, facingMode: 4 });
+    expect(preview.transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(-75) });
 
     player.click();
     player.place();
     expect(chair().rotation).toBeCloseTo(-75);
-    expect(chair().sprite.sprite.value).toMatchObject({ facingRotation: -75, facingMode: 4 });
+    expect(chair().transform.facing.peek()).toEqual({ faces: 4, rotation: expect.closeTo(-75) });
   } finally {
     disposePlacingPlayers();
     dispose();

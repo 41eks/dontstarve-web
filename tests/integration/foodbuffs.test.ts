@@ -11,16 +11,20 @@ import { addComponent } from '../../packages/prefab/src/components';
 import { AddDebuff, GetDebuff, HasDebuff, RemoveDebuff } from '../../packages/prefab/src/debuffs';
 import { ELEC_CHARGED_FX_ID, electricChargedFxPrefabs } from '../../packages/prefab/src/electric_charged_fx';
 import { FOOD_BUFF_PREFABS, type FoodBuffId } from '../../packages/prefab/src/foodbuffs';
+import { NIGHTSTICK_ID } from '../../packages/prefab/src/nightstick';
 import { createPlayerStats, type PlayerStatsSave } from '../../packages/prefab/src/player_common';
 import { PrefabEntityManager, PrefabInstance } from '../../packages/prefab/src/prefabInstance';
 import * as sound from '../../packages/prefab/src/sound';
 import { sparksPrefabs } from '../../packages/prefab/src/sparks';
+import { SpawnPrefab } from '../../packages/prefab/src/SpawnPrefab';
 import { TheSim } from '../../packages/prefab/src/TheSim';
 import { PostUpdate, Update } from '../../packages/prefab/src/update';
 import { SAVE_CATALOG } from '../../src/save/catalog';
 import { deserializeSave } from '../../src/save/deserialize';
 import { serializeSave } from '../../src/save/serialize';
 import { testEnts } from '../fixtures/entsFixture';
+import { inventoryItemWorld } from '../fixtures/itemWorldFixture';
+import { createPickupInventory } from '../fixtures/pickupFixture';
 import { createInventoryStore } from '../fixtures/testInventory';
 import { testPlayer } from '../fixtures/testPlayer';
 
@@ -142,6 +146,8 @@ it('electrifies attacks, with sparks at the target, and flashes the eater', () =
     { ...electricChargedFxPrefabs(), ...sparksPrefabs() },
   );
   const { inst } = eater();
+  const items = inventoryItemWorld(createPickupInventory());
+  const star = SpawnPrefab(NIGHTSTICK_ID)!;
   TheSim.BindEnts(prefabs);
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetDefaultDamage(10);
@@ -188,6 +194,12 @@ it('electrifies attacks, with sparks at the target, and flashes the eater', () =
   frames(2);
   expect(at('elec_immune_fx')).toHaveLength(1);
 
+  // The morning star makes its own sparks, so the food adds none.
+  frames(40);
+  const spawned = vi.spyOn(TheSim, 'SpawnPrefab');
+  combat.DoAttack(target as never, star as never);
+  expect(spawned.mock.calls.map(([prefab]) => prefab)).toEqual(['electrichitsparks_electricimmune']);
+
   RemoveDebuff(inst, 'buff_electricattack');
   frames(40);
   combat.DoAttack(target as never);
@@ -195,6 +207,7 @@ it('electrifies attacks, with sparks at the target, and flashes the eater', () =
   expect([inst.components.electricattacks, at('elec_immune_fx')]).toEqual([undefined, []]);
   inst.remove();
   prefabs.dispose();
+  items.dispose();
 });
 
 it('has a line for every buff but the sleep immunity', () => {

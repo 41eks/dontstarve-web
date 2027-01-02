@@ -177,6 +177,22 @@ export function IsEntityElectricImmune(inst: Pick<ElectrocuteInst, 'hasTag' | 'c
   return inst.hasTag('electricdamageimmune') || InventoryIsInsulated(inst.components.inventory);
 }
 
+/** What IsRangedWeapon reads of a weapon. */
+interface RangedCheck {
+  hasTag(tag: string): boolean;
+  readonly components?: { readonly projectile?: unknown; readonly weapon?: { CanRangedAttack?(): boolean } };
+}
+
+/** componentutil.lua 103-109. */
+export function IsRangedWeapon(ent: RangedCheck | undefined): boolean {
+  return (
+    ent !== undefined &&
+    (ent.components?.projectile !== undefined ||
+      ent.components?.weapon?.CanRangedAttack?.() === true ||
+      ent.hasTag('pseudorangedweapon'))
+  );
+}
+
 /** componentutil.lua 1022-1030. */
 export function SpawnElectricHitSparks(
   inst: PrefabInstance | undefined,

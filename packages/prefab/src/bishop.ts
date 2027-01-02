@@ -173,8 +173,7 @@ const GetSavedRnd: Lua.GetSavedRnd = luaFunction('GetSavedRnd', (inst: BishopSho
 });
 
 /**
- * Lua 68-91, up to what `frame` and `scale` decide. SetBank / SetBuild are the definition's assets. Not ported (Lua 84):
- * SetBloomEffectHandle, which no whole sprite draws here.
+ * Lua 68-91, up to what `frame` and `scale` decide. SetBank / SetBuild are the definition's assets.
  */
 function MakeShotSegFx(): BishopShotFx {
   const inst = new BishopShotFx(BISHOP_SHOT_FX_ID, new SpriteState({ name: CONFIG.shotFx.clip, billboard: true }));
@@ -182,6 +181,9 @@ function MakeShotSegFx(): BishopShotFx {
   inst.addTag('NOCLICK');
   inst.persists = false;
   inst.AnimState.PlayAnimation(CONFIG.shotFx.clip, true);
+  // Lua 84
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   inst.sprite.setLightOverride(CONFIG.shotFx.lightOverride);
   return inst;
 }
@@ -366,12 +368,15 @@ const KillFx: Lua.KillFx = luaFunction('KillFx', (inst: BishopTargetingFx): void
 /** LAYER_BACKGROUND always draws over LAYER_GROUND; SetSortOrder only orders it among background art. */
 const RETICULE_MESH_ORDER = -0.5 + (CONFIG.targetingFx.sortOrder - 3) * 0.01;
 
-/** Lua 394-438. SetBank / SetBuild are the definition's assets. Not ported (Lua 405): SetBloomEffectHandle. */
+/** Lua 394-438. SetBank / SetBuild are the definition's assets. */
 const reticulefn: Lua.reticulefn = luaFunction('reticulefn', () => {
   const { targetingFx, clips } = CONFIG;
   const inst = new BishopTargetingFx(BISHOP_TARGETING_FX_ID, new SpriteState({ name: clips.reticule_pre.name }));
 
   inst.AnimState.PlayAnimation(clips.reticule_pre.name);
+  // Lua 408
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   inst.sprite.setGround(0);
   inst.sprite.setMeshOrder(RETICULE_MESH_ORDER);
   inst.AnimState.SetMultColour(...targetingFx.multColour);

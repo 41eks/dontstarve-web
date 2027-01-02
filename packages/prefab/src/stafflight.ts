@@ -105,6 +105,9 @@ export class StaffLightInstance extends PrefabInstance {
     if (settings.idles.length === 1) {
       this.AnimState.PushAnimation(settings.idles[0], true);
     }
+    // Lua 108
+    this.sprite.setAnimState(this.AnimState.json);
+    this.AnimState.SetBloomEffectHandle();
 
     this.addTag('ignorewalkableplatforms');
     this.physicsRadiusOverride = 0.5;

@@ -1685,9 +1685,9 @@ export interface LightningRodSaveData {
 
 /** lightninggoat. */
 export interface LightninggoatSaveData {
-  /** static. prefabs/lightninggoat.lua:171. */
+  /** runtime, static. prefabs/lightninggoat.lua:171. */
   charged?: boolean;
-  /** static. prefabs/lightninggoat.lua:172. */
+  /** runtime, static. prefabs/lightninggoat.lua:172. */
   chargeleft?: number;
 }
 
@@ -3840,7 +3840,7 @@ export interface WinonaBatteryHighItemSaveData {
 
 /** winona_battery_low. */
 export interface WinonaBatteryLowSaveData {
-  /** static. prefabs/winona_battery_low.lua:601. */
+  /** runtime, static. prefabs/winona_battery_low.lua:601. */
   burnt?: boolean;
   /** static. prefabs/winona_battery_low.lua:608. */
   efficiency?: number;
@@ -3856,9 +3856,9 @@ export interface WinonaBatteryLowSaveData {
 
 /** winona_battery_low_item. */
 export interface WinonaBatteryLowItemSaveData {
-  /** static. prefabs/winona_battery_low.lua:1057. */
+  /** runtime, static. prefabs/winona_battery_low.lua:1057. */
   horror?: number;
-  /** static. prefabs/winona_battery_low.lua:1056. */
+  /** runtime, static. prefabs/winona_battery_low.lua:1056. */
   nightmare?: number;
 }
 
@@ -3886,21 +3886,21 @@ export interface WinonaRemoteSaveData {
 
 /** winona_spotlight. */
 export interface WinonaSpotlightSaveData {
-  /** static. prefabs/winona_spotlight.lua:974. */
+  /** runtime, static. prefabs/winona_spotlight.lua:974. */
   burnt?: boolean;
-  /** static. prefabs/winona_spotlight.lua:972. */
+  /** runtime, static. prefabs/winona_spotlight.lua:972. */
   destroyed?: boolean;
-  /** static. prefabs/winona_spotlight.lua:983. */
-  engineerid?: unknown;
-  /** static. prefabs/winona_spotlight.lua:981. */
+  /** runtime, static. prefabs/winona_spotlight.lua:983. */
+  engineerid?: string;
+  /** runtime, static. prefabs/winona_spotlight.lua:981. */
   heated?: boolean;
-  /** static. prefabs/winona_spotlight.lua:976. */
+  /** runtime, static. prefabs/winona_spotlight.lua:976. */
   lightdir?: number;
   /** static. prefabs/winona_spotlight.lua:995. */
   lightdist?: number;
   /** static. prefabs/winona_spotlight.lua:992. */
   power?: number;
-  /** static. prefabs/winona_spotlight.lua:982. */
+  /** runtime, static. prefabs/winona_spotlight.lua:982. */
   ranged?: boolean;
 }
 

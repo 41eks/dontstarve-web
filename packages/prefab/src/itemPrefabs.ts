@@ -98,6 +98,8 @@ import { BOMB_LUNARPLANT_CONFIG, bombLunarplantPrefab } from './bomb_lunarplant'
 import { PUMPKIN_BOMB_ID, pumpkinBombPrefab } from './pumpkin_bomb';
 import { PICKAXE_LUNARPLANT_CONFIG, pickaxeLunarplantPrefab } from './pickaxe_lunarplant';
 import { LUNARPLANT_KIT_CONFIG, lunarplantKitPrefab } from './lunarplant_kit';
+import { WINONA_BATTERY_LOW_ITEM_ID, winonaBatteryLowItemPrefab } from './winona_battery_low_item';
+import { WINONA_SPOTLIGHT_ITEM_ID, winonaSpotlightItemPrefab } from './winona_spotlight_item';
 import { OCEAN_TRAWLER_KIT_CONFIG, oceanTrawlerKitPrefab } from './ocean_trawler_kit';
 import { BANDAGE_ID, bandagePrefab } from './bandage';
 import { BANDAGE_BUTTERFLYWINGS_ID, bandageButterflywingsPrefab } from './bandage_butterflywings';
@@ -122,6 +124,7 @@ import { RUINS_RELIC_ITEM_IDS } from './ruinsrelic';
 import { phonographPrefabs } from './phonograph';
 import { poopPrefabs, POOP_ID } from './poop';
 import { rockAvocadoFruitPrefabs } from './rock_avocado_fruit';
+import { NIGHTSTICK_ID, nightstickPrefab } from './nightstick';
 import { ruinsBatPrefab, RUINS_BAT_CONFIG } from './ruins_bat';
 import { staffTornadoPrefab, STAFF_TORNADO_CONFIG } from './staff_tornado';
 import { torchPrefabs } from './torch';
@@ -150,6 +153,7 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       moonrockidol: moonrockidolPrefab(world),
       [FOSSIL_PIECE_CONFIG.prefab]: fossilPiecePrefab(world),
       [GLASSCUTTER_CONFIG.prefab]: glasscutterPrefab(world),
+      [NIGHTSTICK_ID]: nightstickPrefab(world),
       [RUINS_BAT_CONFIG.prefab]: ruinsBatPrefab(world),
       [STAFF_TORNADO_CONFIG.prefab]: staffTornadoPrefab(world),
       [MULTITOOL_AXE_PICKAXE_CONFIG.prefab]: multitoolAxePickaxePrefab(world),
@@ -160,6 +164,8 @@ export function itemPrefabs(world: ItemPrefabWorld, noArtIds: readonly string[])
       [BEEF_BELL_ID]: beefBellPrefab(world),
       [LUNARPLANT_KIT_CONFIG.prefab]: lunarplantKitPrefab(world),
       [OCEAN_TRAWLER_KIT_CONFIG.prefab]: oceanTrawlerKitPrefab(world),
+      [WINONA_BATTERY_LOW_ITEM_ID]: winonaBatteryLowItemPrefab(world),
+      [WINONA_SPOTLIGHT_ITEM_ID]: winonaSpotlightItemPrefab(world),
       [BANDAGE_ID]: bandagePrefab(world),
       [BANDAGE_BUTTERFLYWINGS_ID]: bandageButterflywingsPrefab(world),
       [HEALINGSALVE_ID]: healingsalvePrefab(world),
@@ -352,6 +358,8 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       PUMPKIN_BOMB_ID,
       LUNARPLANT_KIT_CONFIG.prefab,
       OCEAN_TRAWLER_KIT_CONFIG.prefab,
+      WINONA_SPOTLIGHT_ITEM_ID,
+      WINONA_BATTERY_LOW_ITEM_ID,
       BANDAGE_ID,
       BANDAGE_BUTTERFLYWINGS_ID,
       HEALINGSALVE_ID,
@@ -415,6 +423,7 @@ export function groundItemRegistration(inventoryItemIds: readonly string[], worl
       'telestaff',
       'orangestaff',
       'icestaff',
+      NIGHTSTICK_ID,
       'ruins_bat',
       'staff_tornado',
       'trident',

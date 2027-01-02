@@ -41,8 +41,11 @@ function fn(inst: ItemEntity): void {
   addComponent(inst, 'bait', Bait);
 }
 
-/** Lua 120-137: `local function infused_preinit`. Not ported (Lua 122, 134): its bloom and displayadjectivefn. */
+/** Lua 120-137: `local function infused_preinit`. Not ported (Lua 134): displayadjectivefn. */
 function infused_preinit(inst: ItemEntity): void {
+  // Lua 122
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
   // Lua 125-126
   inst.addTag('show_spoilage');
   inst.addTag('infusedshard');

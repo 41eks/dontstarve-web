@@ -1,3 +1,4 @@
+import { spriteDrawing, type SpriteDrawing, type SpriteDrawingInputs } from './spriteDrawing';
 import * as THREE from 'three';
 import { atlasCompressionEnabled } from './atlasFormat';
 import { spritePerf, spritePerfAsync } from './spritePerf';
@@ -120,6 +121,7 @@ interface SpriteAppearance {
 
 const boundingHash = smallHash('bounding');
 
+/** Nothing that a shared frame does not show. The bloom of the whole sprite is its visual's and its instance's. */
 function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
   return (
     state.overrides.size === 0 &&
@@ -129,7 +131,6 @@ function animStateDeclaresNothing(state: ResolvedAnimState): boolean {
     state.symbolLightOverrides.size === 0 &&
     state.symbolMultColours.size === 0 &&
     state.blooms.size === 0 &&
-    !state.bloom &&
     state.attachments.length === 0
   );
 }
@@ -334,6 +335,8 @@ export interface ArchiveSprite {
   setDepthOffset(enabled: boolean): void;
   /** Whether the shared batches drew the last frame shown. */
   readonly drawnInstanced: boolean;
+  /** How its frames are drawn now, and what keeps them out of the shared batches; undefined while nothing is drawn. */
+  readonly drawing: SpriteDrawing | undefined;
   /** Sets the one listener told whenever `drawnInstanced` changes. */
   onDrawnInstanced?(listener: ((drawn: boolean) => void) | undefined): void;
   /**
@@ -562,15 +565,36 @@ function constructArchiveSprite(
   const batched = () =>
     !!instances &&
     (options.instancedAnimations === 'all' || (loop && options.instancedAnimations!.includes(animation.name)));
-  // An added colour alone leaves a batched clip in its batch, whose instance takes it.
-  const dressed = () =>
-    skinLayers().length > 0 ||
-    animState !== undefined ||
-    composites.length > 0 ||
-    runtimeOverrides.size > 0 ||
-    runtimeHiddenLayers.size > 0 ||
-    buildOverrides.size > 0 ||
-    !(batched() ? dresser.batchable : dresser.plain);
+  const drawingInputs: SpriteDrawingInputs = {
+    get clipInBatch() {
+      return batched();
+    },
+    get skinLayers() {
+      return skinLayers().length > 0;
+    },
+    get animState() {
+      return animState !== undefined;
+    },
+    get composites() {
+      return composites.length > 0;
+    },
+    get symbolOverrides() {
+      return runtimeOverrides.size > 0;
+    },
+    get hiddenLayers() {
+      return runtimeHiddenLayers.size > 0;
+    },
+    get buildOverrides() {
+      return buildOverrides.size > 0;
+    },
+    get batchableMaterials() {
+      return dresser.batchable;
+    },
+    get plainMaterials() {
+      return dresser.plain;
+    },
+  };
+  const dressed = () => spriteDrawing(drawingInputs).by === 'own';
   let resolvedFrame: readonly ResolvedSprite[] | undefined;
   const ownAppearance = (): SpriteAppearance => ({
     animation,
@@ -661,7 +685,8 @@ function constructArchiveSprite(
       return;
     }
     resolvedFrame = undefined;
-    const ownFrame = dressed();
+    const { by } = spriteDrawing(drawingInputs);
+    const ownFrame = by === 'own';
     // Preserve genuinely empty source frames rather than inventing replacement art.
     if (ownFrame) {
       renderer.show((resolvedFrame = resolveSprites(index, false)));
@@ -684,7 +709,7 @@ function constructArchiveSprite(
     // Frames replace baked vertex geometry, not Object3D transforms. Only a facing flip
     // invalidates the transform; animation and spatial-envelope changes have their own owners.
     applyVisualScale();
-    const instanced = !ownFrame && batched();
+    const instanced = by === 'batch';
     if (drawnInstanced !== instanced) {
       drawnInstanced = instanced;
       drawnInstancedListener?.(instanced);
@@ -811,14 +836,14 @@ function constructArchiveSprite(
       }
     },
     setAnimState(state) {
+      setSpriteBloomed(visual, state.bloom === true);
+      instances?.setBloom(state.bloom === true);
       // Declarations that were all taken away leave the sprite to its shared frames again.
       const next = animStateDeclaresNothing(state) ? undefined : state;
       if (next === animState) {
         return;
       }
       animState = next;
-      // A bloomed sprite is dressed, so its visual has the mesh the bloom pass draws.
-      setSpriteBloomed(visual, next?.bloom === true);
       redraw();
     },
     loadBaseBuild() {
@@ -949,6 +974,9 @@ function constructArchiveSprite(
         renderer.setDepthOffset(enabled);
         instances?.setDepthOffset(enabled);
       }
+    },
+    get drawing() {
+      return spriteDrawing(drawingInputs);
     },
     get drawnInstanced() {
       return drawnInstanced;

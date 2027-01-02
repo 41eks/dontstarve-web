@@ -8,6 +8,10 @@ export interface WeaponUses {
 }
 
 export type WeaponOnAttackFn<Inst> = LuaFn<[inst: Inst, attacker: CombatActor, target: CombatInst]>;
+export type WeaponOverrideStimuliFn<Inst> = LuaFn<
+  [inst: Inst, attacker: CombatActor | undefined, target: CombatInst | undefined],
+  string | undefined
+>;
 export type WeaponOnProjectileLaunchedFn<Inst> = LuaFn<
   [inst: Inst, attacker: CombatActor, target: CombatInst, projectile: unknown]
 >;
@@ -19,6 +23,12 @@ export class Weapon<Inst extends object = object> {
   attackrange?: number;
   hitrange?: number;
   onattack?: WeaponOnAttackFn<Inst>;
+  /** What its hits are made of, which combat and the electrocute state read. */
+  stimuli?: 'electric';
+  electric_damage_mult?: number;
+  electric_wet_damage_mult?: number;
+  /** What a hit by this attacker on this target is made of, before `stimuli`. */
+  overridestimulifn?: WeaponOverrideStimuliFn<Inst>;
   /** weapon.lua SetProjectile: the prefab a ranged attack launches instead of hitting at once. */
   projectile?: string;
   onprojectilelaunched?: WeaponOnProjectileLaunchedFn<Inst>;
@@ -60,6 +70,16 @@ export class Weapon<Inst extends object = object> {
   }
   SetOnProjectileLaunched(fn: WeaponOnProjectileLaunchedFn<Inst> | undefined): void {
     this.onprojectilelaunched = fn;
+  }
+  /** Lua 73-78. Without multipliers combat uses TUNING's. */
+  SetElectric(damage_mult?: number, wet_damage_mult?: number): void {
+    this.stimuli = 'electric';
+    this.electric_damage_mult = damage_mult;
+    this.electric_wet_damage_mult = wet_damage_mult;
+  }
+  /** Lua 80-82. */
+  SetOverrideStimuliFn(fn: WeaponOverrideStimuliFn<Inst> | undefined): void {
+    this.overridestimulifn = fn;
   }
   CanRangedAttack(): boolean {
     return this.projectile !== undefined;

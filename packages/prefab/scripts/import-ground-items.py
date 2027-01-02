@@ -377,6 +377,13 @@ def main():
     # ocean_trawler.lua MakeDeployableKitItem: the trawler's own bank and build at its kit clip; ocean_trawler_kit.ts adds
     # its deployable.
     add('ocean_trawler_kit', 'ocean_trawler', 'ocean_trawler', 'kit', 'ocean_trawler')
+    # winona_battery_low.lua itemfn: the generator's own bank and build, folded; winona_battery_low_item.ts adds its
+    # deployable and fuel.
+    add('winona_battery_low_item', 'winona_battery_low', 'winona_battery_low', 'idle_ground', 'winona_battery_low')
+    items['winona_battery_low_item']['name'] = messages['STRINGS.NAMES.WINONA_BATTERY_LOW']
+    # winona_spotlight.lua itemfn: the spotlight's own bank and build, folded; winona_spotlight_item.ts adds its deployable.
+    add('winona_spotlight_item', 'winona_spotlight', 'winona_spotlight', 'idle_ground', 'winona_spotlight')
+    items['winona_spotlight_item']['name'] = messages['STRINGS.NAMES.WINONA_SPOTLIGHT']
     # player_common.lua: SGwilson's hop states onto and off the boat play player_boat_jump's clips.
     assets.add('anim/player_boat_jump.zip')
     # player_common.lua: commonstates.lua AddRowStates' rowing clips.
@@ -513,6 +520,9 @@ def main():
                    'anim/dynamic/tornado_crow.zip', 'anim/dynamic/tornado_crow.dyn'])
     # ruins_bat.lua: the ground bank ruins_bat is drawn with the held build swap_ruins_bat.
     add('ruins_bat', 'ruins_bat', 'swap_ruins_bat', 'idle', 'ruins_bat', animation_archive='ruins_bat.zip')
+    # nightstick.lua: overlaid with the Lua-recorded configuration at runtime.
+    add('nightstick', 'nightstick', 'nightstick', 'idle', 'nightstick')
+    assets.add('anim/swap_nightstick.zip')
     # reskin_tool.lua uses its idle ground pose and a separate held build.
     add('reskin_tool', 'reskin_tool', 'reskin_tool', 'idle', 'reskin_tool')
     assets.add('anim/swap_reskin_tool.zip')

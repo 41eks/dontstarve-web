@@ -324,6 +324,7 @@ export interface ItemComponents {
   /** lucy.lua. */
   possessedaxe?: import('../../componets/src/possessedaxe').PossessedAxe;
   /** pocketwatch_parts.lua: takes a watch apart. */
+  batteryuser?: import('../../componets/src/batteryuser').BatteryUser<ItemEntity>;
   pocketwatch_dismantler?: import('../../componets/src/pocketwatch_dismantler').PocketWatch_Dismantler<ItemEntity>;
   inventoryitemmoisture?: import('../../componets/src/ruinsrelicSignatures').InventoryItemMoisture;
 }

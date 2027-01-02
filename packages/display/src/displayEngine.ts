@@ -1,3 +1,4 @@
+import type { SpriteDrawing } from '@dontstarve-web/animation/spriteDrawing';
 import type * as THREE from 'three';
 import { createSignal, readonlySignal, type ReadonlySignal } from '@dontstarve-web/signals';
 import type { ArchiveSprite, SharedArchiveFrames } from '@dontstarve-web/animation/archiveSprite';
@@ -58,7 +59,8 @@ export interface DisplayEngine {
   getSymbolPosition?(symbol: string, x: number, y: number, target: THREE.Vector3, frames?: SymbolFrames): boolean;
   /** AnimState:SetAnimation-like change of the current clip's name, keeping whether it loops. */
   setAnimation?(name: string): void;
-  setFacing(facing: number, mirrored?: boolean): void;
+  /** The FACING bit to draw, kept across releases of the sprite. */
+  setFacing(facing: number): void;
   setColour(colour: readonly number[]): void;
   setOpacity(opacity: number): void;
   setErosion?(amount: number): void;
@@ -69,6 +71,8 @@ export interface DisplayEngine {
   setDepthOffset?(enabled: boolean): void;
   /** Archive sprites: whether the shared batches drew the last frame. */
   readonly drawnInstanced?: boolean;
+  /** Archive sprites: how the drawn sprite's frames are drawn, and what keeps them out of the shared batches. */
+  readonly drawing?: SpriteDrawing;
   /**
    * Archive sprites: the drawn sprite is a billboard the shared batches turn to the camera themselves; the rotation
    * `faceCamera` gives it then only serves picking and symbol positions.
@@ -179,6 +183,9 @@ export class ArchiveEngine implements DisplayEngine {
   }
   setDepthOffset(enabled: boolean): void {
     this.resident.setDepthOffset(enabled);
+  }
+  get drawing(): SpriteDrawing | undefined {
+    return this.resident.drawing;
   }
   get drawnInstanced(): boolean {
     return this.resident.drawnInstanced;
@@ -346,7 +353,7 @@ export class NoArtEngine implements DisplayEngine {
   playTransient(_name: string): void {}
   setFrame(_frame: number): void {}
   setSkin(_skin: SpriteSkin | undefined): void {}
-  setFacing(_facing: number, _mirrored?: boolean): void {}
+  setFacing(_facing: number): void {}
   setColour(_colour: readonly number[]): void {}
   setOpacity(_opacity: number): void {}
   setVisualHeight(_height: number): void {}

@@ -6,6 +6,141 @@ import { PrefabDependencies } from './prefabDependencies';
 
 // dontstarve.fev file_index is zero-based; these vgmstream stream IDs are one-based.
 const sounds = {
+  // winona_spotlight.lua: dontstarve.fev common/together/spot_light and catapult, and meta4.fev winona_spotlight.
+  'dontstarve/common/together/catapult/hit': {
+    bank: 'sfx',
+    streams: [595, 596, 597, 598, 599, 600],
+    loop: false,
+    volume: 0.7943282127380371,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/electricity': {
+    bank: 'sfx',
+    streams: [960, 961, 962, 963, 964, 965, 966, 967, 968, 969],
+    loop: false,
+    volume: 0.5623413324356079,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/on': {
+    bank: 'sfx',
+    streams: [989, 990, 991],
+    loop: false,
+    volume: 0.5623413324356079,
+    playMode: 'randomNoRepeat',
+  },
+  'dontstarve/common/together/spot_light/on_hum_LP': {
+    bank: 'sfx',
+    streams: [970],
+    loop: true,
+    volume: 0.0467735156416893,
+    pitchOctaves: -0.02083333395421505,
+  },
+  'dontstarve/common/together/spot_light/place': {
+    bank: 'sfx',
+    streams: [992],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'dontstarve/common/together/spot_light/destroy': {
+    bank: 'sfx',
+    streams: [959],
+    loop: false,
+    volume: 0.6569011211395264,
+  },
+  'meta4/winona_spotlight/collapse': { bank: 'meta4', streams: [352], loop: false, volume: 0.6569011211395264 },
+  'meta4/winona_spotlight/deploy': { bank: 'meta4', streams: [353], loop: false, volume: 0.7079457640647888 },
+  'meta4/winona_battery/battery_low_collapse': {
+    bank: 'meta4',
+    streams: [339],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_low_deploy': { bank: 'meta4', streams: [342], loop: false, volume: 0.5623413324356079 },
+  'meta4/winona_battery/battery_level_1_f19': {
+    bank: 'meta4',
+    streams: [343],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_2_f19': {
+    bank: 'meta4',
+    streams: [344],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_3_f19': {
+    bank: 'meta4',
+    streams: [345],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_4_f19': {
+    bank: 'meta4',
+    streams: [346],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_5_f19': {
+    bank: 'meta4',
+    streams: [347],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  'meta4/winona_battery/battery_level_6_f19': {
+    bank: 'meta4',
+    streams: [348],
+    loop: false,
+    volume: 0.5623413324356079,
+  },
+  // winona_battery_low.lua: dontstarve.fev common/together/battery. on_LP's four sounddefs (2820 to 2823)
+  // each cover a range of `intensity` and crossfade where the ranges overlap, linearly here. Its FMOD Lowpass and Highpass
+  // filters (EPRP 367 to 369) are not modelled.
+  'dontstarve/common/together/battery/place': { bank: 'sfx', streams: [478], loop: false, volume: 0.7943282127380371 },
+  'dontstarve/common/together/battery/up': { bank: 'sfx', streams: [994], loop: false, volume: 0.5339492559432983 },
+  'dontstarve/common/together/battery/down': { bank: 'sfx', streams: [993], loop: false, volume: 0.5495408773422241 },
+  'dontstarve/common/together/battery/on_LP': {
+    bank: 'sfx',
+    streams: [473],
+    loop: true,
+    volume: 0.10471285134553909,
+    layers: [
+      { bank: 'sfx', streams: [474] },
+      { bank: 'sfx', streams: [475] },
+      { bank: 'sfx', streams: [476] },
+    ],
+    intensity: [
+      [
+        [0, 1],
+        [0.1215, 1],
+        [0.3, 0],
+      ],
+      [
+        [0.1215, 0],
+        [0.3, 1],
+        [0.4454, 1],
+        [0.6243, 0],
+      ],
+      [
+        [0.4454, 0],
+        [0.6243, 1],
+        [0.7053, 1],
+        [0.8582, 0],
+      ],
+      [
+        [0.7053, 0],
+        [0.8582, 1],
+      ],
+    ],
+  },
+  // Sounddefs 170 and 171; the third layer's 178, add_nightmarefuel, sounds once as the loop starts and is left out.
+  'meta4/winona_battery/nightmarefuel_powered': {
+    bank: 'meta4',
+    streams: [21],
+    loop: true,
+    volume: 0.3981071710586548,
+    fadeOut: 1,
+    layers: [{ bank: 'meta4', streams: [540] }],
+  },
   // firesuppressor.lua and SGfiresuppressor.lua: dontstarve_DLC001.fev common.
   'dontstarve_DLC001/common/machine_fuel': {
     bank: 'lightninggoat',
@@ -2009,6 +2144,13 @@ const sounds = {
     streams: [205],
     loop: false,
     volume: 0.4466835856437683,
+  },
+  // nightstick.lua onequip -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab nightstick.
+  'dontstarve_DLC001/common/morningstar': {
+    bank: 'stuff',
+    streams: [26],
+    loop: true,
+    volume: 0.07943282276391983,
   },
   // staff_tornado.lua -> dontstarve_DLC001.fev, imported by import-stagehand-sounds.py --prefab tornado.
   'dontstarve_DLC001/common/tornado': {
@@ -4468,7 +4610,7 @@ const sounds = {
     pitchOctaves: 0.0,
   },
   // SGlightninggoat.lua / lightninggoat.lua → dontstarve_DLC001.fev creatures/lightninggoat sounddefs 25–37, lightninggoat.fsb
-  // file_index + 1. headbutt (sounddef 67, bank stuff) belongs to the unported attack timeline.
+  // file_index + 1, and headbutt, sounddef 67 of stuff.fsb, by import-stagehand-sounds.py --prefab lightninggoat.
   'dontstarve_DLC001/creatures/lightninggoat/bleet': {
     bank: 'lightninggoat',
     streams: [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -4496,6 +4638,13 @@ const sounds = {
     loop: false,
     volume: 0.3162277638912201,
     pitchOctaves: 0.0,
+  },
+  'dontstarve_DLC001/creatures/lightninggoat/headbutt': {
+    bank: 'stuff',
+    streams: [15, 16, 17, 18],
+    loop: false,
+    volume: 0.25118863582611084,
+    pitchOctaves: -0.125,
   },
   'dontstarve_DLC001/creatures/lightninggoat/hoof': {
     bank: 'lightninggoat',

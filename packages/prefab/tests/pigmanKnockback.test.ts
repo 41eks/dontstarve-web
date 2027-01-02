@@ -40,6 +40,8 @@ beforeEach(() => {
     'fetch',
     vi.fn(async (url: string) => new Response(await readFile(new URL(`../../../public${url}`, import.meta.url)))),
   );
+  // No pigman draws a pig token (PIG_TOKEN_CHANCE), which this test does not register.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   sources = bindTestWorld();
   displays = new PrefabDisplayGroup(new Scene());
   prefabs = new PrefabEntityManager(displays, '/dst/data/anim', { physics: new World() });

@@ -85,6 +85,7 @@ it.each([
   'spider_spitter',
   'spider_warrior',
   'spider_water',
+  'lightninggoat',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
   await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
 });
@@ -101,6 +102,7 @@ it.each([
   'moonhound',
   'mutatedhound',
   'icehound',
+  'lightninggoat',
 ])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
   // The fire takes all but the last of a carrat's health: whether it dies of it turns on when the burns begin.
   const isCarrat = prefab === 'carrat';

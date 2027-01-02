@@ -118,7 +118,8 @@ it('loads a saved mandrake_active with its clip, tags, components, four facings 
     const inst = context.mandrake();
     expect(inst.status.value).toBe('active');
     expect(inst.sg.stateName).toBe('idle');
-    expect(inst.sprite.sprite.value).toMatchObject({ clip: IDLE, facingMode: CONFIG.facings });
+    expect(inst.sprite.sprite.value).toMatchObject({ clip: IDLE });
+    expect(inst.transform.facing.peek()).toMatchObject({ faces: CONFIG.facings });
     expect([...inst.listTags()]).toEqual(expect.arrayContaining([...CONFIG.tags]));
     expect(Object.keys(inst.components)).toEqual(expect.arrayContaining([...CONFIG.components]));
     expect(inst.physics.json.value).toMatchObject({ mass: CONFIG.physics.mass });

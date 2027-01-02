@@ -208,7 +208,8 @@ it('restores saved statues and sculptures, their art and poses, and keeps them t
     expect(muse.listTags()).toEqual(expect.arrayContaining([...MARBLE.tags, 'MINE_workable']));
     expect(maxwell.listTags()).toEqual(expect.arrayContaining([...MAXWELL.tags, 'MINE_workable']));
     expect(fixed.listTags()).toEqual(expect.arrayContaining([...SCULPTURE.tags, 'MINE_workable']));
-    expect(fixed.sprite.sprite.value).toMatchObject({ facingMode: SCULPTURE.facings, depthOffset: true });
+    expect(fixed.transform.facing.peek()).toMatchObject({ faces: SCULPTURE.facings });
+    expect(fixed.sprite.sprite.value.depthOffset).toBe(true);
     await vi.waitFor(() => expect([muse, maxwell, fixed].every(inst => inst.sprite.loaded)).toBe(true));
     expect(archives.mock.calls.map(([definition]) => definition)).toEqual(
       expect.arrayContaining([

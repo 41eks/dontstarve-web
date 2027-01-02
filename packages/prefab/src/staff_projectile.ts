@@ -55,26 +55,35 @@ function OnHitIce(inst: StaffProjectileInstance, target: ProjectileTarget | unde
 
 /** staff_projectile.lua fire(): common("fire_spin_loop", bloom, 1) with OnHitFire. */
 function fire(): StaffProjectileInstance {
-  const inst = common(FIRE_PROJECTILE_ID, 'fire_spin_loop', 1);
+  const inst = common(FIRE_PROJECTILE_ID, 'fire_spin_loop', true, 1);
   inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitFire(inst, target));
   return inst;
 }
 
 /** staff_projectile.lua ice(): common("ice_spin_loop") with OnHitIce. */
 function ice(): StaffProjectileInstance {
-  const inst = common(ICE_PROJECTILE_ID, 'ice_spin_loop', undefined);
+  const inst = common(ICE_PROJECTILE_ID, 'ice_spin_loop', false, undefined);
   inst.components.projectile.SetOnHitFn((_inst, _attacker, target) => OnHitIce(inst, target));
   return inst;
 }
 
-/** staff_projectile.lua common(anim, bloom, lightoverride). Bloom is not rendered. */
-function common(prefab: StaffProjectileId, anim: string, lightoverride: number | undefined): StaffProjectileInstance {
+/** staff_projectile.lua common(anim, bloom, lightoverride). */
+function common(
+  prefab: StaffProjectileId,
+  anim: string,
+  bloom: boolean,
+  lightoverride: number | undefined,
+): StaffProjectileInstance {
   const inst = new StaffProjectileInstance(prefab, new SpriteState({ name: anim, billboard: true }));
   MakeInventoryPhysics(inst);
   RemovePhysicsColliders(inst);
   MoveByMotor(inst);
   // SetBank("projectile"), SetBuild("staff_projectile"), PlayAnimation(anim, true), SetLightOverride(lightoverride).
   inst.sprite.start(anim);
+  if (bloom) {
+    inst.sprite.setAnimState(inst.AnimState.json);
+    inst.AnimState.SetBloomEffectHandle();
+  }
   if (lightoverride !== undefined) {
     inst.sprite.setLightOverride(lightoverride);
   }

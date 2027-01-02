@@ -22,7 +22,7 @@ export const WORMLIGHT_LESSER_LIGHT: PrefabLocalLight = {
 /**
  * wormlight.lua item_commonfn masterfn for wormlight_lesser: the tags, the VEGGIE edible and the WORMLIGHT fuel.
  * Not ported: edible.onEaten (it spawns wormlight_light_lesser, whose spell system is unported),
- * AnimState:SetBloomEffectHandle (no render path, see lua-api-map), tradable's gold value and the empty
+ * tradable's gold value and the empty
  * vasedecoration component.
  */
 export function configureWormlightLesserEntity(entity: ItemEntity): void {
@@ -47,7 +47,12 @@ export function configureWormlightLesserEntity(entity: ItemEntity): void {
 export function wormlightLesserPrefabs(world: ItemPrefabWorld): Record<string, ItemPrefabDefinition> {
   return {
     [WORMLIGHT_LESSER_ID]: groundItemPrefab(WORMLIGHT_LESSER_ID, world, {
-      configure: inst => inst.light.set(WORMLIGHT_LESSER_LIGHT),
+      configure: inst => {
+        // Lua 71
+        inst.sprite.setAnimState(inst.AnimState.json);
+        inst.AnimState.SetBloomEffectHandle();
+        inst.light.set(WORMLIGHT_LESSER_LIGHT);
+      },
     }),
   };
 }

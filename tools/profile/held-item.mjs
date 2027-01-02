@@ -144,7 +144,8 @@ export function floatingConfig(recording, floater) {
 /** The two ripples attached to the item by Floater:OnLandedClient, with or without a bank swap. */
 export function floatingEffects(recording) {
   const effects = recording.operations
-    .filter(op => op.target === 'global' && op.name === 'SpawnPrefab')
+    // Not what its equip callbacks spawn, as the light of nightstick.lua.
+    .filter(op => op.target === 'global' && op.name === 'SpawnPrefab' && op.args[0].startsWith('float_fx_'))
     .map(op => {
       const [prefab, { entity }] = op.args;
       const calls = (target, name) => ops(recording, target, name, { entity });

@@ -2,8 +2,21 @@ import { ConstrainToWorld } from './worldBounds';
 import { definePrefabIds } from './prefabRegistration';
 import { addComponent } from './components';
 import * as THREE from 'three';
-import { SpriteState } from '@dontstarve-web/display';
-import { type ReadonlySignal, type WorldPhase, GetTime } from '@dontstarve-web/signals';
+import { SpriteState, type SpriteResources } from '@dontstarve-web/display';
+import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
+import { GetTime } from '@dontstarve-web/signals';
+import type { ItemEntity } from '../../inventory/src';
+import type { BrainWorld } from '../../behaviours/src/types';
+import { FindEntity } from '../../behaviours/src/simutil';
+import type { Burnable } from '../../componets/src/burnable';
+import { Combat, ELECTRIC_DAMAGE_MULT, ELECTRIC_WET_DAMAGE_MULT, type CombatInst } from '../../componets/src/combat';
+import { InventoryIsInsulated, IsEntityElectricImmune, IsRangedWeapon } from '../../componets/src/componentutil';
+import { ErodeAway } from '../../componets/src/erodeaway';
+import type { Freezable } from '../../componets/src/freezable';
+import type { Hauntable } from '../../componets/src/hauntable';
+import { luaFunction } from '../../componets/src/luaTrace';
+import type { Propagator } from '../../componets/src/propagator';
+import { FRAMES } from '../../stategraphs/src/stategraph';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Sleeper } from '../../componets/src/sleeper';
 import { Health } from '../../componets/src/health';
@@ -17,47 +30,34 @@ import { herdSpawn } from './herds';
 import { SaltLicker } from '../../componets/src/saltlicker';
 import { ElectricAttacks } from '../../componets/src/electricattacks';
 import { LightningGoatBrain } from '../../brains/src/lightninggoatbrain';
-import type { FaceEntityInst } from '../../behaviours/src/faceentity';
-import type { BrainWorld } from '../../behaviours/src/types';
 import { LightningGoatStateGraph } from '../../stategraphs/src/SGlightninggoat';
 import { PrefabInstance, type EntityTask, type PrefabComponents, type PrefabEntityDefinition } from './prefabInstance';
-import type { EntityPersistData } from './saveRecord';
 import { animationLengths } from './animationTimings';
-import { MakeCharacterPhysics, MakeMediumBurnableCharacter, WORLD_SCALE } from './standardcomponents';
+import {
+  MakeCharacterPhysics,
+  MakeHauntablePanic,
+  MakeMediumBurnableCharacter,
+  MakeMediumFreezableCharacter,
+  WORLD_SCALE,
+} from './standardcomponents';
+import { LIGHTNINGGOAT_CONFIG as CONFIG } from './generated/lightninggoat.schema';
+import type * as Lua from './generated/lightninggoat.schema';
+import type { SoundEmitter } from './soundEmitter';
+import { CreateBrainWorld } from './shadowcreature';
+import { TheWorld } from './TheWorld';
+import { WatchWorldState } from './watchWorldState';
 
-export const LIGHTNINGGOAT_ID = 'lightninggoat' as const;
+export const LIGHTNINGGOAT_ID = CONFIG.prefab;
 
-/** tuning.lua LIGHTNING_GOAT_* and SALTLICK_LIGHTNINGGOAT_USES; speeds and distances in this world's units. */
-export const LIGHTNING_GOAT_HEALTH = 350 * 2;
-const LIGHTNING_GOAT_WALK_SPEED = 4 * WORLD_SCALE;
-const LIGHTNING_GOAT_RUN_SPEED = 8 * WORLD_SCALE;
-const SALTLICK_LIGHTNINGGOAT_USES = 1;
-/** setcharged: inst.chargeleft = 3 days. */
-export const LIGHTNING_GOAT_CHARGES = 3;
 /** MakeCharacterPhysics(inst, 100, .5). */
-const RADIUS = 0.5 * WORLD_SCALE;
+export const LIGHTNING_GOAT_RADIUS = dstUnitsToWorld(CONFIG.physics.radius);
 
-/** inst.Light: radius .85 (DST units), falloff .5, intensity .75, colour (255, 255, 236). */
-const LIGHT = { radius: 0.85 * WORLD_SCALE, falloff: 0.5, intensity: 0.75, colour: [1, 1, 236 / 255] } as const;
+/** inst.Light, Lua 226-230. */
+const LIGHT = { ...CONFIG.light, radius: dstUnitsToWorld(CONFIG.light.radius) };
 
-SetSharedLootTable('lightninggoat', [
-  ['meat', 1],
-  ['meat', 1],
-  ['lightninggoathorn', 0.25],
-]);
-SetSharedLootTable('chargedlightninggoat', [
-  ['meat', 1],
-  ['meat', 1],
-  ['goatmilk', 1],
-  ['lightninggoathorn', 0.25],
-]);
-
-export interface LightningGoatWorld {
-  clock: ReadonlySignal<{ phase: WorldPhase }>;
-  /** Seconds from game time `now` to the world's next day boundary: WatchWorldState("cycles"). */
-  secondsUntilNextDay(now: number): number;
-  /** math.random. */
-  random?: () => number;
+// Lua 22-35
+for (const [name, table] of Object.entries(CONFIG.lootTables)) {
+  SetSharedLootTable(name, table);
 }
 
 /** lightninggoat.lua OnSave: data.charged and data.chargeleft only exist while the goat is charged. */
@@ -68,6 +68,7 @@ export interface LightningGoatSaveState {
 
 type LightningGoatComponents = PrefabComponents & {
   health: Health;
+  combat: Combat;
   sleeper: Sleeper;
   lootdropper: LootDropper;
   inspectable: Inspectable;
@@ -75,47 +76,52 @@ type LightningGoatComponents = PrefabComponents & {
   herdmember: HerdMember;
   timer: Timer;
   saltlicker: SaltLicker;
+  burnable: Burnable;
+  propagator: Propagator;
+  freezable: Freezable;
   locomotor: LocoMotor;
+  hauntable: Hauntable;
   electricattacks?: ElectricAttacks;
 };
 
-const LIGHTNING_GOAT_BANKS = ['lightning_goat_basic.zip', 'lightning_goat_actions.zip'] as const;
 const CLIP_LENGTHS: ReadonlyMap<string, number> = new Map(
-  LIGHTNING_GOAT_BANKS.flatMap(bank => [...animationLengths(bank)]).reverse(),
+  CONFIG.animationArchives.flatMap(bank => [...animationLengths(bank)]).reverse(),
 );
-export const LIGHTNING_GOAT_BUILD = 'lightning_goat_build.zip';
-export const LIGHTNING_GOAT_SHOCKED_BUILD = 'lightning_goat_shocked_build.zip';
 /**
  * lightninggoat.lua SetBank("lightning_goat") over its basic and actions archives, with the build setcharged swaps for the
- * shocked one, and AnimState:Hide("fx") until it is charged.
+ * shocked one, and AnimState:Hide("fx") until it is charged. frozen.zip holds swap_frozen, which the frozen states override.
  */
 export const LIGHTNING_GOAT_ART = {
-  animationArchive: LIGHTNING_GOAT_BANKS[0],
-  extraAnimationArchives: LIGHTNING_GOAT_BANKS.slice(1),
-  buildArchives: [LIGHTNING_GOAT_BUILD, LIGHTNING_GOAT_SHOCKED_BUILD],
-  bank: 'lightning_goat',
-  hiddenLayers: ['fx'],
+  animationArchive: CONFIG.animationArchives[0],
+  extraAnimationArchives: CONFIG.animationArchives.slice(1),
+  buildArchives: [CONFIG.build, CONFIG.chargedBuild, 'frozen.zip'],
+  bank: CONFIG.bank,
+  hiddenLayers: [...CONFIG.hiddenLayers],
 };
 
 /** lightninggoat.lua: the fields it keeps on inst, and the engine's Physics and AnimState the stategraph and locomotor drive. */
-export class LightningGoatInstance extends PrefabInstance implements FaceEntityInst {
+export class LightningGoatInstance extends PrefabInstance {
   declare readonly components: LightningGoatComponents;
   declare brain: LightningGoatBrain | undefined;
   /** inst.charged / inst.chargeleft. */
   charged = false;
   chargeleft: number | undefined;
-  /** WatchWorldState("cycles", ReduceCharges), as the task at the next day boundary. */
-  cyclestask?: EntityTask;
-  /** The brain's TheWorld: its day and its entity queries. */
+  /** TheWorld as the brain's behaviours read it. */
   world!: BrainWorld;
-  randomSource: () => number = Math.random;
+  /** SGlightninggoat.lua idle's periodic jacobshorn. */
+  jacobsladdersfxtask?: EntityTask;
+  /** Lua 285: inst.setcharged, which the item that charges a goat calls. */
+  setcharged!: (instant?: boolean) => void;
+  /** health.lua's ErodeAway, which the corpse state also starts. */
+  erosion!: ErodeAway;
   /** The engine's AnimState queue: the stategraph's animover/animqueueover come from game time, not from drawing. */
   readonly animstate: AnimPlayback;
   /** SetStateGraph("SGlightninggoat"). */
   declare sg: LightningGoatStateGraph;
+  declare SoundEmitter: SoundEmitter;
 
   constructor() {
-    super(LIGHTNINGGOAT_ID, new SpriteState({ name: 'idle_loop', billboard: true }));
+    super(LIGHTNINGGOAT_ID, new SpriteState({ name: CONFIG.clips.idle_loop.name, billboard: true }));
     this.animstate = new AnimPlayback(CLIP_LENGTHS, event => this.PushEvent(event));
     this.AnimState.BindPlayback(this.animstate);
   }
@@ -126,153 +132,267 @@ export class LightningGoatInstance extends PrefabInstance implements FaceEntityI
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
-    return this.randomSource();
+    return Math.random();
+  }
+  // conventions-allow instance-method: EntityScript:DropDeathLoot; deathloothandler is not ported.
+  DropDeathLoot(): void {
+    this.components.lootdropper.DropLoot(this.getPosition());
+  }
+  // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
+  GetDeathLootLevel(): number {
+    return 0;
   }
 }
 
-/** The day boundary task WatchWorldState("cycles", ReduceCharges) stands for, re-armed each day while charged. */
-function WatchCycles(inst: LightningGoatInstance, world: LightningGoatWorld): void {
-  inst.cyclestask?.Cancel();
-  inst.cyclestask = inst.DoTaskInTime(world.secondsUntilNextDay(GetTime()), () => {
-    inst.cyclestask = undefined;
-    ReduceCharges(inst, world);
-    if (inst.charged) {
-      WatchCycles(inst, world);
-    }
-  });
-}
+// Lua 36-39
+const RETARGET_MUST_TAGS = ['_combat'];
+const RETARGET_CANT_TAGS = ['lightninggoat', 'wall'];
+const RETARGET_WALL_MUST_TAGS = ['_combat', 'wall'];
+const RETARGET_WALL_CANT_TAGS = ['lightninggoat'];
+const TARGET_DIST = dstUnitsToWorld(CONFIG.combat.retarget.dist);
 
-/** discharge: back to the plain build (at the discharge state's frame 18), no light, no electric attacks. */
-function discharge(inst: LightningGoatInstance): void {
+/** The nearest it can fight within LIGHTNING_GOAT_TARGET_DIST, by the tags of RetargetFn and KeepTargetFn. */
+const findTarget = (inst: LightningGoatInstance, musttags: string[], canttags: string[]) =>
+  FindEntity(
+    inst,
+    TARGET_DIST,
+    guy => inst.components.combat.CanTarget(guy as unknown as CombatInst),
+    musttags,
+    canttags,
+  ) as unknown as CombatInst | undefined;
+
+// Lua 40-64
+const RetargetFn: Lua.RetargetFn = luaFunction('RetargetFn', (inst: LightningGoatInstance) => {
+  if (inst.charged) {
+    return (
+      // Look for non-wall targets first
+      findTarget(inst, RETARGET_MUST_TAGS, RETARGET_CANT_TAGS) ??
+      // If none, look for walls
+      findTarget(inst, RETARGET_WALL_MUST_TAGS, RETARGET_WALL_CANT_TAGS)
+    );
+  }
+  return undefined;
+});
+
+// Lua 66-82
+const KeepTargetFn: Lua.KeepTargetFn = luaFunction('KeepTargetFn', (inst: LightningGoatInstance, target) => {
+  if (target.hasTag('wall')) {
+    // Don't keep wall target if a non-wall target is available
+    return findTarget(inst, RETARGET_MUST_TAGS, RETARGET_CANT_TAGS) === undefined;
+  }
+  // Don't keep target if we chased too far from our herd
+  const herd = inst.components.herdmember?.GetHerd();
+  return herd === undefined || inst.IsNear(herd, dstUnitsToWorld(CONFIG.combat.chaseDist));
+});
+
+// Lua 84-98
+const discharge: Lua.discharge = luaFunction('discharge', (inst: LightningGoatInstance) => {
   inst.removeTag('charged');
   inst.removeTag('electricdamageimmune');
+
   inst.components.electricattacks?.RemoveSource(inst);
+
   inst.components.lootdropper.SetChanceLootTable('lightninggoat');
   inst.sg.goToState('discharge');
-  // AnimState:ClearBloomEffectHandle: bloom is not rendered.
+  inst.AnimState.ClearBloomEffectHandle();
   inst.charged = false;
   inst.light.set(null);
   inst.chargeleft = undefined;
-  inst.cyclestask?.Cancel();
-  inst.cyclestask = undefined;
-}
+});
 
-function ReduceCharges(inst: LightningGoatInstance, _world: LightningGoatWorld): void {
-  if (inst.chargeleft === undefined) {
-    return;
+// Lua 100-107
+const ReduceCharges: Lua.ReduceCharges = luaFunction('ReduceCharges', (inst: LightningGoatInstance) => {
+  if (inst.chargeleft !== undefined) {
+    inst.chargeleft = inst.chargeleft - 1;
+    if (inst.chargeleft <= 0) {
+      discharge(inst);
+    }
   }
-  inst.chargeleft -= 1;
-  if (inst.chargeleft <= 0) {
-    discharge(inst);
-  }
-}
+});
 
-/** setcharged: the shocked build with its fx layer, the light and three days of charge; `instant` skips the shocked state. */
-function setcharged(inst: LightningGoatInstance, world: LightningGoatWorld, instant = false): void {
-  if (inst.components.health.IsDead()) {
-    return;
-  }
-  inst.addTag('charged');
-  inst.addTag('electricdamageimmune');
-  const electricattacks = inst.components.electricattacks ?? addComponent(inst, 'electricattacks', ElectricAttacks);
-  electricattacks.AddSource(inst);
-  inst.components.lootdropper.SetChanceLootTable('chargedlightninggoat');
-  inst.sprite.setBuildArchive(LIGHTNING_GOAT_SHOCKED_BUILD);
-  inst.sprite.showLayer('fx');
-  if (!instant) {
-    inst.sg.goToState('shocked');
-  }
-  // AnimState:SetBloomEffectHandle: bloom is not rendered.
-  inst.charged = true;
-  inst.chargeleft = LIGHTNING_GOAT_CHARGES;
-  inst.light.set(LIGHT);
-  WatchCycles(inst, world);
-}
+// Lua 109-131
+const setcharged: Lua.setcharged = luaFunction('setcharged', (inst: LightningGoatInstance, instant) => {
+  if (inst.components.health !== undefined && !inst.components.health.IsDead()) {
+    inst.addTag('charged');
+    inst.addTag('electricdamageimmune');
 
-function OnElectrocute(inst: LightningGoatInstance, world: LightningGoatWorld): void {
-  setcharged(inst, world); // don't accidentally pass data as 2nd param to setcharged
-}
+    const electricattacks = inst.components.electricattacks ?? addComponent(inst, 'electricattacks', ElectricAttacks);
+    electricattacks.AddSource(inst);
 
-function OnSave(inst: LightningGoatInstance, data: EntityPersistData): void {
+    inst.components.lootdropper.SetChanceLootTable('chargedlightninggoat');
+    inst.sprite.setBuildArchive(CONFIG.chargedBuild);
+    inst.sprite.showLayer('fx');
+    if (!instant) {
+      inst.sg.goToState('shocked');
+    }
+    inst.AnimState.SetBloomEffectHandle();
+    inst.charged = true;
+    inst.chargeleft = CONFIG.chargeleft;
+    inst.light.set(LIGHT);
+    // Nothing stops watching: one charged again before it discharged, or since, loses a charge a day for each time.
+    WatchWorldState(inst, TheWorld.state.cycles, () => ReduceCharges(inst));
+  }
+});
+
+// Lua 133-135
+const IsChargedGoat: Lua.IsChargedGoat = luaFunction(
+  'IsChargedGoat',
+  (dude: PrefabInstance) => dude.hasTag('lightninggoat') && dude.hasTag('charged'),
+);
+
+// Lua 137-159
+const OnAttacked: Lua.OnAttacked = luaFunction('OnAttacked', (inst: LightningGoatInstance, data) => {
+  const attacker = data?.attacker as (PrefabInstance & CombatInst) | undefined;
+  if (attacker !== undefined) {
+    const weapon = data.weapon as ItemEntity | undefined;
+    if (inst.charged) {
+      if (
+        attacker.components.health !== undefined &&
+        !attacker.components.health.IsDead() &&
+        data.stimuli !== 'soul' &&
+        !IsRangedWeapon(weapon) &&
+        !InventoryIsInsulated(attacker.components.inventory) &&
+        !attacker.hasTag('catapult')
+      ) {
+        let damage_mult = 1;
+        if (!IsEntityElectricImmune(attacker)) {
+          damage_mult = ELECTRIC_DAMAGE_MULT + ELECTRIC_WET_DAMAGE_MULT * attacker.GetWetMultiplier();
+        }
+        attacker.components.combat!.GetAttacked(inst, damage_mult * CONFIG.combat.damage, undefined, 'electric');
+      }
+    } else if (data.stimuli === 'electric' || weapon?.components.weapon?.stimuli === 'electric') {
+      setcharged(inst, undefined);
+    }
+
+    const { range, max } = CONFIG.combat.shareTarget;
+    inst.components.combat.SetTarget(attacker);
+    inst.components.combat.ShareTarget(
+      attacker,
+      dstUnitsToWorld(range),
+      dude => IsChargedGoat(dude as unknown as PrefabInstance),
+      max,
+    );
+  }
+});
+
+// Lua 161-163
+const OnElectrocute: Lua.OnElectrocute = luaFunction('OnElectrocute', (inst: LightningGoatInstance) => {
+  setcharged(inst, undefined); // don't accidentally pass data as 2nd param to setcharged
+});
+
+// Lua 165-167
+const onspawnedforhunt: Lua.onspawnedforhunt = luaFunction('onspawnedforhunt', (inst: LightningGoatInstance) => {
+  TheWorld.PushEvent('ms_sendlightningstrike', inst.getPosition().clone());
+});
+
+// Lua 169-174
+const OnSave: Lua.OnSave = (inst, data) => {
   if (inst.charged) {
     data.lightninggoat = { charged: true, chargeleft: inst.chargeleft! };
   }
-}
+};
 
-function OnLoad(inst: LightningGoatInstance, world: LightningGoatWorld, data: EntityPersistData): void {
+// Lua 176-181
+const OnLoad: Lua.OnLoad = (inst, data) => {
   const saved = data.lightninggoat;
-  if (saved?.charged && saved.chargeleft !== undefined) {
-    setcharged(inst, world, true);
+  if (saved?.charged && saved.chargeleft) {
+    setcharged(inst, true);
     inst.chargeleft = saved.chargeleft;
   }
-}
+};
 
-function getstatus(inst: LightningGoatInstance): string | undefined {
-  return inst.charged ? 'CHARGED' : undefined;
-}
+// Lua 183-185
+const getstatus: Lua.getstatus = inst => (inst.charged ? 'CHARGED' : undefined);
 
-/** The brain's TheWorld: simutil.lua FindEntity / GetClosestInstWithTag over TheSim, and isday. */
-function CreateBrainWorld(world: LightningGoatWorld): BrainWorld {
-  return {
-    get isDay() {
-      return world.clock.value.phase === 'day';
-    },
-  };
-}
-
-/**
- * lightninggoat.lua fn(), as far as it is ported. Not ported: combat (RetargetFn, KeepTargetFn, OnAttacked and its
- * electric retaliation and ShareTarget), MakeMediumFreezableCharacter, MakeHauntablePanic,
- * spawnedforhunt and bloom. saltlicker is minimal: salt licks are not ported.
- */
-function fn(world: LightningGoatWorld): LightningGoatInstance {
-  const random = world.random ?? Math.random;
+/** Lua 187-306. saltlicker is minimal: salt licks are not ported. */
+function fn(sprites: SpriteResources): LightningGoatInstance {
   const inst = new LightningGoatInstance();
+  // Its bloom and the frozen states' swap_frozen are drawn from the AnimState.
+  inst.sprite.setAnimState(inst.AnimState.json, sprites.archives);
+  inst.world = CreateBrainWorld();
+  // Lua 190-208. MakeCharacterPhysics is the definition's physics, SetBank, SetBuild and Hide("fx") its assets.
   inst.AddSoundEmitter();
-  // Lua 193, 197
-  inst.AddDynamicShadow().SetSize(1.75, 0.75);
+  inst.AddDynamicShadow().SetSize(CONFIG.shadow.width, CONFIG.shadow.height);
   inst.SetFourFaced();
-  // AnimState:Hide("fx") is the art's hiddenLayers; setcharged shows it.
-  for (const tag of ['lightninggoat', 'animal', 'lightningrod']) {
+
+  // Lua 212-224
+  for (const tag of CONFIG.tags) {
     inst.addTag(tag);
   }
 
+  // Lua 240-241
   const health = addComponent(inst, 'health', Health);
-  health.SetMaxHealth(LIGHTNING_GOAT_HEALTH);
+  health.SetMaxHealth(CONFIG.health);
 
-  addComponent(inst, 'sleeper', Sleeper, random, WORLD_SCALE).SetResistance(4);
+  // Lua 245-253
+  const combat = addComponent(inst, 'combat', Combat);
+  combat.SetDefaultDamage(CONFIG.combat.damage);
+  combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
+  combat.hiteffectsymbol = CONFIG.combat.hitEffectSymbol;
+  combat.SetAttackPeriod(CONFIG.combat.attackPeriod);
+  combat.SetRetargetFunction(CONFIG.combat.retarget.period, () => RetargetFn(inst));
+  combat.SetKeepTargetFunction((_, target) => target !== undefined && KeepTargetFn(inst, target));
+  combat.SetHurtSound(CONFIG.combat.hurtSound);
 
+  // Lua 256-257
+  addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE).SetResistance(CONFIG.sleeper.resistance);
+
+  // Lua 261-262
   addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('lightninggoat');
 
+  // Lua 266-267
   addComponent(inst, 'inspectable', Inspectable).getstatus = () => getstatus(inst);
 
+  // Lua 271-273
   addComponent(inst, 'knownlocations', KnownLocations);
-  addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab('lightninggoatherd');
+  addComponent(inst, 'herdmember', HerdMember, herdSpawn).SetHerdPrefab(CONFIG.herdPrefab);
 
+  // Lua 277
+  inst.ListenForEvent('attacked', (_, data) => OnAttacked(inst, data));
+
+  // Lua 281-283
   addComponent(inst, 'timer', Timer);
-  addComponent(inst, 'saltlicker', SaltLicker).SetUp(SALTLICK_LIGHTNINGGOAT_USES);
+  addComponent(inst, 'saltlicker', SaltLicker).SetUp(CONFIG.saltlickUses);
 
-  // Lua 280: MakeMediumBurnableCharacter(inst, "lightning_goat_body")
-  MakeMediumBurnableCharacter(inst, 'lightning_goat_body');
+  // Lua 287-288
+  MakeMediumBurnableCharacter(inst, CONFIG.burnable.fxSymbol);
+  MakeMediumFreezableCharacter(inst, CONFIG.freezable.shatterSymbol);
 
-  inst.ListenForEvent('electrocute', () => OnElectrocute(inst, world));
-  inst.ListenForEvent('lightningstrike', () => setcharged(inst, world));
+  inst.ListenForEvent('spawnedforhunt', (_, data) => onspawnedforhunt(inst, data));
+
+  inst.ListenForEvent('electrocute', () => OnElectrocute(inst));
+  inst.ListenForEvent('lightningstrike', () => setcharged(inst, undefined));
+  inst.setcharged = instant => setcharged(inst, instant);
 
   inst.OnSave = OnSave;
-  inst.OnLoad = (inst, data) => OnLoad(inst, world, data);
+  inst.OnLoad = OnLoad;
 
   const locomotor = addComponent(inst, 'locomotor', LocoMotor, {
     arriveDistance: 0.15 * WORLD_SCALE,
   });
-  locomotor.walkspeed = LIGHTNING_GOAT_WALK_SPEED;
-  locomotor.runspeed = LIGHTNING_GOAT_RUN_SPEED;
+  locomotor.walkspeed = dstUnitsToWorld(CONFIG.locomotor.walkspeed);
+  locomotor.runspeed = dstUnitsToWorld(CONFIG.locomotor.runspeed);
 
-  inst.randomSource = random;
-  inst.SetStateGraph(inst => new LightningGoatStateGraph(inst));
-  inst.world = CreateBrainWorld(world);
-  inst.SetBrain(goat => new LightningGoatBrain(goat, WORLD_SCALE));
+  MakeHauntablePanic(inst);
+
+  // simutil.lua ErodeAway, which health.lua SetVal starts for the dead.
+  inst.erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    FRAMES,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    inst.erosion.start(2);
+  });
+
+  inst.SetStateGraph(entity => LightningGoatStateGraph(entity));
+  inst.SetBrain(entity => new LightningGoatBrain(entity));
 
   inst.onRemove(() => {
+    inst.erosion.dispose();
     inst.animstate.dispose();
     inst.light.set(null);
   });
@@ -298,21 +418,23 @@ function OnUpdate(inst: LightningGoatInstance): void {
 }
 
 /** The Prefab lightninggoat.lua returns, drawn from its shared archives over its plain and shocked builds. */
-export function lightningGoatPrefabs(
-  world: LightningGoatWorld,
-): Readonly<Record<typeof LIGHTNINGGOAT_ID, PrefabEntityDefinition<LightningGoatInstance>>> {
+export function lightningGoatPrefabs(): Readonly<
+  Record<typeof LIGHTNINGGOAT_ID, PrefabEntityDefinition<LightningGoatInstance>>
+> {
   return {
     [LIGHTNINGGOAT_ID]: {
-      fn: position => {
-        const inst = fn(world);
+      fn: (position, sprites) => {
+        const inst = fn(sprites);
         const placed = new THREE.Vector3(position.x, 0, position.z);
         ConstrainToWorld(placed, LIGHTNING_GOAT_RADIUS);
         inst.copyPosition(placed);
         return inst;
       },
       assets: LIGHTNING_GOAT_ART,
-      // MakeCharacterPhysics(inst, 100, .5)
-      physics: { make: (inst, radius) => MakeCharacterPhysics(inst, 100, radius), radius: 0.5 },
+      physics: {
+        make: (inst, radius) => MakeCharacterPhysics(inst, CONFIG.physics.mass, radius),
+        radius: CONFIG.physics.radius,
+      },
       onSpawned: inst => {
         inst.StartUpdatingComponent({ OnUpdate: () => OnUpdate(inst) });
       },
@@ -324,5 +446,3 @@ export const lightningGoatRegistration = {
   create: lightningGoatPrefabs,
   families: { lightningGoats: definePrefabIds([LIGHTNINGGOAT_ID], true) },
 };
-
-export const LIGHTNING_GOAT_RADIUS = RADIUS;

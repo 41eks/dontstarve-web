@@ -314,6 +314,8 @@ export class CreatureInventory {
     }
     item.flush();
     this.PutInSlot(index, item);
+    // inventory.lua 1154-1156
+    item.components.equippable?.ToPocket();
     this.inst.PushEvent('gotnewitem', {
       item,
       slot: { containerId: `creature:${this.inst.id}`, slotKey: String(index) },

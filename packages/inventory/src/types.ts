@@ -57,6 +57,8 @@ export interface InventoryItemSpec {
   savesWeight?: true;
   /** veggies.lua Oversized_OnSave's from_plant and harvested_on_day. */
   savesHarvest?: true;
+  /** winona_battery_low.lua Item_OnSave: how much of its fuel is nightmare fuel and horror. */
+  savesShadowFuel?: true;
   /** rechargeable.lua on the item, which saves its charge until it is full. */
   savesCharge?: true;
   /** recallmark.lua on the item, which saves the position it marked. */

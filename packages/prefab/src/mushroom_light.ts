@@ -53,6 +53,8 @@ export class MushroomLightInstance extends PrefabInstance {
 
   constructor(id: MushroomLightId) {
     super(id, new SpriteState({ name: CONFIGS[id].initialClip, held: true, billboard: true }));
+    // A lit one blooms.
+    this.sprite.setAnimState(this.AnimState.json);
     this.config = CONFIGS[id];
     // Lua 285: inst.onlywhite = onlywhite
     this.onlywhite = this.config.onlywhite;
@@ -158,7 +160,8 @@ const UpdateLightState: Lua.UpdateLightState = inst => {
     }
     // Lua 141-147, 156 and 161: Light:Enable(true) with the settings above, which also replace those of a lit lamp.
     inst.light.set({ radius: dstUnitsToWorld(radius), falloff, intensity, colour: [...colour] });
-    // Not ported (Lua 162): no whole-entity bloom is drawn. inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    // Lua 162
+    inst.AnimState.SetBloomEffectHandle();
 
     // Lua 165
     if (POPULATING) {
@@ -181,7 +184,8 @@ const UpdateLightState: Lua.UpdateLightState = inst => {
     inst.components.preserver.SetPerishRateMultiplier(config.perishRate);
     // Lua 180: inst.Light:Enable(false)
     inst.light.set(null);
-    // Not ported (Lua 181), as Lua 162: inst.AnimState:ClearBloomEffectHandle()
+    // Lua 181
+    inst.AnimState.ClearBloomEffectHandle();
     // Lua 182
     inst.AnimState.SetMultColour(...config.unlitMultColour);
     // Lua 183

@@ -107,8 +107,9 @@ function fxfn(build: SparksBuild): ElecSparksInstance {
   const playback = new AnimPlayback(animationLengths(`${build}.zip`), event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(playback);
   inst.onRemove(() => playback.dispose());
-  // Not ported (Lua 54): bloom is not rendered.
-  //   inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+  // Lua 54
+  inst.sprite.setAnimState(inst.AnimState.json);
+  inst.AnimState.SetBloomEffectHandle();
 
   // Lua 56-60
   inst.light.set(LIGHT);

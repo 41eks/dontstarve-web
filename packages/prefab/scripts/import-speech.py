@@ -27,7 +27,7 @@ ENTRY = re.compile(r'msgctxt "((?:[^"\\]|\\.)*)"\nmsgid "((?:[^"\\]|\\.)*)"\nmsg
 
 # GetActionFailString(inst, action, reason): the ported actions' failure lines and each character's fallback.
 ACTIONFAIL_ACTIONS = ('WRAPBUNDLE', 'GIVE', 'CHANGEIN', 'SHAVE', 'USEITEMON', 'ROW_FAIL', 'USEKLAUSSACKKEY', 'PICKUP',
-                     'CAST_POCKETWATCH', 'DISMANTLE_POCKETWATCH', 'TEACH')
+                     'CAST_POCKETWATCH', 'DISMANTLE_POCKETWATCH', 'TEACH', 'CHARGE_FROM')
 
 
 # worm.lua displaynamefn: STRINGS.NAMES of what the worm looks like; nightmarefissure.lua, shadowthrall_horns.lua and
