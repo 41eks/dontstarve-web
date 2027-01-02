@@ -4,6 +4,7 @@ import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat, type CombatInst } from '../../componets/src/combat';
 import type { EventData } from '../../componets/src/entityEvents';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Freezable } from '../../componets/src/freezable';
 import { Health } from '../../componets/src/health';
 import { Inspectable } from '../../componets/src/inspectable';
@@ -158,6 +159,19 @@ function fn(sprites: SpriteResources): TentacleInstance {
 
   const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(CONFIG.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
@@ -197,6 +211,8 @@ export function tentaclePrefabs(): Readonly<Record<typeof TENTACLE_ID, PrefabEnt
         buildArchives: CONFIG.buildArchives,
         bank: CONFIG.bank,
       },
+      // health.lua's erosion fades a dead one alone.
+      assetOptions: { colour: [1, 1, 1], opacity: 1 },
       physics: {
         make: (inst, radius) => inst.physics.SetCylinder(radius, CONFIG.physics.height),
         radius: CONFIG.physics.radius,

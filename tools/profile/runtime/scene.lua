@@ -382,7 +382,7 @@ return function(scene, read_source, clips)
             AddAnimState = add("AnimState", anim_state),
             AddPhysics = add("Physics", physics),
             AddSoundEmitter = add("SoundEmitter", sound_emitter),
-            AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"),
+            AddDynamicShadow = plain("DynamicShadow"), AddMiniMapEntity = plain("MiniMapEntity"), AddGroundCreepEntity = plain("GroundCreepEntity"),
             AddNetwork = function(self) env.Entity.AddNetwork(self) end, AttachNetwork = plain("Network"), AddLight = add("Light", light),
             AddLightWatcher = plain("LightWatcher", { IsInLight = function() return scene.light ~= 0 end, GetLightValue = function() return scene.light or 1 end }),
             AddFollower = plain("Follower"), AddPhysicsWaker = plain("PhysicsWaker"),
@@ -756,7 +756,7 @@ return function(scene, read_source, clips)
         for _, tag in ipairs(config.tags or {}) do inst:AddTag(tag) end
         if config.player then
             inst.isplayer = true
-            inst:AddTag("player")
+            inst:AddTag("player") inst.components.age = { GetAgeInDays = function() return 0 end } -- It has just joined.
         end
         inst:AddComponent("health"):SetMaxHealth(config.health)
         inst:AddComponent("combat"):SetDefaultDamage(config.damage)

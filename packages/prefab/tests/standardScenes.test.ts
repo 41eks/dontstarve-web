@@ -26,6 +26,9 @@ import { carrotPlantedPrefabs } from '../src/carrot_planted';
 import { flowerEvilPrefabs } from '../src/flower_evil';
 import { punchingBagPrefabs } from '../src/punchingbag';
 import { slurtleholePrefabs } from '../src/slurtlehole';
+import { beehivePrefabs } from '../src/beehive';
+import { spiderdenPrefabs } from '../src/spiderden';
+import { wasphivePrefabs } from '../src/wasphive';
 import { reedsPrefabs } from '../src/reeds';
 import { wormlightPlantPrefabs } from '../src/wormlight_plant';
 import { catcoondenPrefabs } from '../src/catcoonden';
@@ -291,6 +294,9 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
     flowerEvilPrefabs({} as never),
     punchingBagPrefabs(world),
     slurtleholePrefabs({}),
+    beehivePrefabs(),
+    wasphivePrefabs(),
+    spiderdenPrefabs({}),
     reedsPrefabs({} as never),
     wormlightPlantPrefabs({} as never),
     winonaSpotlightPrefabs(world),
@@ -580,6 +586,9 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['carrat', 'standard-fire', ['subject', 'far']],
   ['carrat', 'standard-sinking', ['subject']],
   ['slurtlehole', 'standard-sinking', ['subject']],
+  ['beehive', 'standard-sinking', ['subject']],
+  ['wasphive', 'standard-sinking', ['subject']],
+  ['spiderden', 'standard-sinking', ['subject']],
   ['carrot_planted', 'standard-fire', ['subject', 'far']],
   ['flower_evil', 'standard-fire', ['subject', 'far']],
   ['reeds', 'standard-fire', ['subject', 'far']],

@@ -74,6 +74,11 @@ it.each([
   'beeguard',
   'leif',
   'leif_sparse',
+  'beehive',
+  'wasphive',
+  'spiderden',
+  'warglet',
+  'tentacle',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
   // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5.
@@ -130,6 +135,10 @@ it.each([
       'friendlyfruitfly',
       'leif',
       'leif_sparse',
+      'beehive',
+      'wasphive',
+      'spiderden',
+      'tentacle',
       'spider_healer',
       'spider_spitter',
       'carrat',

@@ -17,6 +17,7 @@ import {
   typeImports as houndImports,
   waterClips,
 } from './hound-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const componentMethods = { ...houndMethods, leader: ['CountFollowers'] };
 const typeImports = [...houndImports, ['WargletInstance', '../warglet'], ['WargletSaveData', '../warglet']];
@@ -49,6 +50,12 @@ const howled = [{ advance: 12 }, { advance: 50 }, { animationDone: 'animover' },
 
 const profile = {
   file: 'prefabs/warglet.lua',
+  scenes: standardScenes('warglet', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/warglet.lua', 'prefabs/hound.lua', 'prefabs/meats.lua', 'prefabs/houndstooth.lua'],
+    animations: { hound: ['hound_basic.zip'], monstermeat: ['meat_monster.zip'], houndstooth: ['hounds_tooth.zip'] },
+    extraModules: ['behaviours/follow', 'behaviours/minperiod', 'behaviours/standstill', 'components/lootdropper'],
+  }),
   // wargbrain.lua and SGhound leave these requires to the brains loaded before them.
   requires: [...houndRequires, 'behaviours/minperiod'],
   typeImports,

@@ -25,13 +25,14 @@ const events = [...new Set([...EVENTS, ...CIRCLE_EVENTS])];
 /**
  * What comes at a tick that nothing in the scene sets, by up to a quarter of a second. A moon beast without a moonbase
  * dies when its brain next looks, every 0.25 s; and the recorded merm and deer run out of the circle, which feeds their fire, a
- * little before that is gone, where `hold` keeps it in.
+ * little before that is gone, where `hold` keeps it in. The burn the beehive dies of comes 2 ticks later here.
  */
 const LOOSE: Readonly<Record<string, readonly string[]>> = {
   moonpig: ['death'],
   moonhound: ['death'],
   merm: ['onburnt', 'onextinguish'],
   deer: ['onburnt', 'onextinguish'],
+  beehive: ['death'],
 };
 const SLACK = 8;
 
@@ -106,6 +107,10 @@ it.each([
   'beeguard',
   'leif',
   'leif_sparse',
+  'beehive',
+  'spiderden',
+  'warglet',
+  'tentacle',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
   if (prefab === 'lavae') {
     // The houndfire the struck one drops melts the other, which kills it unless that is the tick it thaws: where it lands is drawn.
@@ -143,6 +148,10 @@ it.each([
   'beeguard',
   'leif',
   'leif_sparse',
+  'beehive',
+  'wasphive',
+  'spiderden',
+  'warglet',
 ])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
   // The fire takes about all of a carrat's or a rabbit's health: whether it dies of it turns on when the burns begin, as does
   // when the mandrake does.

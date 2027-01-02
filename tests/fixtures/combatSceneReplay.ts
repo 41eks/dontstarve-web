@@ -5,6 +5,7 @@ import { expect, vi } from 'vitest';
 import { dstUnitsToWorld } from '@dontstarve-web/animation/units';
 import { createSignal, scheduler, type WorldPhase, type WorldSeason } from '@dontstarve-web/signals';
 import { inventorySlotAddress } from '../../packages/inventory/src';
+import { Age } from '../../packages/componets/src/age';
 import { Combat } from '../../packages/componets/src/combat';
 import { Commander } from '../../packages/componets/src/commander';
 import { Freezable } from '../../packages/componets/src/freezable';
@@ -40,6 +41,11 @@ import { fruitDragonPrefabs } from '../../packages/prefab/src/fruitdragon';
 import { glommerPrefabs } from '../../packages/prefab/src/glommer';
 import { mandrakeActivePrefabs } from '../../packages/prefab/src/mandrake_active';
 import { monkeyPrefabs } from '../../packages/prefab/src/monkey';
+import { beehivePrefabs } from '../../packages/prefab/src/beehive';
+import { wasphivePrefabs } from '../../packages/prefab/src/wasphive';
+import { spiderdenPrefabs } from '../../packages/prefab/src/spiderden';
+import { wargletPrefabs } from '../../packages/prefab/src/warglet';
+import { tentaclePrefabs } from '../../packages/prefab/src/tentacle';
 import { friendlyFruitFlyPrefabs } from '../../packages/prefab/src/friendlyfruitfly';
 import { lordFruitFlyPrefabs } from '../../packages/prefab/src/lordfruitfly';
 import { beeGuardPrefabs } from '../../packages/prefab/src/beeguard';
@@ -275,6 +281,11 @@ export async function replay(
   world.prefabs.register(mandrakeActivePrefabs());
   world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
   world.prefabs.register(slurtlePrefabs());
+  world.prefabs.register(beehivePrefabs());
+  world.prefabs.register(wasphivePrefabs());
+  world.prefabs.register(spiderdenPrefabs({}));
+  world.prefabs.register(wargletPrefabs());
+  world.prefabs.register(tentaclePrefabs());
   world.prefabs.register(friendlyFruitFlyPrefabs());
   world.prefabs.register(lordFruitFlyPrefabs());
   world.prefabs.register(beeGuardPrefabs({ physics }));
@@ -335,7 +346,13 @@ export async function replay(
       // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
       const look = lookedAt(scene, name);
       if (look !== undefined) {
-        roll.mockReturnValue(((look - 0.5) / 30 / (RETARGET_PERIODS[prefab] ?? CLOCKWORK_RETARGET_PERIOD)) % 1);
+        const seconds = (look - 0.5) / 30;
+        roll.mockReturnValue(
+          prefab === 'tentacle'
+            ? // Its period is drawn as well, 1.5 + r, and its first look is that times r.
+              Math.sqrt(0.75 ** 2 + seconds) - 0.75
+            : (seconds / (RETARGET_PERIODS[prefab] ?? CLOCKWORK_RETARGET_PERIOD)) % 1,
+        );
       }
       inst = world.prefabs.spawn(prefab, at) as Fighter;
       draw(0.5);
@@ -354,6 +371,9 @@ export async function replay(
         : trackInWorld(createEmptyEntity(name).instance);
       player.setPosition(at.x, at.y, at.z);
       tags?.forEach(tag => player.addTag(tag));
+      if (isPlayer) {
+        addComponent(player as PrefabInstance, 'age', Age);
+      }
       addComponent(player, 'health', Health, health);
       addComponent(player, 'combat', Combat).SetDefaultDamage(damage);
       inst = player as unknown as Fighter;

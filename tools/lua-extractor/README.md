@@ -1628,6 +1628,7 @@ the wearer of a spider hat, which wins it over without a gift, and it goes for t
 A creature takes no heat, and walks away from the star of `fire`: `chains: ['setOnFire']` records `standard-set-on-fire` instead, where a
 player sets it on fire, one of its kind stands in the fire's reach and another out of it. `sinkFor` (240) are the ticks of `sinking` after the leak:
 with 400, one that can drown has been washed ashore. `burnFor` (360) are the ticks of `ignite` after the circle.
+`playerAt` is where the player of `freeze` stands, for a tentacle that comes out of the ground at it. A scene's player has an `age` of 0 days.
 `attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
 runs from the closest of them, as the grass gekko's. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 

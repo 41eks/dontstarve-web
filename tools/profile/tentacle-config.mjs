@@ -12,6 +12,7 @@ import {
   written,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'TentacleInstance';
 const tuning = [
@@ -49,6 +50,25 @@ const replay = (name, seed, options, queries) =>
  */
 const profile = {
   file: 'prefabs/tentacle.lua',
+  scenes: standardScenes('tentacle', {
+    chains: ['combat', 'freeze'],
+    // Under the ground it is `invisible`, which the circle passes over: it has come out at the player by then.
+    settle: 120,
+    playerAt: [12, 0, 1.5],
+    prefabFiles: [
+      'prefabs/tentacle.lua',
+      'prefabs/meats.lua',
+      'prefabs/tentaclespike.lua',
+      'prefabs/tentaclespots.lua',
+    ],
+    animations: {
+      tentacle: ['tentacle.zip'],
+      monstermeat: ['meat_monster.zip'],
+      spike: ['tentacle_spike.zip'],
+      tentaclespots: ['tentaclespots.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   requires: ['class', 'util'],
   scenarios: [
     { name: 'client', master: false, seed: 42 },

@@ -1,5 +1,4 @@
 {
-  "beehive": ["combat", "fire", "freeze", "ignite", "sinking"],
   "beequeen": ["combat", "fire", "freeze", "ignite"],
   "canary": ["combat", "fire", "freeze", "ignite", "sinking"],
   "chester": ["combat", "fire", "ignite"],
@@ -17,13 +16,9 @@
   "shadowtentacle": ["combat", "freeze"],
   "shadowthrall_hands": ["combat"],
   "shadowthrall_horns": ["combat"],
-  "spiderden": ["combat", "fire", "freeze", "ignite", "sinking"],
-  "tentacle": ["combat", "freeze"],
   "tentacle_pillar": ["combat"],
   "terrorbeak": ["combat"],
   "wanda": ["combat", "fire", "freeze", "ignite"],
-  "warglet": ["combat", "fire", "freeze", "ignite"],
-  "wasphive": ["combat", "fire", "ignite", "sinking"],
   "wilson": ["combat", "fire", "freeze", "ignite"],
   "woodie": ["combat", "fire", "freeze", "ignite"],
   "worm": ["combat"]
