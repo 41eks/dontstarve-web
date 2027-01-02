@@ -485,7 +485,9 @@ it.each(['spider', 'worm'])('drops a %s that gets over the void on land again', 
   const { traces, ends } = await replay(scene, () => 0.5);
   const fall = states(traces.subject.slice(traces.subject.indexOf('state abyss_fall')));
   expect(fall.slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
-  expect(ends[0]).toMatchObject({ valid: true, wet: false });
+  expect(ends[0].valid).toBe(true);
+  // The worm, no item, has no wetness at all.
+  expect(ends[0].wet).toBe(prefab === 'spider' ? false : undefined);
   expect(Math.abs(ends[0].x - 100)).toBeLessThan(10);
 });
 
