@@ -6145,6 +6145,57 @@ the `startle` state therefore still plays. It has no skin.
 `houndcorpse` calls it (commonstates.lua 2664, 2791). `save_in_foreign_childspawner` is read by childspawner.lua 690 alone.
 What else no replay runs and the missing `GetDeathLootLevel` are as for the firehound.
 
+## Warg
+
+```sh
+python3 packages/prefab/scripts/import-rocks.py --prefab warg --check
+for option in "" --unexecuted --declarations --replay --check; do
+  pnpm extract:lua --prefab warg $option
+done
+for fn in MakeWarg RetargetFn KeepTargetFn OnAttacked NumHoundsToSpawn OnForceSleep_Normal OnVisibleFn_Normal \
+  WillUnhideFn_Normal OnUnhideFn_Normal PropCreationFn_Normal CarcassCreationFn_Normal OnSpawnedForHunt_Normal OnSave \
+  OnLoad GetStatus NoGooIcing OnDead SpawnHounds OnCorpseRemoved RememberFollowerCorpse ForgetFollowerCorpse; do
+  pnpm extract:lua --prefab warg --scaffold "$fn" --state-drafts
+done
+for selector in ChooseAttack TryStagger TryHowl State:idle State:hit State:spawn_shake State:death State:attack \
+  State:chomp_pre State:chomp_pre_from_loop State:chomp_pre_timeline_from_frame1 State:chomp_loop State:chomp_pst \
+  State:howl @147 @161 @166 @175 @194; do
+  pnpm extract:lua --prefab warg --scaffold "stategraphs/SGwarg.lua#$selector" --state-drafts
+done
+pnpm extract:lua --scaffold components/prophider.lua --state-drafts
+pnpm extract:lua --scaffold brains/wargbrain.lua --state-drafts
+# SimulateKoalefantDrops, a global of this file:
+pnpm extract:lua --scaffold prefabs/koalefant.lua --state-drafts
+pnpm extract:lua --prefab hound --scaffold OnStopFollowing --state-drafts
+```
+
+`prefabs/warg.lua` registers four prefabs with `MakeWarg`; this profile is the plain `warg`, with `SGwarg`, `wargbrain`,
+bank `warg` and build `warg_build`, in six facings. The branches of `claywarg`, `gingerbreadwarg` and `mutatedwarg` are not
+applicable: their callbacks in `warg.lua`, and in `SGwarg` the `statue`, `attack_icing`, `gingerbread_intro`,
+`flamethrower_*` and `stagger_*` states. All of `clipsNotInBank` belongs to them or to the lunar rift's mutation.
+
+The replays have `hounded: true` and `timeAlive: 10`, as the warglet's; the hounds `SummonSpawn` answers also have a
+`combat`, which `howl` writes to. A scene's `push` takes the event's data as its third value.
+
+| Scenario | Input | Expected result |
+| --- | --- | --- |
+| `client`, `master` (42) | Construction, `OnSave`, `death` while burning | Health 1800, damage 50, range 4, period 3; `OnDead` sets no burn time and extends the fire. |
+| `replay-idle` (60) | A player at 25 | `idle`, then it wanders; no howl without a target. |
+| `replay-summon` (61) / `replay-young` (62) | A player at 8, then 3 / alive for 0 s | `howl` with `SummonSpawn` at frame 10, `run_start`, `attack` / no howl before 5 s. |
+| `replay-attacked` (63) / `replay-hit-doattack` (64) | `attacked` / `doattack` in the hit | `hit`, `ShareTarget(10, 10)`, `attack` / the attack waits for frame 9 of the hit. |
+| `replay-howl` (65) / `replay-howl-followers` (66) / `replay-howl-busy` (67) | `dohowl` near two old players and a ghost / with two followers / during an attack | The number of hounds by the players' ages / fewer / `sg.mem.dohowl` until `idle`. |
+| `replay-chomp` (68), `-gone` (69), `-again` (70) | A corpse at 1.5, removed before the bite, bitten twice | `chomped` with amount 2, four `chomp_loop` at most / `chomp_pst` at once / `chomp_pre_from_loop`, and a howl asked for ends the chewing. |
+| `replay-whistle` (71), `-asleep` (72) | `heardwhistle` | Two howls that summon nobody / it wakes and drops its target. |
+| `replay-spawn-shake` (74), `-sleep` (75), `-freeze` (77), `-electrocute` (78), `-death` (79) | As named | `spawn_shake` ends in `howl`; the shared states. |
+| Scene `warg-howls` | A player at 8 for 260 ticks | The world's own `hounded` spawns two hounds, which follow the warg and fight for it. |
+| Scenes `warg-ambushes`, `warg-stays-hidden` | `spawnedforhunt` with action `PROP` | It hides behind `koalefantcorpse_prop` and comes out at a player within 15, whom it targets / or when it is shown. |
+| Scenes `warg-asleep`, `warg-feasts`, `warg-feasts-winter` | Actions `SLEEP` and `SUCCESS` | It and its hounds fall asleep / a `koalefantcorpse` with meat by the score. |
+| Scene `warg-pack-dies` | A hound that follows it dies | `numfollowercorpses` is 1 until the hound is gone. |
+| Scenes `warg-dies-burning`, `warg-looted` | Killed on fire / loaded with `looted` | It burns on in `death` / `SetDeathLootLevel(1)`. |
+
+`--unexecuted` counts the construction scenarios for `warg.lua`, so it still lists the callbacks that replays and scenes run.
+Not recorded: a death on load into `corpse` (457-459) and `wargcorpse`, which only the lunar rift gives a reason to keep.
+
 ## Warglet
 
 ```sh

@@ -233,6 +233,8 @@ ASSETS = {
     'corpses_defs': ['hound_basic_transformation.zip'],
     # warglet.lua: the same banks with its own build.
     'warglet': ['hound_basic.zip', 'hound_basic_water.zip', 'hound_warglet.zip'],
+    # warg.lua MakeWarg: bank warg from warg_actions.zip, and the plain warg's own build.
+    'warg': ['warg_actions.zip', 'warg_build.zip'],
     'monkey': ['kiki_basic.zip', 'kiki_nightmare_skin.zip'],
     # nitre_formation.lua: the crystal bank and build in one archive, spawned by pond_cave.
     'nitre_formation': ['pond_nitrecrystal.zip'],
@@ -270,7 +272,7 @@ def main():
     parser.add_argument("--prefab", choices=['livingtree', 'chessjunk', 'atrium_fence', 'bullkelp_plant', 'fossil_stalker',
                                                 'moon_altar', 'statue_marble', 'statuemaxwell', 'sculptures', 'gargoyles', 'beehive', 'wasphive',
                                                 'grassgekko', 'tentacle', 'lunarthrall_plant', 'lunarthrall_plant_vine_end', 'shadowtentacle', 'glommer', 'wormlight_plant', 'ocean_trawler',
-                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'corpses_defs', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
+                                                'catcoonden', 'slurtlehole', 'bee', 'punchingbag', 'moonstorm_spark', 'frog', 'spider', 'spider_warrior', 'spider_healer', 'spider_dropper', 'spider_spitter', 'spider_hider', 'spider_web_spit', 'spider_moon', 'moonspider_spike', 'mutator_water', 'spider_water', 'rook', 'bishop', 'bishop_charge', 'ruinsnightmare', 'lavae', 'friendlyfruitfly', 'lordfruitfly', 'dragonfly', 'fireringfx', 'knight', 'shadowthrall_horns', 'shadowthrall_hands', 'hound', 'corpses_defs', 'warg', 'warglet', 'rocky', 'slurtle', 'snurtle', 'worm', 'leif', 'monkey',
                                                 'nitre_formation', 'marsh_plant', 'monkeybarrel', 'flower_evil', 'bunnyman', 'pigman', 'merm', 'resurrectionstone', 'rock_petrified_tree', 'daywalker_pillar', 'support_pillar', 'weed_forgetmelots', 'nutrients_overlay', 'nightmarefissure', 'nightmarelightfx', 'klaus_sack', 'deer', 'rock_ice', 'ice_puddle', 'ice_splash', 'shadow_leech', 'carpentry_station', 'lunar_forge', 'dead_sea_bones', 'driftwood_trees', 'hambat', 'beequeen', 'beeguard', 'honey_trail'])
     args = parser.parse_args()
     target = Path(__file__).resolve().parents[3] / 'public/dst/data'

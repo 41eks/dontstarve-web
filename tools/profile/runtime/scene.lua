@@ -1037,8 +1037,8 @@ return function(scene, read_source, clips)
     end
     -- What a save keeps of it.
     function handlers.save(name) record(entities[name], "save", "GetPersistData", { value = describe((entities[name]:GetPersistData())) }) end
-    -- An event as a commander pushes one at its soldiers: { id, event }.
-    function handlers.push(args) entities[args[1]]:PushEvent(args[2]) end
+    -- An event as a commander pushes one at its soldiers: { id, event, data }, the data if it has any.
+    function handlers.push(args) entities[args[1]]:PushEvent(args[2], args[3]) end
     -- { id }: it leaves the world at once.
     function handlers.remove(name) entities[name]:Remove() end
     -- Sets a trap that lies on the ground, with what ACTIONS.BAIT puts in it, if anything: { trap, bait }.
