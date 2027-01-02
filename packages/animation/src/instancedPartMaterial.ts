@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PREMULTIPLIED_SRGB_TEXEL } from './atlasFormat';
 import { PART_TEXELS, type InstancedPartTable } from './instancedPartTable';
 import { injectOceanShading } from './oceanShading';
+import { erosionFragment } from './spriteErosion';
 import {
   SPRITE_PLACEMENT_DECLARATIONS,
   SPRITE_PLACEMENT_VERTEX,
@@ -160,10 +161,7 @@ export class InstancedPartMaterial extends THREE.MeshBasicMaterial {
       diffuseColor.a *= vSpriteOpacity;
       // AnimState:SetAddColour, added to the art in proportion to its alpha as a dressed sprite's private material does.
       diffuseColor.rgb += vSpriteAddColour * diffuseColor.a;
-      if (vSpriteErosion > 0.0) {
-        float erosionNoise = fract(sin(dot(vMapUv * 1024.0, vec2(12.9898, 78.233))) * 43758.5453);
-        if (erosionNoise < vSpriteErosion) discard;
-      }
+      ${erosionFragment('vSpriteErosion')}
     `,
       );
     injectOceanShading(shader, { kind: 'attributes' });

@@ -322,7 +322,7 @@ export interface ArchiveSprite {
   setOpacity(opacity: number): void;
   /** Per-entity tint, for sprites created with options.colour; shared atlas pixels stay unchanged. */
   setColour(colour: readonly [number, number, number]): void;
-  /** AnimState:SetErosionParams's amount on the shared-batch instance. */
+  /** AnimState:SetErosionParams's amount, whether the shared batches draw the sprite or its own mesh does. */
   setErosion(amount: number): void;
   /**
    * AnimState:SetScale(x, y): the art alone is scaled about its origin, after the facing flip; a negative scale mirrors
@@ -953,6 +953,7 @@ function constructArchiveSprite(
     },
     setErosion(amount: number) {
       if (!disposed) {
+        renderer.setErosion(amount);
         instances?.setErosion(amount);
       }
     },
