@@ -12,6 +12,7 @@ import {
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 import { byName, player } from './spider-profile.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'WormInstance';
 const wormClips = () => bankClips('anim/worm.zip', 'worm');
@@ -96,6 +97,19 @@ const feeding = { actions: ['PICKUP', 'PICK', 'HARVEST', 'EAT'], actionResults: 
  */
 const profile = {
   file: 'prefabs/worm.lua',
+  scenes: standardScenes('worm', {
+    chains: ['combat'],
+    prefabFiles: ['prefabs/worm.lua', 'prefabs/meats.lua', 'prefabs/wormlight.lua'],
+    animations: { worm: ['worm.zip'], monstermeat: ['meat_monster.zip'], worm_light: ['worm_light.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/standstill',
+      'behaviours/wander',
+      'behaviours/chaseandattack',
+      'behaviours/leash',
+      'behaviours/doaction',
+    ],
+  }),
   requires: ['class', 'componentutil', 'brain', 'behaviourtree', 'util', 'simutil', 'behaviours/doaction'],
   typeImports: [
     [instance, '../worm'],

@@ -34,6 +34,7 @@ import { lordFruitFlyPrefabs } from '../src/lordfruitfly';
 import { beeGuardPrefabs } from '../src/beeguard';
 import { rookPrefabs } from '../src/rook';
 import { slurtlePrefabs } from '../src/slurtle';
+import { wormPrefabs } from '../src/worm';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { WORLD_TILES } from '../src/turfMap';
@@ -157,6 +158,7 @@ async function replay(scene: RecordedScene, draw: () => number, cycle: 'day' | '
   world.prefabs.register(mandrakeActivePrefabs());
   world.prefabs.register(monkeyPrefabs({ FindVisualNodeAtPoint: () => ({ node: undefined, index: 0 }) }));
   world.prefabs.register(slurtlePrefabs());
+  world.prefabs.register(wormPrefabs());
   world.prefabs.register(leifPrefabs());
   world.prefabs.register(friendlyFruitFlyPrefabs());
   world.prefabs.register(lordFruitFlyPrefabs());
@@ -476,12 +478,13 @@ function chasm() {
   TheWorld.AddComponent('playerspawner', { GetAnySpawnPoint: () => [dstUnitsToWorld(100), 0, 0] });
 }
 
-it('drops a spider that gets over the void on land again', async () => {
+it.each(['spider', 'worm'])('drops a %s that gets over the void on land again', async prefab => {
   chasm();
   const steps = [{ advance: 5 }, { fall: 'subject' }, { advance: 300 }];
-  const scene = { name: '', entities: [{ id: 'subject', prefab: 'spider' }], steps, operations: [], states: [] };
+  const scene = { name: '', entities: [{ id: 'subject', prefab }], steps, operations: [], states: [] };
   const { traces, ends } = await replay(scene, () => 0.5);
-  expect(states(traces.subject).slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
+  const fall = states(traces.subject.slice(traces.subject.indexOf('state abyss_fall')));
+  expect(fall.slice(0, 3)).toEqual(['state abyss_fall', 'state abyss_drop', 'state idle']);
   expect(ends[0]).toMatchObject({ valid: true, wet: false });
   expect(Math.abs(ends[0].x - 100)).toBeLessThan(10);
 });

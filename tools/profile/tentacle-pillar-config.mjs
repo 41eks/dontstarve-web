@@ -9,6 +9,7 @@ import {
   tags as prefabTags,
 } from './config-helpers.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'TentaclePillarInstance';
 
@@ -19,6 +20,30 @@ const instance = 'TentaclePillarInstance';
  */
 const profile = {
   file: 'prefabs/tentacle_pillar.lua',
+  scenes: standardScenes('tentacle_pillar', {
+    // Whose camera it shakes.
+    attackerUserid: 'KU_attacker',
+    chains: ['combat'],
+    prefabFiles: [
+      'prefabs/tentacle_arm.lua',
+      'prefabs/tentacle_pillar.lua',
+      'prefabs/tentacle_pillar_hole.lua',
+      'prefabs/globalmapicon.lua',
+      'prefabs/tentaclespike.lua',
+      'prefabs/tentaclespots.lua',
+      'prefabs/turfs.lua',
+      'prefabs/inv_rocks.lua',
+    ],
+    animations: {
+      tentacle_arm: ['tentacle_arm.zip'],
+      tentaclepillar: ['tentacle_pillar.zip'],
+      spike: ['tentacle_spike.zip'],
+      tentaclespots: ['tentaclespots.zip'],
+      turf: ['turf.zip'],
+      rocks: ['rocks.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   stubs: {
     // LayoutForDefinition("TentaclePillarToAtrium") at the file's top level; only tentacle_pillar's fn is recorded.
     'map/object_layout':

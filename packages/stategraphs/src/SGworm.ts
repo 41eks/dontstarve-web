@@ -23,7 +23,6 @@ import {
 
 /**
  * stategraphs/SGworm.lua, the graph of prefabs/worm.lua. Not ported:
- * - CommonHandlers.OnFallInVoid and AddVoidFallStates (Lua 64, 551): no drownable.
  * - CommonHandlers.OnSleep (Lua 68): the worm has no sleeper, and the graph has no "sleep" state.
  * - the first "locomote" handler (Lua 51-62): CommonHandlers.OnLocomote, the next of the same name, replaces it in
  *   StateGraph.events, so nothing sets statemem.walking when a worm starts or stops walking.
@@ -49,7 +48,9 @@ export type WormStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'abyss_fall'
+  | 'abyss_drop';
 type Name = WormStateName;
 type Inst = WormInstance;
 export type WormGraph = StateGraphInstance<Inst, Name>;
@@ -391,12 +392,14 @@ const states: StateDefinition<Inst, Name>[] = [
 // Lua 549-550
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+CommonStates.AddVoidFallStates(states, { voiddrop: clips.hit.name });
 
 export function WormStateGraph(inst: Inst): WormGraph {
   const sg = new StateGraphInstance<Inst, Name>(inst, states, actionhandlers);
   // Lua 53-76
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, DefaultStateGraphSpec>(false, true),
+    CommonHandlers.OnFallInVoid<Inst, Name>(),
     CommonHandlers.OnFreeze<Inst, Name>(),
     CommonHandlers.OnElectrocute<Inst, Name>(),
     CommonHandlers.OnDeath<Inst, Name>(),

@@ -4,6 +4,7 @@ import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import { Combat } from '../../componets/src/combat';
 import type { Freezable } from '../../componets/src/freezable';
+import { ErodeAway } from '../../componets/src/erodeaway';
 import { Health } from '../../componets/src/health';
 import { LootDropper } from '../../componets/src/lootdropper';
 import { SanityAura } from '../../componets/src/sanityaura';
@@ -92,6 +93,19 @@ function fn(sprites: SpriteResources): ShadowtentacleInstance {
 
   const health = addComponent(inst, 'health', Health, undefined);
   health.SetMaxHealth(CONFIG.health);
+  // health.lua SetVal: what leaves no corpse erodes away 2 s after its death.
+  const erosion = new ErodeAway(
+    amount => inst.sprite.setErosion(amount),
+    () => inst.remove(),
+    1 / 30,
+    inst,
+  );
+  health.SetDeathFade(() => {
+    inst.persists = false;
+    inst.addTag('NOCLICK');
+    erosion.start(2);
+  });
+  inst.onRemove(() => erosion.dispose());
 
   const combat = addComponent(inst, 'combat', Combat);
   combat.SetRange(dstUnitsToWorld(CONFIG.combat.range));
@@ -141,7 +155,7 @@ export function shadowtentaclePrefabs(): Record<
     [SHADOWTENTACLE_ID]: {
       fn: (_position, sprites) => fn(sprites),
       assets: SHADOWTENTACLE_ART,
-      // SetMultColour's half alpha.
+      // SetMultColour's half alpha, and health.lua's erosion of a dead one.
       assetOptions: { colour: [1, 1, 1], opacity: 1 },
       physics: {
         make: (inst, radius) => inst.physics.SetCylinder(radius, CONFIG.physics.height),

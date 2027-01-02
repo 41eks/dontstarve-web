@@ -424,12 +424,14 @@ const BUILDERS = {
   /**
    * The ice circle of Klaus's blue deer, which chills each up to its own resistance. `subject` and `struck` are put into it
    * once it freezes: the one thaws after it, a blow of `attacker` breaks the other's ice. `far` stands outside.
-   * `playerAt` is where the player stands, for what must come out at it before the circle finds it.
+   * `playerAt` is where the player stands, for what must come out at it before the circle finds it, and
+   * `prepare` the steps before the circle freezes.
    */
   freeze: ({
     prefab,
     contents: _contents,
     settle,
+    prepare = [],
     playerAt = [-12, 0, 0],
     prefabFiles = [],
     animations,
@@ -457,6 +459,7 @@ const BUILDERS = {
       steps: [
         // It grows by 2% of what is left to its 3 each tick.
         { advance: Math.max(settle, 60) },
+        ...prepare,
         { call: ['circle', 'TriggerFX'] },
         { moveTo: ['subject', 0, 0, 0] },
         { moveTo: ['struck', 0, 0, 1.5] },

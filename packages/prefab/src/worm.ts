@@ -9,6 +9,7 @@ import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat, type CombatInst } from '../../componets/src/combat';
+import { Drownable } from '../../componets/src/drownable';
 import { Eater } from '../../componets/src/eater';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -76,6 +77,7 @@ export class WormInstance extends PrefabInstance {
     /** Only yots_worm's. */
     burnable?: Burnable;
     combat: Combat;
+    drownable: Drownable;
     eater: Eater;
     hauntable: Hauntable;
     health: Health;
@@ -426,6 +428,9 @@ function fn(position: ReadonlyVector3, sprites: SpriteResources): WormInstance {
   // Not ported (Lua 338): drownable.
 
   // Lua 340-341
+  // Lua 336
+  addComponent(inst, 'drownable', Drownable);
+
   const eater = addComponent(inst, 'eater', Eater);
   eater.SetDiet(CONFIG.diet[0].map(group => group.name));
 

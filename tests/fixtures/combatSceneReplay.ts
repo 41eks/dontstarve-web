@@ -48,7 +48,11 @@ import { wargletPrefabs } from '../../packages/prefab/src/warglet';
 import { tentaclePrefabs } from '../../packages/prefab/src/tentacle';
 import { friendlyFruitFlyPrefabs } from '../../packages/prefab/src/friendlyfruitfly';
 import { lordFruitFlyPrefabs } from '../../packages/prefab/src/lordfruitfly';
-import { beeGuardPrefabs } from '../../packages/prefab/src/beeguard';
+import { beeQueenPrefabs } from '../../packages/prefab/src/beequeen';
+import { wormPrefabs } from '../../packages/prefab/src/worm';
+import { tentaclePillarPrefabs } from '../../packages/prefab/src/tentacle_pillar';
+import { shadowtentaclePrefabs } from '../../packages/prefab/src/shadowtentacle';
+import { dragonflyPrefabs } from '../../packages/prefab/src/dragonfly';
 import { lavaePrefabs } from '../../packages/prefab/src/lavae';
 import { leifPrefabs } from '../../packages/prefab/src/leif';
 import { slurtlePrefabs } from '../../packages/prefab/src/slurtle';
@@ -186,12 +190,18 @@ export interface ReplayOptions {
 /** combat:SetRetargetFunction(period, ...) of those that find the attacker before its blow: 3 for the clockworks. */
 const RETARGET_PERIODS: Record<string, number> = { spider_water: 2, beefalo: 1, lightninggoat: 1 };
 const CLOCKWORK_RETARGET_PERIOD = 3;
-/** The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick. */
-function lookedAt({ operations }: RecordedScene, entity: string): number | undefined {
+/** These look for the players by themselves, and tell their own kind of none. */
+const LONE_LOOKERS = ['dragonfly', 'beequeen'];
+/**
+ * The tick at which `entity` found a target by itself, before anything was done to `subject`, be it on the same tick;
+ * of the lone lookers, whenever it was.
+ */
+function lookedAt({ operations }: RecordedScene, entity: string, prefab: string): number | undefined {
+  const isAlone = LONE_LOOKERS.includes(prefab);
   const events = operations.filter(({ kind, name }) => kind === 'event' && EVENTS.includes(name));
   const struck = events.findIndex(op => op.entity === 'subject' && (op.name === 'attacked' || op.name === 'onignite'));
   const first = events.findIndex(op => op.entity === entity);
-  return first >= 0 && (struck < 0 || first < struck) && events[first].name === 'newcombattarget'
+  return first >= 0 && (struck < 0 || first < struck || isAlone) && events[first].name === 'newcombattarget'
     ? events[first].tick
     : undefined;
 }
@@ -288,7 +298,11 @@ export async function replay(
   world.prefabs.register(tentaclePrefabs());
   world.prefabs.register(friendlyFruitFlyPrefabs());
   world.prefabs.register(lordFruitFlyPrefabs());
-  world.prefabs.register(beeGuardPrefabs({ physics }));
+  world.prefabs.register(beeQueenPrefabs({ physics }));
+  world.prefabs.register(wormPrefabs());
+  world.prefabs.register(tentaclePillarPrefabs());
+  world.prefabs.register(shadowtentaclePrefabs());
+  world.prefabs.register(dragonflyPrefabs({ physics, isSurroundedByWater: () => false }));
   world.prefabs.register(lavaePrefabs());
   world.prefabs.register(leifPrefabs());
   world.prefabs.register(slurtleholePrefabs({}));
@@ -344,11 +358,11 @@ export async function replay(
       inst = gift as unknown as Fighter;
     } else if (prefab) {
       // Where its first look for a target falls in combat's period is drawn; the recorded one's is kept.
-      const look = lookedAt(scene, name);
+      const look = lookedAt(scene, name, prefab);
       if (look !== undefined) {
         const seconds = (look - 0.5) / 30;
         roll.mockReturnValue(
-          prefab === 'tentacle'
+          ['tentacle', 'worm'].includes(prefab)
             ? // Its period is drawn as well, 1.5 + r, and its first look is that times r.
               Math.sqrt(0.75 ** 2 + seconds) - 0.75
             : (seconds / (RETARGET_PERIODS[prefab] ?? CLOCKWORK_RETARGET_PERIOD)) % 1,

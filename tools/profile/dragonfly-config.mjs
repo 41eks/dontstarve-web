@@ -13,6 +13,7 @@ import {
 import { assertChecks, reader } from './hound-profile.mjs';
 import { entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const instance = 'DragonflyInstance';
 
@@ -160,6 +161,39 @@ const enrage = [{ advance: 1 }, transform('fire'), { advance: 43 }, done(), { ad
 
 const profile = {
   file: 'prefabs/dragonfly.lua',
+  scenes: standardScenes('dragonfly', {
+    // Whose camera it shakes.
+    attackerUserid: 'KU_attacker',
+    chains: ['combat', 'freeze'],
+    prefabFiles: [
+      'prefabs/dragonfly.lua',
+      'prefabs/dragon_scales.lua',
+      'prefabs/blueprint.lua',
+      'prefabs/sketch.lua',
+      'prefabs/lavae_egg.lua',
+      'prefabs/meats.lua',
+      'prefabs/goldnugget.lua',
+      'prefabs/gem.lua',
+    ],
+    animations: {
+      blueprint_rare: ['blueprint_rare.zip'],
+      blueprint: ['blueprint.zip'],
+      blueprint_sketch: ['blueprint_sketch.zip'],
+      dragon_scales: ['dragon_scales.zip'],
+      lavae_egg: ['lavae_egg.zip'],
+      meat: ['meat.zip'],
+      goldnugget: ['gold_nugget.zip'],
+      gems: ['gems.zip'],
+      dragonfly: ['dragonfly_basic.zip', 'dragonfly_actions.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/leash',
+      'behaviours/wander',
+      'behaviours/doaction',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'simutil'],
   replayAnimationSeconds: seconds,
   scenarios: [

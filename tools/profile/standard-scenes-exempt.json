@@ -1,10 +1,8 @@
 {
-  "beequeen": ["combat", "fire", "freeze", "ignite"],
   "canary": ["combat", "fire", "freeze", "ignite", "sinking"],
   "chester": ["combat", "fire", "ignite"],
   "crawlinghorror": ["combat"],
   "crawlingnightmare": ["combat"],
-  "dragonfly": ["combat", "freeze"],
   "frog": ["combat", "freeze"],
   "hutch": ["combat", "fire", "ignite"],
   "lightcrab": ["combat", "fire", "freeze", "ignite", "sinking"],
@@ -13,13 +11,10 @@
   "lunarthrall_plant_vine_end": ["combat", "fire", "freeze", "ignite"],
   "ruinsnightmare": ["combat"],
   "shadow_leech": ["combat"],
-  "shadowtentacle": ["combat", "freeze"],
   "shadowthrall_hands": ["combat"],
   "shadowthrall_horns": ["combat"],
-  "tentacle_pillar": ["combat"],
   "terrorbeak": ["combat"],
   "wanda": ["combat", "fire", "freeze", "ignite"],
   "wilson": ["combat", "fire", "freeze", "ignite"],
-  "woodie": ["combat", "fire", "freeze", "ignite"],
-  "worm": ["combat"]
+  "woodie": ["combat", "fire", "freeze", "ignite"]
 }

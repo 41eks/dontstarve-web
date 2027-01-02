@@ -1622,7 +1622,7 @@ and `settle` the ticks its init tasks take; the hired chains need `gift`, the it
 player it follows only with a tag (Webber's, for `spider`), `nearAt`, for a gift that wins over those around too, and `fight`,
 the ticks each of the two fights lasts. `seed` (42) is another draw for what strikes by chance, as the moon spider's spikes do.
 `prepare` are steps before the bomb of `blast`, for what cannot be worked from the start: the glass of a hot spring, the nitre of a cave pond, the
-dreadstone of a fissure. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
+dreadstone of a fissure. `freeze` takes them before the circle freezes: the shadow tentacle is `invisible` until it has a target. `fire` takes them as well: the fruit of the fruit fly burns once its fly is dead. The step `load` (`[id, data]`) restores a state as a save does. `at` moves that scene along x, away from the world
 entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` with `hat` adds `standard-hired-by-hat`: the same fights for
 the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it.
 A creature takes no heat, and walks away from the star of `fire`: `chains: ['setOnFire']` records `standard-set-on-fire` instead, where a
@@ -1630,7 +1630,7 @@ player sets it on fire, one of its kind stands in the fire's reach and another o
 with 400, one that can drown has been washed ashore. `burnFor` (360) are the ticks of `ignite` after the circle.
 `playerAt` is where the player of `freeze` stands, for a tentacle that comes out of the ground at it. A scene's player has an `age` of 0 days.
 `attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
-runs from the closest of them, as the grass gekko's. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+runs from the closest of them, as the grass gekko's, or a creature that looks for its targets there, as the bee queen. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
@@ -5115,8 +5115,8 @@ Not run (`--unexecuted`): in `worm.lua`, which lists construction only, the `yot
 `LayInWait` (nothing calls it), the meal of a held item (47-49), a full inventory (52-53) and HARVEST (85-89). In
 `SGworm.lua`, `idle_exit` (nothing enters it), the `loop_sound` branches and `ExtinguishFire`'s fire (`yots_worm` only),
 `TryElectrocuteOnAttacked` answering true (11-12), and a lure broken off as it emerges (486-487). In `commonstates.lua`,
-`frozen` and `thaw` (the worm has no `freezable`), sleep (no `sleeper`) and the void falls (2274-2435: `drownable` answers
-no `GetFallingReason`).
+`frozen` and `thaw` (the worm has no `freezable`), sleep (no `sleeper`) and the void falls (2274-2435), which
+`spiderScenes.test.ts` covers.
 
 ## Resurrectionstatue
 
