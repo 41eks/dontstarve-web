@@ -3,7 +3,7 @@ import { luaFunction } from '../../componets/src/luaTrace';
 import { sgTryClearBefriendable, sgTrySetBefriendable } from '../../prefab/src/clockwork_common';
 import { KNIGHT_CONFIG as CONFIG } from '../../prefab/src/generated/knight.schema';
 import type { KnightInstance as Inst } from '../../prefab/src/knight';
-import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';
+import { CommonHandlers, CommonStates, type CommonStatesInst, type FallMem } from './commonstates';
 import { FRAMES, State, StateGraphInstance, TimeEvent, EventHandler, type StateDefinition } from './stategraph';
 
 /**
@@ -11,8 +11,7 @@ import { FRAMES, State, StateGraphInstance, TimeEvent, EventHandler, type StateD
  * DoJoustAoe, Lua 29-35 and 49-142, and the joust_pre, joust_loop, joust_pst and joust_collide states, Lua 328-628),
  * which only knight_yoth's canjoust starts; the despawn and spawned handlers and states (Lua 36-46 and 815-853), which
  * only shadow chess and pigelitefighter brains and yoth_knightmanager push; ruinsrespawn (Lua 216-238), which only
- * knight_nightmare's ruinsrespawner enters; CommonHandlers.OnHop with AddHopStates (no common hop states), and OnSink /
- * OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable).
+ * knight_nightmare's ruinsrespawner enters; CommonHandlers.OnHop with AddHopStates (no common hop states).
  */
 export type KnightStateName =
   | 'idle'
@@ -57,7 +56,7 @@ interface KnightSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem>;
   data: {
     idle: string | undefined;
   };
@@ -451,12 +450,15 @@ CommonStates.AddElectrocuteStates(
   },
 );
 
-// Not ported (Lua 976-1001): AddSinkAndWashAshoreStates and AddVoidFallStates (no drownable), and AddHopStates.
+// Lua 977-978
+CommonStates.AddSinkAndWashAshoreStates<Inst, Name, KnightSpec>(states);
+CommonStates.AddVoidFallStates<Inst, Name, KnightSpec>(states);
+// Not ported (Lua 979-1001): AddHopStates.
 
 /** StateGraph("knight", states, events, "idle"), Lua 1002. */
 export function KnightStateGraph(inst: Inst): KnightStateGraph {
   const sg = new StateGraphInstance<Inst, Name, KnightSpec>(inst, states, []);
-  // Lua 11-47. Not ported (Lua 13, 15-16): OnHop, OnSink and OnFallInVoid; nor the dojoust, despawn and spawned
+  // Lua 11-47. Not ported (Lua 13): OnHop; nor the dojoust, despawn and spawned
   // handlers (Lua 29-46).
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, KnightSpec>(false, true),
@@ -466,6 +468,8 @@ export function KnightStateGraph(inst: Inst): KnightStateGraph {
     CommonHandlers.OnElectrocute<Inst, Name, KnightSpec>(),
     CommonHandlers.OnAttacked<Inst, Name, KnightSpec>(undefined, undefined, hit_recovery_skip_cooldown_fn),
     CommonHandlers.OnDeath<Inst, Name, KnightSpec>(),
+    CommonHandlers.OnSink<Inst, Name, KnightSpec>(),
+    CommonHandlers.OnFallInVoid<Inst, Name, KnightSpec>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

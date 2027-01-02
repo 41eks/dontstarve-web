@@ -10,6 +10,7 @@ import {
 import type { BrainEntity, BrainWorld } from '../../behaviours/src/types';
 import { FruitDragonBrain, type FruitDragonBrainInst, type FruitDragonHome } from '../../brains/src/fruitdragonbrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
+import { Drownable } from '../../componets/src/drownable';
 import { Combat, type CombatActor, type CombatInst } from '../../componets/src/combat';
 import { EntityTracker } from '../../componets/src/entitytracker';
 import type { EventData } from '../../componets/src/entityEvents';
@@ -46,7 +47,7 @@ import { TheWorld } from './TheWorld';
 export const FRUITDRAGON_ID = CONFIG.prefab;
 
 /**
- * prefabs/fruitdragon.lua. Not ported: drownable (Lua 444; no drownable component),
+ * prefabs/fruitdragon.lua. Not ported:
  * GetDebugString (Lua 348-354, 476-477; no debug string view), and MakeHauntablePanicAndIgnite's ignite branch, which
  * the source comments out.
  */
@@ -84,6 +85,7 @@ type FruitDragonComponents = PrefabInstance['components'] & {
   lootdropper: LootDropper;
   sleeper: Sleeper;
   locomotor: LocoMotor;
+  drownable: Drownable;
   freezable: Freezable;
   hauntable: Hauntable;
 };
@@ -643,8 +645,8 @@ function fn(world: FruitDragonWorld, position: ReadonlyVector3, sprites: { reado
 
   addComponent(inst, 'lootdropper', LootDropper).SetChanceLootTable('fruit_dragon');
 
-  // Not ported (Lua 444): no drownable component.
-  // inst:AddComponent("drownable")
+  // Lua 446
+  addComponent(inst, 'drownable', Drownable);
 
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), dstUnitsToWorld(1));
   sleeper.testperiod = CONFIG.sleeperTestPeriod;

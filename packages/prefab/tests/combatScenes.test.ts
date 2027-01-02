@@ -54,16 +54,35 @@ it.each([
   'deer_blue',
   'carrat',
   'lightninggoat',
+  'knight',
+  'rook',
+  'bishop',
+  'deer',
+  'glommer',
+  'grassgekko',
+  'rabbit',
+  'fruitdragon',
 ])('a struck %s fights and dies as the recorded one', async prefab => {
   const scene = await recorded(prefab, 'standard-combat');
-  // The recorded beefalo dropped its horn, a chance of 0.33.
-  const { told, valid } = await replay(scene, prefab === 'beefalo' ? { lootRoll: 0.1 } : {});
+  // The recorded beefalo dropped its horn, a chance of 0.33, and the recorded deer no second meat, one of 0.5.
+  const lootRoll = ({ beefalo: 0.1, deer: 0.9 } as Record<string, number>)[prefab];
+  const { told, valid } = await replay(scene, { lootRoll });
   // Which random loot falls is only drawn as recorded for the beefalo.
   const comparable = (events: Told[]) =>
     firstTargets(events).map(event =>
       event[1] === 'loot_prefab_spawned' && prefab !== 'beefalo' ? event.slice(0, 2) : event,
     );
   const lua = luaTold(scene, 'subject');
+  // Glommer's wings have no port. Whether a grass gekko is scared out of its tail turns on when its brain first looks, which
+  // is drawn: what it drops alive is left out.
+  const drawnLoot = (events: Told[], entity: string) => {
+    const death = events.find(([, event]) => event === 'death')?.[0] ?? Infinity;
+    return events.filter(
+      ([tick, event, item]) =>
+        event !== 'loot_prefab_spawned' ||
+        (prefab === 'grassgekko' ? entity === 'subject' && tick >= death : !String(item).startsWith('glommerwings')),
+    );
+  };
   // The deer drops its gem on frame 23 of its death, which the recorder's float sum of dt reaches a tick later.
   const gem = told.subject.at(-1)!;
   if (prefab.startsWith('deer_') && gem[2] === lua.at(-1)![2]) {
@@ -71,14 +90,28 @@ it.each([
     told.subject.splice(-1, 1, lua.at(-1)!);
   }
   for (const entity of ['subject', 'near', 'far']) {
-    expect(comparable(told[entity]), entity).toEqual(comparable(luaTold(scene, entity)));
+    expect(comparable(drawnLoot(told[entity], entity)), entity).toEqual(
+      comparable(drawnLoot(luaTold(scene, entity), entity)),
+    );
   }
   // `near` came to its aid: the recorded spider warrior's is still about to strike at the end.
   const end = scene.states.at(-1)!.tick;
   const ts = blows(told.attacker.filter(([tick]) => tick <= end));
   // These, slower to come, have not struck by then in either; a carrat never does, nor a goat without a charge.
   expect(ts.has('near')).toBe(
-    !['knight_nightmare', 'spider_healer', 'spider_spitter', 'carrat', 'lightninggoat'].includes(prefab),
+    ![
+      'knight',
+      'knight_nightmare',
+      'deer',
+      'glommer',
+      'grassgekko',
+      'rabbit',
+      'fruitdragon',
+      'spider_healer',
+      'spider_spitter',
+      'carrat',
+      'lightninggoat',
+    ].includes(prefab),
   );
   for (const [by, damage] of blows(luaTold(scene, 'attacker'))) {
     expect(ts.get(by) ?? damage, by).toBe(damage);
@@ -90,7 +123,7 @@ it.each([
 });
 
 /** firestaff-burns of tools/profile/nightmare-clockwork-profile.mjs. */
-it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare'])(
+it.each(['knight_nightmare', 'rook_nightmare', 'bishop_nightmare', 'knight', 'rook', 'bishop'])(
   'a %s lit by a fire staff burns out as the recorded one, and lights no other',
   async prefab => {
     const scene = await recorded(prefab, 'firestaff-burns');

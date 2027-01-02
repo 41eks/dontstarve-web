@@ -13,6 +13,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PrefabInstance';
@@ -50,6 +51,26 @@ const replay = (name, seed, { declarations, ...options }) =>
  */
 const profile = {
   file: 'prefabs/fruitdragon.lua',
+  scenes: standardScenes('fruitdragon', {
+    chains: ['combat', 'freeze', 'sinking'],
+    // Until it has been washed ashore.
+    sinkFor: 400,
+    prefabFiles: ['prefabs/fruitdragon.lua', 'prefabs/meats.lua', 'prefabs/veggies.lua'],
+    animations: {
+      fruit_dragon: ['fruit_dragon.zip'],
+      plant_meat: ['plant_meat.zip'],
+      dragonfruit: ['dragonfruit.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/chaseandattack',
+      'behaviours/follow',
+      'behaviours/wander',
+      'behaviours/faceentity',
+      'behaviours/runaway',
+      'behaviours/leash',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'worldtiledefs'],
   // brains/fruitdragonbrain.lua: the lost challenge's RunAway distances, the chase and follow distances.
   // MAX_HOME_WANDER_DIST is TUNING.FRUITDRAGON.NAP_DIST_FROM_HOME * 2, not a literal: config derives it.

@@ -1627,11 +1627,12 @@ entity at 0, which in a cave cannot take the blast. `chains: ['hiredByHat']` wit
 the wearer of a spider hat, which wins it over without a gift, and it goes for them once the hat is off. No prefab must have it.
 A creature takes no heat, and walks away from the star of `fire`: `chains: ['setOnFire']` records `standard-set-on-fire` instead, where a
 player sets it on fire, one of its kind stands in the fire's reach and another out of it. `sinkFor` (240) are the ticks of `sinking` after the leak:
-with 400, one that can drown has been washed ashore. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
+with 400, one that can drown has been washed ashore. `attackerUserid` puts the player of `combat` among `AllPlayers`, for a brain that
+runs from the closest of them, as the grass gekko's. `icebox-config.mjs` has it beside scenarios, `pighouse-config.mjs` alone.
 
 Generation and `--check` fail for a chain that applies and that no scene of the profile reached the prefab with. What
 counts is the recording, not the name: a `workable:WorkedBy` by a pumpkin bomb, `attacked` by another entity and `death`
-(without the latter for what has a minimum of health), `onburnt`, `onsink`, `freeze` and then `unfreeze`,
+(without the latter for what has a minimum of health), `onburnt` or a death by the fire, `onsink`, `freeze` and then `unfreeze`,
 `onignite` and then `onburnt`, `onextinguish` or `death`; for the hired chains, after
 `startfollowing`, its blow on what had struck its leader, or a `workfinished` of its own. What burns alive may meet
 `fire` and `ignite` with one scene, as both see its `onburnt`. So a scene of its
@@ -1655,7 +1656,8 @@ next to it does so for `standard-combat`, for `standard-hired-combat` and for th
 leaves what it does not eat, is hit while it eats, walks into a trap with and without bait, is killed or bombed in it, and
 is thrown back by a bomb. `spider` and `spider_water` record them, as the others share `spider`'s stategraph and brain;
 `spiderScenes.test.ts` replays them, the `standard-set-on-fire` of all eight, and the `standard-sinking` of all but
-`spider_water`, whose stategraph has no `sink`: it swims.
+`spider_water`, whose stategraph has no `sink`: it swims. It also replays that of the rabbit, the clockworks, the grass gekko and the fruit
+dragon, which drown as the spiders do, and knocks those away that have the `knockback` states.
 
 ## Lua no scenario ran
 

@@ -7,7 +7,16 @@ import type { FireDamageDoer } from '../../componets/src/health';
 import { luaFunction } from '../../componets/src/luaTrace';
 import { FRUITDRAGON_CONFIG } from '../../prefab/src/generated/fruitdragon.schema';
 import type { SoundEventPath } from '../../prefab/src/sound';
-import { CommonHandlers, CommonStates, type CommonStatesInst, type ElectrocuteEventData } from './commonstates';
+import {
+  CommonHandlers,
+  CommonStates,
+  type CommonStatesInst,
+  type ElectrocuteEventData,
+  type FallHost,
+  type FallMem,
+  type KnockbackHost,
+  type KnockbackMem,
+} from './commonstates';
 import {
   type StateGraphOwner,
   EventHandler,
@@ -22,8 +31,7 @@ import { TheSim } from '../../prefab/src/TheSim';
 
 /**
  * stategraphs/SGfruitdragon.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
- * CommonHandlers.OnSink / OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (Lua 18-19, 404-405; no
- * drownable), the GOHOME action handler (Lua 8; the graph declares no `gohome` state and nothing pushes GOHOME to a
+ * the GOHOME action handler (Lua 8; the graph declares no `gohome` state and nothing pushes GOHOME to a
  * fruit dragon).
  */
 export type FruitDragonStateName =
@@ -51,7 +59,13 @@ export type FruitDragonStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop';
 
 /** fruitdragon.lua fruit_dragon_sounds, keyed as the states play them. */
 export type FruitDragonSounds = Readonly<
@@ -94,38 +108,47 @@ export interface FruitDragonFireTarget {
 }
 
 /** The fruit dragon as its stategraph reads and drives it. */
-export interface FruitDragonStateInst extends StateGraphOwner, CommonStatesInst, FireDamageDoer, FootstepInst {
+export interface FruitDragonStateInst
+  extends StateGraphOwner,
+    CommonStatesInst,
+    Omit<FallHost, 'sg' | 'components' | 'AnimState' | 'DynamicShadow' | 'physics' | 'getPosition'>,
+    Omit<KnockbackHost, 'sg' | 'components' | 'AnimState' | 'SoundEmitter' | 'physics' | 'getPosition'>,
+    FireDamageDoer,
+    FootstepInst {
   readonly sg: FruitDragonStateGraph & CommonStatesInst['sg'];
   readonly DynamicShadow: DynamicShadow;
-  readonly components: CommonStatesInst['components'] & {
-    health: { IsDead(): boolean };
-    locomotor: {
-      StopMoving(): void;
-      WalkForward(): void;
-      RunForward(): void;
-      WantsToMoveForward(): boolean;
-      WantsToRun(): boolean;
+  readonly components: CommonStatesInst['components'] &
+    FallHost['components'] &
+    KnockbackHost['components'] & {
+      health: { IsDead(): boolean };
+      locomotor: {
+        StopMoving(): void;
+        WalkForward(): void;
+        RunForward(): void;
+        WantsToMoveForward(): boolean;
+        WantsToRun(): boolean;
+      };
+      combat: NonNullable<CommonStatesInst['components']['combat']> & {
+        DoAttack(
+          target?: CombatInst,
+          weapon?: undefined,
+          projectile?: undefined,
+          stimuli?: undefined,
+          instancemult?: number,
+        ): void;
+        HasTarget(): boolean;
+      };
+      timer: {
+        TimerExists(name: string): boolean;
+        StopTimer(name: string): void;
+        StartTimer(name: string, time: number): void;
+      };
     };
-    combat: NonNullable<CommonStatesInst['components']['combat']> & {
-      DoAttack(
-        target?: CombatInst,
-        weapon?: undefined,
-        projectile?: undefined,
-        stimuli?: undefined,
-        instancemult?: number,
-      ): void;
-      HasTarget(): boolean;
+  readonly AnimState: FallHost['AnimState'] &
+    CommonStatesInst['AnimState'] & {
+      GetCurrentAnimationLength(): number;
+      PushAnimation(name: string, loop?: boolean): void;
     };
-    timer: {
-      TimerExists(name: string): boolean;
-      StopTimer(name: string): void;
-      StartTimer(name: string, time: number): void;
-    };
-  };
-  readonly AnimState: CommonStatesInst['AnimState'] & {
-    GetCurrentAnimationLength(): number;
-    PushAnimation(name: string, loop?: boolean): void;
-  };
   readonly SoundEmitter: NonNullable<CommonStatesInst['SoundEmitter']>;
   readonly sounds: FruitDragonSounds;
   /** inst.Light:Enable. */
@@ -152,7 +175,7 @@ interface FruitDragonSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem & KnockbackMem>;
   data: {};
   action: import('./bufferedaction').BufferedAction;
 }
@@ -550,6 +573,10 @@ CommonStates.AddSleepStates(
 
 CommonStates.AddFrozenStates(states);
 CommonStates.AddElectrocuteStates(states);
+// Lua 405-407
+CommonStates.AddKnockbackStates(states);
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
 
 /** StateGraph("fruit_dragon", states, events, "idle", actionhandlers), Lua 407, entering idle as it is made. */
 export function FruitDragonStateGraph(inst: FruitDragonStateInst): FruitDragonStateGraph {
@@ -559,8 +586,11 @@ export function FruitDragonStateGraph(inst: FruitDragonStateInst): FruitDragonSt
     CommonHandlers.OnSleep<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
     CommonHandlers.OnFreeze<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
     CommonHandlers.OnElectrocute<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
+    CommonHandlers.OnKnockback<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
     CommonHandlers.OnDeath<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
     CommonHandlers.OnLocomote<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(true, true),
+    CommonHandlers.OnSink<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
+    CommonHandlers.OnFallInVoid<FruitDragonStateInst, FruitDragonStateName, FruitDragonSpec>(),
     Event('doattack', ondoattack),
     Event('attacked', onattacked),
     Event('wake_up_to_challenge', onwake_up_to_challenge),

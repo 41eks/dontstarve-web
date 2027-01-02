@@ -13,6 +13,7 @@ import {
   tags,
   written,
 } from './config-helpers.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
 
 const instance = 'PrefabInstance';
@@ -81,6 +82,29 @@ const replay = (
  */
 const profile = {
   file: 'prefabs/glommer.lua',
+  scenes: standardScenes('glommer', {
+    chains: ['combat', 'freeze'],
+    prefabFiles: [
+      'prefabs/glommer.lua',
+      'prefabs/glommerwings.lua',
+      'prefabs/glommerfuel.lua',
+      'prefabs/meats.lua',
+      'prefabs/ash.lua',
+    ],
+    animations: {
+      glommer: ['glommer.zip'],
+      monstermeat: ['meat_monster.zip'],
+      glommer_wings: ['glommer_wings.zip'],
+      glommer_fuel: ['glommer_fuel.zip'],
+    },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/doaction',
+      'behaviours/follow',
+      'behaviours/faceentity',
+      'behaviours/wander',
+    ],
+  }),
   requires: ['class', 'brain', 'behaviourtree', 'util', 'ocean_util', 'components/sleeper'],
   // AddWalkStates' walk times out after GetCurrentAnimationLength().
   replayAnimationSeconds: () => clipSeconds(bankClips('anim/glommer.zip', 'glommer'), 'glommer'),

@@ -3,6 +3,7 @@ import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { KnightBrain } from '../../brains/src/knightbrain';
+import { Drownable } from '../../componets/src/drownable';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
@@ -77,6 +78,7 @@ export class KnightInstance extends ClockworkInstance {
     sleeper: Sleeper;
     burnable: Burnable;
     propagator: Propagator;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
     /** Of the nightmare one. */
@@ -229,8 +231,9 @@ function fn(
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
 
-  // Lua 143, 145. Not ported (Lua 144): drownable.
+  // Lua 144-146
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
+  addComponent(inst, 'drownable', Drownable);
   addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 147-150

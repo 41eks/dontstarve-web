@@ -15,6 +15,7 @@ import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { Cookable } from '../../componets/src/cookable';
+import { Drownable } from '../../componets/src/drownable';
 import { Eater } from '../../componets/src/eater';
 import { ErodeAway } from '../../componets/src/erodeaway';
 import type { Hauntable } from '../../componets/src/hauntable';
@@ -68,6 +69,7 @@ type RabbitComponents = ItemEntity['components'] & {
   burnable: Burnable;
   propagator: Propagator;
   freezable: Freezable;
+  drownable: Drownable;
   inspectable: Inspectable;
   sleeper?: Sleeper;
   hauntable: Hauntable;
@@ -83,7 +85,7 @@ export interface RabbitObserver {
 /**
  * rabbit.lua's inst: an inventory item whose stategraph (SGrabbit.lua) and brain (rabbitbrain.lua) are its own.
  * Not ported: the beardling (shadow_trap's ms_forcenightmarestate, the forcenightmare timer and the insane observer's
- * clientside build and image overrides), the beardling loot and sanity aura, drownable and the quagmire branch.
+ * clientside build and image overrides), the beardling loot and sanity aura and the quagmire branch.
  */
 export class RabbitInstance extends ItemEntity implements RabbitBrainInst, RabbitStateInst, LocoMotorInst {
   declare readonly components: RabbitComponents;
@@ -92,7 +94,7 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   declare sg: ReturnType<typeof RabbitStateGraph>;
   declare SoundEmitter: import('./soundEmitter').SoundEmitter;
   declare DynamicShadow: import('./dynamicShadow').DynamicShadow;
-  DropDeathLoot!: (inst: RabbitInstance) => void;
+  DropDeathLoot!: () => void;
   animstate!: AnimPlayback;
   /** inst.sounds: rabbitsounds or wintersounds, which IsNormalRabbit / IsWinterRabbit compare. */
   sounds: RabbitSounds = CONFIG.sounds;
@@ -117,6 +119,11 @@ export class RabbitInstance extends ItemEntity implements RabbitBrainInst, Rabbi
   // conventions-allow instance-method: GetTime(), which the brain and its behaviours call on inst.
   getTime(): number {
     return GetTime();
+  }
+
+  // conventions-allow instance-method: EntityScript:GetDeathLootLevel; deathloothandler is not ported.
+  GetDeathLootLevel(): number {
+    return 0;
   }
   // conventions-allow instance-method: math.random, which the brain's behaviours call on inst.
   random(): number {
@@ -317,13 +324,15 @@ export function MakeRabbit(inst: RabbitInstance, world: ItemPrefabWorld): void {
     arriveDistance: 0.15 * WORLD_SCALE,
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
+  // Lua 377
+  addComponent(inst, 'drownable', Drownable);
   inst.animstate = new AnimPlayback(RABBIT_ANIMATION_LENGTHS, event => inst.PushEvent(event));
   inst.AnimState.BindPlayback(inst.animstate);
   if (!inst.worldServices) {
     inst.BindWorld(itemWorldServices(world));
   }
   inst.AnimState.PlayAnimation(CONFIG.clips[CONFIG.initialClip].name, CONFIG.initialLoop);
-  inst.DropDeathLoot = DropDeathLoot;
+  inst.DropDeathLoot = () => DropDeathLoot(inst);
   inst.SetStateGraph(entity => RabbitStateGraph(entity));
   inst.SetBrain(rabbit => new RabbitBrain(rabbit, WORLD_SCALE));
   // The eater, inventoryitem and perishable belong to configureRabbitEntity, which the item metadata applies.

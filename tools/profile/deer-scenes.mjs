@@ -1,4 +1,5 @@
 import { defineScene, pigmanAnimations } from './scene-definition.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const player = (id, x, z = 0) => ({
   id,
@@ -75,5 +76,19 @@ export const deerScenes = [
       burnable: ['Ignite'],
       commander: ['AddSoldier'],
     },
+  }),
+  // The deer without a gem, which the circles reach.
+  ...standardScenes('deer', {
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: ['prefabs/deer.lua', 'prefabs/meats.lua', 'prefabs/boneshard.lua', 'prefabs/deer_antler.lua'],
+    animations: { deer: ['deer_basic.zip', 'deer_action.zip'], meat: ['meat.zip'] },
+    extraModules: [
+      'components/lootdropper',
+      'behaviours/attackwall',
+      'behaviours/follow',
+      'behaviours/leash',
+      'behaviours/faceentity',
+      'behaviours/standstill',
+    ],
   }),
 ];

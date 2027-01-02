@@ -57,9 +57,11 @@ export const STANDARD_CHAINS = {
     // A burnable cooker is itself the fire: it goes out when its fuel is spent, and is never burnt.
     applies: ({ components }) =>
       components.includes('burnable') && components.includes('propagator') && !components.includes('cooker'),
-    // Burnt down, or lit by the heat and still there after it put itself out, as the stagehand does.
+    // Burnt down, dead of its fire before that, as a rabbit, or lit by the heat and still there after it put itself out, as the
+    // stagehand does.
     reached: (scene, entity) =>
       happened(scene, entity, 'onburnt') ||
+      followed(scene, entity, ['onignite'], ['death']) ||
       (followed(scene, entity, ['burnable:StartWildfire'], ['onignite']) &&
         followed(scene, entity, ['onignite'], ['onextinguish']) &&
         scene.states.at(-1).entities.some(state => state.entity === entity && state.valid)),
@@ -312,9 +314,10 @@ const BUILDERS = {
   /**
    * A player with a spear's damage strikes it, and 3 s later kills it. `near` stands where it can come to its aid, `far`
    * beyond any call for help. The blow that kills is given wherever the fight has taken `subject`. `attackerComponents` are
-   * more components of the player, for what a death does to those around it.
+   * more components of the player, for what a death does to those around it. `attackerUserid` makes it one of AllPlayers,
+   * for a brain that runs from the closest of them.
    */
-  combat: ({ prefab, contents, settle, calls, attackerComponents, ...options }) =>
+  combat: ({ prefab, contents, settle, calls, attackerComponents, attackerUserid, ...options }) =>
     base('standard-combat', {
       ...options,
       noEvent: true,
@@ -333,6 +336,7 @@ const BUILDERS = {
           position: [1.5, 0, 0],
           inventory: true,
           ...(attackerComponents ? { components: attackerComponents } : {}),
+          ...(attackerUserid ? { userid: attackerUserid } : {}),
         },
       ],
       steps: [

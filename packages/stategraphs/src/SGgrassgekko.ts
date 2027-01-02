@@ -1,7 +1,16 @@
+import type { Vector3 } from 'three';
 import { luaFunction } from '../../componets/src/luaTrace';
 import type { SoundEventPath } from '../../prefab/src/sound';
 import { WORLD_SCALE } from '../../prefab/src/tile';
-import { CommonHandlers, CommonStates, type CommonStatesInst } from './commonstates';
+import {
+  CommonHandlers,
+  CommonStates,
+  type CommonStatesInst,
+  type FallHost,
+  type FallMem,
+  type KnockbackHost,
+  type KnockbackMem,
+} from './commonstates';
 import {
   type StateGraphOwner,
   EventHandler,
@@ -15,7 +24,6 @@ import { PlayFootstep, type FootstepInst } from '../../prefab/src/worldtiledefs'
 
 /**
  * stategraphs/SGgrassgekko.lua. Its CommonHandlers and CommonStates come from the shared commonstates.ts. Not ported:
- * CommonHandlers.OnSink / OnFallInVoid with AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable),
  * OnCorpseChomped and AddCorpseStates (no corpsepersistmanager or grassgekkocorpse) and the GOHOME action's `gohome`
  * state (the graph declares none, so the handler would fail, and nothing pushes GOHOME to a gekko).
  */
@@ -40,7 +48,13 @@ export type GrassGekkoStateName =
   | 'frozen'
   | 'thaw'
   | 'electrocute'
-  | 'electrocute_pst';
+  | 'electrocute_pst'
+  | 'knockback'
+  | 'knockbacklanded'
+  | 'sink'
+  | 'washed_ashore'
+  | 'abyss_fall'
+  | 'abyss_drop';
 
 /** A player as emerge reads it: where it stands. */
 export interface GrassGekkoPlayer {
@@ -49,20 +63,28 @@ export interface GrassGekkoPlayer {
 }
 
 /** The gekko as its stategraph reads and drives it. */
-export interface GrassGekkoStateInst extends StateGraphOwner, CommonStatesInst, FootstepInst {
+export interface GrassGekkoStateInst
+  extends StateGraphOwner,
+    CommonStatesInst,
+    Omit<FallHost, 'sg' | 'components' | 'AnimState' | 'DynamicShadow' | 'physics' | 'getPosition'>,
+    Omit<KnockbackHost, 'sg' | 'components' | 'AnimState' | 'SoundEmitter' | 'physics' | 'getPosition'>,
+    FootstepInst {
   readonly sg: GrassGekkoStateGraph & CommonStatesInst['sg'];
-  readonly components: CommonStatesInst['components'] & {
-    locomotor: {
-      StopMoving(): void;
-      WalkForward(): void;
-      RunForward(): void;
-      WantsToMoveForward(): boolean;
-      WantsToRun(): boolean;
+  readonly components: CommonStatesInst['components'] &
+    FallHost['components'] &
+    KnockbackHost['components'] & {
+      locomotor: {
+        StopMoving(): void;
+        WalkForward(): void;
+        RunForward(): void;
+        WantsToMoveForward(): boolean;
+        WantsToRun(): boolean;
+      };
+      lootdropper: { SpawnLootPrefab(prefab: string): unknown };
+      timer: { StartTimer(name: string, time: number): void };
     };
-    lootdropper: { SpawnLootPrefab(prefab: string): unknown };
-    timer: { StartTimer(name: string, time: number): void };
-  };
-  readonly AnimState: CommonStatesInst['AnimState'] & { Hide(layer: string): void; Show(layer: string): void };
+  readonly AnimState: FallHost['AnimState'] &
+    CommonStatesInst['AnimState'] & { Hide(layer: string): void; Show(layer: string): void };
   readonly SoundEmitter: NonNullable<CommonStatesInst['SoundEmitter']>;
   hasTail: boolean;
   tailGrowthPending?: boolean;
@@ -73,6 +95,7 @@ export interface GrassGekkoStateInst extends StateGraphOwner, CommonStatesInst, 
   FaceAwayFromPoint(dest: { readonly x: number; readonly z: number }, force?: boolean): void;
   /** Transform:SetRotation. */
   setRotation(degrees: number): void;
+  getPosition(): Vector3;
 }
 
 interface GrassGekkoSpec {
@@ -86,7 +109,7 @@ interface GrassGekkoSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem & KnockbackMem>;
   data: {};
   action: import('./bufferedaction').BufferedAction;
 }
@@ -238,9 +261,10 @@ const emerge_pickup_sound = luaFunction('function@248', (inst: GrassGekkoStateIn
 const emerge_sound = luaFunction('function@251', (inst: GrassGekkoStateInst) =>
   play(inst, 'dontstarve/creatures/together/grass_gekko/emerge'),
 );
-const emerge_electrocutable = luaFunction('function@254', (inst: GrassGekkoStateInst) =>
-  inst.sg.removeStateTag('noelectrocute'),
-);
+const emerge_electrocutable = luaFunction('function@254', (inst: GrassGekkoStateInst): void => {
+  inst.sg.removeStateTag('noelectrocute');
+  inst.sg.removeStateTag('noknockback');
+});
 const emerge_onanimover = luaFunction('function@261', (inst: GrassGekkoStateInst): void => {
   if (inst.AnimState.AnimDone()) {
     inst.sg.goToState('idle');
@@ -269,7 +293,8 @@ const wake_scare = luaFunction('function@305', (inst: GrassGekkoStateInst): void
   }
 });
 const wake_idle = luaFunction('function@310', (inst: GrassGekkoStateInst) => inst.sg.goToState('idle'));
-const electrocute_pst_scare = luaFunction('function@321', (inst: GrassGekkoStateInst) => inst.sg.goToState('scare'));
+/** Lua 319-321, of the electrocute and knockback states. */
+const _gotoscare = luaFunction('function@321', (inst: GrassGekkoStateInst) => inst.sg.goToState('scare'));
 
 const states: State[] = [
   {
@@ -343,7 +368,7 @@ const states: State[] = [
   },
   {
     name: 'emerge',
-    tags: ['busy', 'noelectrocute'],
+    tags: ['busy', 'noelectrocute', 'noknockback'],
     onenter: emerge_onenter,
     timeline: [
       Time(12 * FRAMES, emerge_pickup_sound),
@@ -371,7 +396,23 @@ CommonStates.AddSleepStates(states, {
   waketimeline: [Time(1 * FRAMES, wake_scare), Time(12 * FRAMES, wake_idle)],
 });
 CommonStates.AddFrozenStates(states);
-CommonStates.AddElectrocuteStates(states, { pst: [Time(4 * FRAMES, electrocute_pst_scare)] });
+// Lua 316-317
+CommonStates.AddSinkAndWashAshoreStates(states);
+CommonStates.AddVoidFallStates(states);
+CommonStates.AddElectrocuteStates(states, { pst: [Time(4 * FRAMES, _gotoscare)] });
+// Lua 331-345
+CommonStates.AddKnockbackStates(
+  states,
+  {
+    knockback: [Time(33 * FRAMES, _gotoscare)],
+    knockbacklanded: [Time(10 * FRAMES, _gotoscare)],
+  },
+  undefined,
+  {
+    knockback_onanimover: 'scare',
+    knockbacklanded_onanimover: 'scare',
+  },
+);
 CommonStates.AddInitState(states, 'idle');
 
 /** StateGraph("grassgekko", states, events, "init", actionhandlers), entering init as it is made. */
@@ -381,9 +422,12 @@ export function GrassGekkoStateGraph(inst: GrassGekkoStateInst): GrassGekkoState
     CommonHandlers.OnSleep<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     CommonHandlers.OnFreeze<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     CommonHandlers.OnElectrocute<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
+    CommonHandlers.OnKnockback<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     CommonHandlers.OnAttacked<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     CommonHandlers.OnDeath<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
     Event('locomote', onlocomote),
+    CommonHandlers.OnSink<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
+    CommonHandlers.OnFallInVoid<GrassGekkoStateInst, GrassGekkoStateName, GrassGekkoSpec>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

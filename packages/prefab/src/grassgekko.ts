@@ -10,6 +10,7 @@ import {
 import type { BrainWorld } from '../../behaviours/src/types';
 import { GrassGekkoBrain } from '../../brains/src/grassgekkobrain';
 import { AnimPlayback } from '../../componets/src/animPlayback';
+import { Drownable } from '../../componets/src/drownable';
 import type { Burnable } from '../../componets/src/burnable';
 import { Combat } from '../../componets/src/combat';
 import { ErodeAway } from '../../componets/src/erodeaway';
@@ -81,14 +82,14 @@ type GrassGekkoComponents = PrefabInstance['components'] & {
   locomotor: LocoMotor;
   burnable: Burnable;
   propagator: Propagator;
+  drownable: Drownable;
   freezable: Freezable;
   hauntable: Hauntable;
 };
 
 /**
  * grassgekko.lua's inst: the fields fn keeps on it, and the engine's AnimState clock its stategraph waits on. Not
- * ported: drownable, the
- * burning character fx and the grassgekkoherd / grassgekkocorpse prefabs.
+ * ported: the burning character fx and the grassgekkoherd / grassgekkocorpse prefabs.
  */
 export class GrassGekkoInstance extends PrefabInstance implements GrassGekkoStateInst {
   declare readonly components: GrassGekkoComponents;
@@ -271,6 +272,9 @@ function fn(world: GrassGekkoWorld, position: ReadonlyVector3, sprites: { readon
   });
   locomotor.runspeed = CONFIG.runspeed * WORLD_SCALE;
   locomotor.walkspeed = CONFIG.walkspeed * WORLD_SCALE;
+
+  // Lua 158
+  addComponent(inst, 'drownable', Drownable);
 
   // Lua 159: MakeSmallBurnableCharacter(inst, "grassgecko_body", FX_OFFSET)
   const [burnable] = MakeSmallBurnableCharacter(inst, CONFIG.burnable.symbol, { x: 1, y: 0, z: 1 });

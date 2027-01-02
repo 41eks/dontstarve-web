@@ -1449,7 +1449,7 @@ export interface KnockbackMem {
 }
 
 /** What the knockback states reach on their inst. */
-interface KnockbackHost extends AnimationStateHost {
+export interface KnockbackHost extends AnimationStateHost {
   readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasState' | 'hasStateTag' | 'hasAnyStateTag' | 'stateName'> & {
     readonly mem: KnockbackMem;
     readonly statemem: KnockbackMem & SleepExHost['sg']['statemem'];
@@ -2256,7 +2256,7 @@ export interface FallMem {
 }
 
 /** What the sink and void fall states reach on their inst. */
-interface FallHost extends AnimationStateHost {
+export interface FallHost extends AnimationStateHost {
   readonly sg: Pick<CommonStatesSG, 'goToState' | 'hasStateTag'> & { readonly statemem: FallMem };
   readonly components: CommonStatesInst['components'] & {
     readonly health?: { IsDead(): boolean; SetInvincible(invincible: boolean): void };

@@ -17,10 +17,16 @@ import { worldMap } from '../../../tests/fixtures/worldMap';
 import { bindTestWorld } from '../../../tests/fixtures/worldContentFixture';
 import type { ItemEntity } from '../../inventory/src';
 import { WalkablePlatformManager } from '../../componets/src/walkableplatform';
+import { bishopPrefabs } from '../src/bishop';
 import { boatPrefabs } from '../src/boat';
 import { addComponent } from '../src/components';
+import { fruitDragonPrefabs } from '../src/fruitdragon';
+import { glommerPrefabs } from '../src/glommer';
+import { grassGekkoPrefabs } from '../src/grassgekko';
 import { InstanceAnimState } from '../src/instanceAnimState';
+import { knightPrefabs } from '../src/knight';
 import type { PrefabInstance } from '../src/prefabInstance';
+import { rookPrefabs } from '../src/rook';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { TheWorld } from '../src/TheWorld';
 import { WORLD_TILES } from '../src/turfMap';
@@ -137,6 +143,12 @@ async function replay(scene: RecordedScene, draw: () => number) {
     physics,
   );
   world.prefabs.register(boatPrefabs({}) as never);
+  world.prefabs.register(knightPrefabs());
+  world.prefabs.register(rookPrefabs({ physics }));
+  world.prefabs.register(bishopPrefabs());
+  world.prefabs.register(glommerPrefabs());
+  world.prefabs.register(grassGekkoPrefabs({}));
+  world.prefabs.register(fruitDragonPrefabs({}));
   const platforms = TheWorld.AddComponent('walkableplatformmanager', new WalkablePlatformManager());
   // hullhealth's leaks are not ported: the boat dies in the tick the recorded one does.
   const death = operations.find(({ entity, name }) => entity === 'boat' && name === 'death')?.tick;
@@ -242,6 +254,8 @@ async function replay(scene: RecordedScene, draw: () => number) {
       get(id).setPosition(dstUnitsToWorld(-10), 0, 0);
       (get(id).components as { drownable?: Drownable }).drownable!.CheckDrownable();
     },
+    knock: ([id, knocker]: [string, string]) =>
+      void get(id).PushEvent('knockback', { knocker: get(knocker), radius: dstUnitsToWorld(3.5), strengthmult: 1 }),
     // The leak's, above.
     health: () => {},
     leak: () => {},
@@ -356,26 +370,55 @@ function sea() {
 }
 
 // The water spider's graph has no sink state: it swims.
-it.each(SPIDERS.filter(prefab => prefab !== 'spider_water'))(
-  'sinks %s with its boat and washes it ashore, as the recorded one',
-  async prefab => {
-    const scene = await recorded(prefab, 'standard-sinking');
-    sea();
-    const { traces, ends } = await replay(scene, () => 0.5);
-    /** From the sinking until it is up again. Whether the locomotor finds it over the water once more is drawn: it may stand. */
-    const sinking = (lines: string[]) => {
-      const from = lines.slice(lines.indexOf('onsink')).filter((line, i) => line !== 'onsink' || i === 0);
-      return from.slice(0, from.indexOf('state idle') + 1);
-    };
-    expect(sinking(traces.subject)).toEqual(sinking(luaTrace(scene, 'subject')));
-    expect(sinking(traces.subject)).toContain('state washed_ashore');
-    const end = ends.find(({ entity }) => entity === 'subject')!;
-    const { health } = scene.states.at(-1)!.entities.find(({ entity }) => entity === 'subject')!;
-    expect(end).toMatchObject({ valid: true, health, wet: true });
-    // drownable.lua 121-129: up to 7.5 units from the shore it is sent to.
-    expect(Math.abs(end.x - 100)).toBeLessThan(10);
-  },
-);
+it.each([
+  ...SPIDERS.filter(prefab => prefab !== 'spider_water'),
+  'knight',
+  'rook',
+  'bishop',
+  'rabbit',
+  'grassgekko',
+  'fruitdragon',
+])('sinks %s with its boat and washes it ashore, as the recorded one', async prefab => {
+  const scene = await recorded(prefab, 'standard-sinking');
+  sea();
+  const { traces, ends } = await replay(scene, () => 0.5);
+  /** From the sinking until it is up again; the fruit dragon may nap before. Whether the locomotor finds it over the water once more is drawn: it may stand. */
+  const sinking = (lines: string[]) => {
+    const from = lines.slice(lines.indexOf('state sink')).filter(line => line !== 'onsink');
+    return from.slice(0, from.indexOf('state idle') + 1);
+  };
+  expect(sinking(traces.subject)).toEqual(sinking(luaTrace(scene, 'subject')));
+  expect(sinking(traces.subject)).toContain('state washed_ashore');
+  const end = ends.find(({ entity }) => entity === 'subject')!;
+  const { health } = scene.states.at(-1)!.entities.find(({ entity }) => entity === 'subject')!;
+  // Only what can be carried gets wet.
+  expect(end).toMatchObject({
+    valid: true,
+    health,
+    wet: prefab.startsWith('spider') || prefab === 'rabbit' || undefined,
+  });
+  // drownable.lua 121-129: up to 7.5 units from the shore it is sent to, and a few steps since.
+  expect(Math.abs(end.x - 100)).toBeLessThan(15);
+});
+
+/** commonstates.lua AddKnockbackStates, which each of their graphs adds: the gekko's go on to `scare`, the others' to `idle`. */
+it.each([
+  ['rabbit', 'idle'],
+  ['glommer', 'idle'],
+  ['fruitdragon', 'idle'],
+  ['grassgekko', 'scare'],
+])('knocks a %s away', async (prefab, next) => {
+  const entities: RecordedScene['entities'] = [
+    { id: 'subject', prefab, position: [2, 0, 0] },
+    { id: 'knocker', prefab: 'knight', position: [0, 0, 0] },
+  ];
+  const steps = [{ advance: 5 }, { knock: ['subject', 'knocker'] }, { advance: 60 }];
+  const { traces, ends } = await replay({ name: '', entities, steps, operations: [], states: [] }, () => 0.5);
+  const after = states(traces.subject.slice(traces.subject.indexOf('knockback')));
+  expect(after.slice(0, 2)).toEqual(['state knockback', `state ${next}`]);
+  expect(traces.subject).toContain('PlayAnimation knockback');
+  expect(ends[0].x).toBeGreaterThan(3);
+});
 
 /** The void west of the spider, and the land that is found from there. */
 function chasm() {

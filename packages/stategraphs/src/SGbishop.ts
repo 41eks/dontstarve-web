@@ -6,13 +6,12 @@ import type { BishopInstance as Inst } from '../../prefab/src/bishop';
 import { sgTryClearBefriendable, sgTrySetBefriendable } from '../../prefab/src/clockwork_common';
 import { BISHOP_CONFIG as CONFIG } from '../../prefab/src/generated/bishop.schema';
 import { DiffAngle } from '../../prefab/src/simutil';
-import { CommonHandlers, CommonStates } from './commonstates';
+import { CommonHandlers, CommonStates, type FallMem } from './commonstates';
 import { FRAMES, State, StateGraphInstance, TimeEvent, EventHandler, type StateDefinition } from './stategraph';
 
 /**
  * stategraphs/SGbishop.lua. Not ported: ruinsrespawn (Lua 181-203), which only bishop_nightmare's ruinsrespawner enters;
- * CommonHandlers.OnHop with AddHopStates (no common hop states), and OnSink / OnFallInVoid with
- * AddSinkAndWashAshoreStates / AddVoidFallStates (no drownable).
+ * CommonHandlers.OnHop with AddHopStates (no common hop states).
  */
 export type BishopStateName =
   | 'idle'
@@ -69,7 +68,7 @@ interface BishopSpec {
     burn_on_electrocute: boolean;
     noelectrocute: boolean;
     nocorpse: boolean;
-  };
+  } & Required<FallMem>;
   data: {
     idle: string | undefined;
     attack: CombatInst | undefined;
@@ -688,12 +687,15 @@ CommonStates.AddElectrocuteStates(
   },
 );
 
-// Not ported (Lua 755-781): AddSinkAndWashAshoreStates and AddVoidFallStates (no drownable), and AddHopStates.
+// Lua 755-756
+CommonStates.AddSinkAndWashAshoreStates<Inst, Name, BishopSpec>(states);
+CommonStates.AddVoidFallStates<Inst, Name, BishopSpec>(states);
+// Not ported (Lua 757-781): AddHopStates.
 
 /** StateGraph("bishop", states, events, "idle"), Lua 783. */
 export function BishopStateGraph(inst: Inst): BishopStateGraph {
   const sg = new StateGraphInstance<Inst, Name, BishopSpec>(inst, states, []);
-  // Lua 4-22. Not ported (Lua 6, 14-15): OnHop, OnSink and OnFallInVoid.
+  // Lua 4-22. Not ported (Lua 6): OnHop.
   for (const event of [
     CommonHandlers.OnLocomote<Inst, Name, BishopSpec>(false, true),
     CommonHandlers.OnSleepEx<Inst, Name, BishopSpec>(),
@@ -702,6 +704,8 @@ export function BishopStateGraph(inst: Inst): BishopStateGraph {
     CommonHandlers.OnElectrocute<Inst, Name, BishopSpec>(),
     CommonHandlers.OnAttacked<Inst, Name, BishopSpec>(undefined, Infinity), // hit delay only for projectiles
     CommonHandlers.OnDeath<Inst, Name, BishopSpec>(),
+    CommonHandlers.OnSink<Inst, Name, BishopSpec>(),
+    CommonHandlers.OnFallInVoid<Inst, Name, BishopSpec>(),
   ]) {
     sg.listenForEvent(event.name, event.fn);
   }

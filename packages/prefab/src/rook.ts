@@ -3,6 +3,7 @@ import { dstUnitsToWorld, WORLD_SCALE } from '@dontstarve-web/animation/units';
 import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { RookBrain } from '../../brains/src/rookbrain';
+import { Drownable } from '../../componets/src/drownable';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
@@ -89,6 +90,7 @@ export class RookInstance extends ClockworkInstance {
     sleeper: Sleeper;
     burnable: Burnable;
     propagator: Propagator;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
     /** Of the nightmare one. */
@@ -347,8 +349,9 @@ function fn(
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
 
-  // Lua 213. Not ported (Lua 214): drownable.
+  // Lua 214-215
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
+  addComponent(inst, 'drownable', Drownable);
 
   // Lua 216-219
   const sleeper = addComponent(inst, 'sleeper', Sleeper, () => inst.random(), WORLD_SCALE);

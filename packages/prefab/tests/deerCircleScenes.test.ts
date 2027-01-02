@@ -24,13 +24,14 @@ const events = [...new Set([...EVENTS, ...CIRCLE_EVENTS])];
 
 /**
  * What comes at a tick that nothing in the scene sets, by up to a quarter of a second. A moon beast without a moonbase
- * dies when its brain next looks, every 0.25 s; and the recorded merm runs out of the circle, which feeds its fire, a
+ * dies when its brain next looks, every 0.25 s; and the recorded merm and deer run out of the circle, which feeds their fire, a
  * little before that is gone, where `hold` keeps it in.
  */
 const LOOSE: Readonly<Record<string, readonly string[]>> = {
   moonpig: ['death'],
   moonhound: ['death'],
   merm: ['onburnt', 'onextinguish'],
+  deer: ['onburnt', 'onextinguish'],
 };
 const SLACK = 8;
 
@@ -86,6 +87,14 @@ it.each([
   'spider_warrior',
   'spider_water',
   'lightninggoat',
+  'knight',
+  'rook',
+  'bishop',
+  'deer',
+  'glommer',
+  'grassgekko',
+  'rabbit',
+  'fruitdragon',
 ])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
   await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
 });
@@ -103,21 +112,26 @@ it.each([
   'mutatedhound',
   'icehound',
   'lightninggoat',
+  'deer',
+  'grassgekko',
+  'rabbit',
 ])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
-  // The fire takes all but the last of a carrat's health: whether it dies of it turns on when the burns begin.
-  const isCarrat = prefab === 'carrat';
+  // The fire takes about all of a carrat's or a rabbit's health: whether it dies of it turns on when the burns begin.
+  const isFrail = ['carrat', 'rabbit'].includes(prefab);
   const { burnt, scene, valid } = await compare(
     prefab,
     'standard-ignite',
     ['subject', 'far'],
-    isCarrat ? ['onburnt', 'onextinguish', 'death'] : [],
+    isFrail ? ['onburnt', 'onextinguish', 'death'] : [],
   );
 
   // The circle's own burns, and those of the fire it lit. When each begins within its half second is drawn.
   const amounts = (values: number[]) => [...new Set(values.map(value => value.toFixed(6)))].sort();
   const lua = burns(scene, 'subject');
-  expect(amounts(burnt)).toEqual(amounts(lua));
-  if (!isCarrat) {
+  // The recorded gekko ran from the tail it dropped, which burns beside the one that `hold` keeps.
+  const ofTail = prefab === 'grassgekko' ? ['2.000000'] : [];
+  expect(amounts(burnt).filter(amount => !ofTail.includes(amount))).toEqual(amounts(lua));
+  if (!isFrail) {
     expect(valid).toBe(prefab !== 'moonhound');
     expect(Math.abs(burnt.length - lua.length)).toBeLessThanOrEqual(2);
   }

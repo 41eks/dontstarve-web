@@ -49,7 +49,7 @@ export const HEALTH_REGEN = ['ListenForEvent', 'ListenForEvent'];
  * MakeMediumBurnableCharacter and MakeLargeBurnableCharacter), so no star lights it. A player's fire staff does (staff.lua
  * onattack_red), it burns out alive, and neither the one beside it nor the one far off catches fire.
  */
-function clockworkScenes(prefab, prefabFile, { prefabFiles = [], animations }) {
+export function clockworkScenes(prefab, prefabFile, { prefabFiles = [], animations, chains = ['combat', 'freeze'] }) {
   const options = {
     // The brains use Leash and FaceEntity without requiring them; lootdropper.lua defines SetSharedLootTable.
     extraModules: ['components/lootdropper', 'behaviours/leash', 'behaviours/faceentity'],
@@ -71,7 +71,8 @@ function clockworkScenes(prefab, prefabFile, { prefabFiles = [], animations }) {
     },
   };
   return [
-    ...standardScenes(prefab, { chains: ['combat', 'freeze'], ...options }),
+    // It sinks until it has been washed ashore.
+    ...standardScenes(prefab, { chains, sinkFor: 400, ...options }),
     defineScene('firestaff-burns', 42, {
       noEvent: true,
       entities: [

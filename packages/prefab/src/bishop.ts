@@ -4,6 +4,7 @@ import { createRenderEffect, GetTime, untrack } from '@dontstarve-web/signals';
 import { MathUtils, Vector3 } from 'three';
 import type { BrainWorld } from '../../behaviours/src/types';
 import { BishopBrain } from '../../brains/src/bishopbrain';
+import { Drownable } from '../../componets/src/drownable';
 import { AcidInfusible } from '../../componets/src/acidinfusible';
 import { AnimPlayback } from '../../componets/src/animPlayback';
 import type { Burnable } from '../../componets/src/burnable';
@@ -106,6 +107,7 @@ export class BishopInstance extends ClockworkInstance {
     sleeper: Sleeper;
     burnable: Burnable;
     propagator: Propagator;
+    drownable: Drownable;
     freezable: Freezable;
     hauntable: Hauntable;
     /** Of the nightmare one. */
@@ -502,8 +504,9 @@ function fn(
   // boat hopping setup
   locomotor.SetAllowPlatformHopping(CONFIG.locomotor.allowPlatformHopping);
 
-  // Lua 264, 266. Not ported (Lua 265): drownable.
+  // Lua 264-266
   addComponent(inst, 'embarker', Embarker, WORLD_SCALE);
+  addComponent(inst, 'drownable', Drownable);
   addComponent(inst, 'lootdropper', LootDropper);
 
   // Lua 268-271
