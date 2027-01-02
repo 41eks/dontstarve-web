@@ -60,7 +60,7 @@ const approach = [{ advance: 170 }, { moveTo: ['passerby', 1.5, 0, 0] }, { advan
 
 export const beefaloScenes = [
   ...standardScenes('beefalo', {
-    chains: ['combat'],
+    chains: ['combat', 'freeze'],
     ...beefalo,
     calls: { domesticatable: ['DeltaDomestication', 'DeltaObedience'] },
   }),

@@ -22,6 +22,18 @@ const CIRCLE_EVENTS = [
 ] as const;
 const events = [...new Set([...EVENTS, ...CIRCLE_EVENTS])];
 
+/**
+ * What comes at a tick that nothing in the scene sets, by up to a quarter of a second. A moon beast without a moonbase
+ * dies when its brain next looks, every 0.25 s; and the recorded merm runs out of the circle, which feeds its fire, a
+ * little before that is gone, where `hold` keeps it in.
+ */
+const LOOSE: Readonly<Record<string, readonly string[]>> = {
+  moonpig: ['death'],
+  moonhound: ['death'],
+  merm: ['onburnt', 'onextinguish'],
+};
+const SLACK = 8;
+
 async function compare(
   profile: string,
   name: string,
@@ -37,42 +49,83 @@ async function compare(
         !drawnEvents.includes(event) && (!['animover', 'onremove'].includes(event) || ['ice', 'fire'].includes(entity)),
     );
     const told = result.told[entity].filter(([, event]) => (wanted as readonly string[]).includes(event));
-    expect(told, entity).toEqual(luaTold(scene, entity, wanted));
+    const lua = luaTold(scene, entity, wanted);
+    const loose = (at: number) =>
+      LOOSE[profile]?.includes(lua[at]?.[1]) &&
+      told[at]?.[1] === lua[at][1] &&
+      Math.abs(told[at][0] - lua[at][0]) <= SLACK;
+    expect(
+      told.map((event, at) => (loose(at) ? lua[at] : event)),
+      entity,
+    ).toEqual(lua);
   }
   return { ...result, scene };
 }
 
 /** standard-freeze of tools/profile/standard-scenes.mjs, on each ported prefab that has recorded it. */
-it.each(['pigman', 'spider', 'hound', 'firehound', 'knight_nightmare', 'rook_nightmare', 'bishop_nightmare', 'carrat'])(
-  'the ice circle freezes a %s until it thaws or is struck, as the recorded one',
-  async prefab => {
-    await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
-  },
-);
+it.each([
+  'pigman',
+  'spider',
+  'hound',
+  'firehound',
+  'knight_nightmare',
+  'rook_nightmare',
+  'bishop_nightmare',
+  'carrat',
+  'bunnyman',
+  'merm',
+  'moonpig',
+  'moonhound',
+  'mutatedhound',
+  'beefalo',
+  'spider_dropper',
+  'spider_healer',
+  'spider_hider',
+  'spider_moon',
+  'spider_spitter',
+  'spider_warrior',
+  'spider_water',
+])('the ice circle freezes a %s until it thaws or is struck, as the recorded one', async prefab => {
+  await compare(prefab, 'standard-freeze', ['subject', 'struck', 'far']);
+});
 
 /** standard-ignite of the same. */
-it.each(['pigman', 'spider', 'hound', 'carrat', 'punchingbag'])(
-  'the fire circle lights a %s, which burns out as the recorded one',
-  async prefab => {
-    // The fire takes all but the last of a carrat's health: whether it dies of it turns on when the burns begin.
-    const isCarrat = prefab === 'carrat';
-    const { burnt, scene, valid } = await compare(
-      prefab,
-      'standard-ignite',
-      ['subject', 'far'],
-      isCarrat ? ['onburnt', 'onextinguish', 'death'] : [],
-    );
+it.each([
+  'pigman',
+  'spider',
+  'hound',
+  'carrat',
+  'punchingbag',
+  'bunnyman',
+  'merm',
+  'moonhound',
+  'mutatedhound',
+  'icehound',
+])('the fire circle lights a %s, which burns out as the recorded one', async prefab => {
+  // The fire takes all but the last of a carrat's health: whether it dies of it turns on when the burns begin.
+  const isCarrat = prefab === 'carrat';
+  const { burnt, scene, valid } = await compare(
+    prefab,
+    'standard-ignite',
+    ['subject', 'far'],
+    isCarrat ? ['onburnt', 'onextinguish', 'death'] : [],
+  );
 
-    // The circle's own burns, and those of the fire it lit. When each begins within its half second is drawn.
-    const amounts = (values: number[]) => [...new Set(values.map(value => value.toFixed(6)))].sort();
-    const lua = burns(scene, 'subject');
-    expect(amounts(burnt)).toEqual(amounts(lua));
-    if (!isCarrat) {
-      expect(valid).toBe(true);
-      expect(Math.abs(burnt.length - lua.length)).toBeLessThanOrEqual(2);
-    }
-  },
-);
+  // The circle's own burns, and those of the fire it lit. When each begins within its half second is drawn.
+  const amounts = (values: number[]) => [...new Set(values.map(value => value.toFixed(6)))].sort();
+  const lua = burns(scene, 'subject');
+  expect(amounts(burnt)).toEqual(amounts(lua));
+  if (!isCarrat) {
+    expect(valid).toBe(prefab !== 'moonhound');
+    expect(Math.abs(burnt.length - lua.length)).toBeLessThanOrEqual(2);
+  }
+});
+
+/** standard-set-on-fire of the same: the brain only panics while it burns, and lets it die after. */
+it('a burning moonpig dies for want of a moonbase once the fire is out, as the recorded one', async () => {
+  const { scene } = await compare('moonpig', 'standard-set-on-fire', ['subject', 'far']);
+  expect(luaTold(scene, 'subject', ['onburnt', 'death']).map(([, event]) => event)).toEqual(['onburnt', 'death']);
+});
 
 /** fire-and-ice of tools/profile/deer-circle-scenes.mjs. */
 it('ice puts out what the fire lit and shields it, and the fire thaws what the ice froze', async () => {

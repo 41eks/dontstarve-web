@@ -253,7 +253,7 @@ const tuning = [
 const profile = {
   file: 'prefabs/merm.lua',
   scenes: standardScenes('merm', {
-    chains: ['combat', 'hiredCombat', 'hiredWork'],
+    chains: ['combat', 'freeze', 'hiredCombat', 'hiredWork', 'ignite'],
     // Wurt's tags (prefabs/wurt.lua). Her gift wins over the merms around as well.
     gift: 'carrot',
     leaderTags: ['playermerm', 'merm', 'mermguard', 'mermfluent', 'merm_builder', 'wet'],

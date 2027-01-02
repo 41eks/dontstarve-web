@@ -29,7 +29,7 @@ const HAUNT_PREFABS = ['firehound', 'hound'];
 const profile = {
   file: 'prefabs/hound.lua',
   scenes: standardScenes('icehound', {
-    chains: ['combat'],
+    chains: ['combat', 'ignite'],
     prefabFiles: [
       'prefabs/hound.lua',
       'prefabs/meats.lua',

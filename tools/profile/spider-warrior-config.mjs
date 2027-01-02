@@ -60,7 +60,7 @@ const tuning = [
 const profile = {
   file: 'prefabs/spider.lua',
   scenes: standardScenes('spider_warrior', {
-    chains: ['combat', 'hiredCombat', 'setOnFire', 'sinking'],
+    chains: ['combat', 'freeze', 'hiredCombat', 'setOnFire', 'sinking'],
     // Until it has been washed ashore.
     sinkFor: 400,
     // Webber's tags (prefabs/webber.lua). His gift wins over every spider within 15.

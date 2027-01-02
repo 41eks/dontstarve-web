@@ -83,7 +83,11 @@ const sceneOptions = {
 const profile = {
   file: 'prefabs/spider.lua',
   scenes: [
-    ...standardScenes('spider_moon', { chains: ['combat', 'setOnFire', 'sinking'], sinkFor: 400, ...sceneOptions }),
+    ...standardScenes('spider_moon', {
+      chains: ['combat', 'freeze', 'setOnFire', 'sinking'],
+      sinkFor: 400,
+      ...sceneOptions,
+    }),
     ...standardScenes('spider_moon', {
       chains: ['hiredCombat'],
       // Its spikes come up around what is out of its reach, and most miss: with this seed enough of them hit.

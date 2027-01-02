@@ -79,7 +79,8 @@ const gargoyles = {
 const profile = {
   file: 'prefabs/pigman.lua',
   scenes: standardScenes('moonpig', {
-    chains: ['combat'],
+    // Without a moonbase it dies after 5 s, and is out of the circle of `ignite` before that lights it. On fire it only panics.
+    chains: ['combat', 'freeze', 'setOnFire'],
     prefabFiles: ['prefabs/pigman.lua', 'prefabs/meats.lua', 'prefabs/pigskin.lua'],
     animations: { pigman: archives.map(name => `${name}.zip`), meat: ['meat.zip'], pigskin: ['pigskin.zip'] },
   }),
