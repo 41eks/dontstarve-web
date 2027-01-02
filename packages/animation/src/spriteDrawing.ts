@@ -10,24 +10,22 @@ export interface SpriteDrawingInputs {
   readonly symbolOverrides: boolean;
   readonly hiddenLayers: boolean;
   readonly buildOverrides: boolean;
-  /** The materials carry nothing but what a batch instance can take. */
-  readonly batchableMaterials: boolean;
-  readonly plainMaterials: boolean;
+  /** A batch instance can carry the sprite's style (`batchDrawsStyle`). */
+  readonly styleInBatch: boolean;
 }
 
-/** `batch`: an instance in the shared batches. `mesh`: its own mesh of the appearance every such sprite has. `own`: frames resolved for it alone. */
+/**
+ * `batch`: an instance in the shared batches. `mesh`: its own mesh of the appearance every such sprite has, kept out of the
+ * batches by its `style` if they would otherwise draw the clip. `own`: frames resolved for it alone.
+ */
 export type SpriteDrawing =
-  | { readonly by: 'batch' | 'mesh' }
-  | {
-      readonly by: 'own';
-      readonly because:
-        | Exclude<keyof SpriteDrawingInputs, 'clipInBatch' | 'batchableMaterials' | 'plainMaterials'>
-        | 'materials';
-    };
+  | { readonly by: 'batch' }
+  | { readonly by: 'mesh'; readonly because?: 'style' }
+  | { readonly by: 'own'; readonly because: Exclude<keyof SpriteDrawingInputs, 'clipInBatch' | 'styleInBatch'> };
 
 const BATCH: SpriteDrawing = { by: 'batch' };
 const MESH: SpriteDrawing = { by: 'mesh' };
-const MATERIALS: SpriteDrawing = { by: 'own', because: 'materials' };
+const STYLED_MESH: SpriteDrawing = { by: 'mesh', because: 'style' };
 const DRESSING = (
   ['skinLayers', 'animState', 'composites', 'symbolOverrides', 'hiddenLayers', 'buildOverrides'] as const
 ).map(because => ({ because, drawing: { by: 'own', because } as SpriteDrawing }));
@@ -39,9 +37,8 @@ export function spriteDrawing(inputs: SpriteDrawingInputs): SpriteDrawing {
       return drawing;
     }
   }
-  // An added colour or a bloom alone leaves a batched clip in its batch, whose instance takes it.
-  if (!(inputs.clipInBatch ? inputs.batchableMaterials : inputs.plainMaterials)) {
-    return MATERIALS;
+  if (!inputs.clipInBatch) {
+    return MESH;
   }
-  return inputs.clipInBatch ? BATCH : MESH;
+  return inputs.styleInBatch ? BATCH : STYLED_MESH;
 }

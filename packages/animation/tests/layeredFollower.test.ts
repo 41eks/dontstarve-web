@@ -1,7 +1,9 @@
+import * as THREE from 'three';
 import { expect, it } from 'vitest';
 import { smallHash, type ResolvedSprite } from '../src/animationAssets';
 import { AnimState, mergeAnimStates, resolveAnimState } from '../src/animState';
 import type { AnimElement } from '../src/animationArchive';
+import { SpriteStyle } from '../src/spriteStyle';
 import { resolveDressedFrame, SpriteMaterialDresser, type CompositeSpriteFrame } from '../src/spriteDressing';
 
 const element = (imageHash: number, z: number, imageIndex = 0): AnimElement => ({
@@ -69,4 +71,30 @@ it("preserves each layered follower's symbol colour independently of the owner's
   expect(parts().map(({ multColour }) => multColour)).toEqual([[1, 0.5, 1, 0.6], [1, 1, 1, 0.2], undefined]);
   state.SetSymbolMultColour('socket', 1, 1, 1, 1);
   expect(parts().map(({ multColour }) => multColour)).toEqual([undefined, [1, 1, 1, 0.2], undefined]);
+});
+
+it("gives the owner's style to its own parts, of whichever build, and not to a layered follower", () => {
+  const [body, socket, fire] = Array.from({ length: 3 }, () => new THREE.MeshBasicMaterial({ transparent: true }));
+  const style = new SpriteStyle();
+  const dresser = new SpriteMaterialDresser(style);
+  const parts = () =>
+    resolveDressedFrame([{ elements: [element(BODY, 0), element(SOCKET, 1)] }], {
+      composites: [{ sprites: [{ ...part(FIRE), materials: [fire] }], symbol: SOCKET }],
+      mirrored: false,
+      materials: dresser,
+      visible: () => true,
+      resolveArt: element =>
+        ({ element, materials: [element.imageHash === BODY ? body : socket] }) as unknown as ResolvedSprite,
+    }).map(({ materials }) => materials[0]);
+  expect(parts()).toEqual([socket, fire, body]);
+  style.set('colour', [0.5, 1, 1]);
+  style.set('opacity', 0.4);
+  expect(dresser.refresh()).toBe(true);
+  const [ownSocket, follower, ownBody] = parts();
+  expect(follower).toBe(fire);
+  for (const material of [ownSocket, ownBody]) {
+    expect(material).toMatchObject({ opacity: 0.4, color: { r: 0.5, g: 1, b: 1 } });
+  }
+  expect([socket, fire, body].map(({ opacity }) => opacity)).toEqual([1, 1, 1]);
+  dresser.dispose();
 });

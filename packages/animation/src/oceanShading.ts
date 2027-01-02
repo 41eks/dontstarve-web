@@ -75,12 +75,11 @@ export function oceanShadingMaterialUniforms(
 }
 
 /** Per-instance values: FLOAT_PARAMS in xyz and the ocean blend in w. */
-export function oceanShadingInstanceValues(shading: SpriteOceanShading, target: number[]): number[] {
+export function oceanShadingInstanceValues(shading: SpriteOceanShading, target: Float32Array): void {
   target[0] = shading.float[0];
   target[1] = shading.float[1];
   target[2] = shading.float[2];
   target[3] = shading.blend;
-  return target;
 }
 
 const SCALE = WORLD_SCALE.toFixed(6);

@@ -95,10 +95,13 @@ sprite.playOnce('change', () => sprite.start('idle_loop'));
 岩石的 `PrefabEntityDefinition` 同样声明 `instancedAnimations: 'all'`：`full/med/low`、落石的 `idle/idle_raised`
 按 Lua 保持非循环播放，开采切换姿态后重新选择对应共享图集批次。动画与 build 分离的落石及其
 `swap_boulder2..8` 符号覆盖也按外观合批，实体明暗和拾取代理保持独立。
-月岩壳破碎后在 sprite json 上声明侵蚀量，display 经 `ArchiveSprite.setErosion()` 写入独立的实例侵蚀量，
-深度与颜色 pass 使用同一侵蚀属性；侵蚀量与完成移除都由游戏时间调度器逐 tick 推进，不依赖绘制帧。
-不合批的 sprite（如猎犬、牦牛）由 `SpriteFrameRenderer.setErosion()` 换用自己的材质副本，以 uniform 写入侵蚀量；两条路径的噪声
-代码同在 `spriteErosion.ts`。
+月岩壳破碎后在 sprite json 上声明侵蚀量，display 经 `ArchiveSprite.setErosion()` 写入 sprite 的样式；侵蚀量与完成移除都由
+游戏时间调度器逐 tick 推进，不依赖绘制帧。
+
+颜色、透明度、叠加色、tint、侵蚀和海面参数都在每个 sprite 唯一的 `SpriteStyle`（`spriteStyle.ts`）里，两条绘制路径都读它：
+自己的 mesh 由 `SpriteMaterialDresser` 的 `MESH_STYLE` 写进私有材质，共享批次由 `InstancedSpriteBatches` 的 `BATCH_STYLE`
+写进实例属性，片元代码共用 `styleFragment()`。海面参数在 mesh 上例外，由 `SpriteFrameRenderer.setOceanShading()` 写入。
+批次没有 tint 属性，带 tint 的 sprite 由 `batchDrawsStyle()` 判给自己的 mesh。
 
 `InstancedArchiveSprites` 只绘制 display 层列出的成员：每个 `PrefabDisplay` 在其绘制的 sprite
 变化时把实例（`ArchiveSprite.instanced`）登记到对应批次的成员列表（`bindMembers()`），

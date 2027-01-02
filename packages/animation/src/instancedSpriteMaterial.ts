@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { injectOceanShading } from './oceanShading';
-import { erosionFragment } from './spriteErosion';
+import { styleFragment } from './spriteStyle';
 import type { RgbaSpriteAtlas } from './rgbaSpriteAtlas';
 import {
   SPRITE_PLACEMENT_DECLARATIONS,
@@ -82,9 +82,7 @@ export function createInstancedSpriteMaterial(
         `
       #include <color_fragment>
       diffuseColor.a *= vSpriteOpacity;
-      // AnimState:SetAddColour, added to the art in proportion to its alpha as a dressed sprite's private material does.
-      diffuseColor.rgb += vSpriteAddColour * diffuseColor.a;
-      ${erosionFragment('vSpriteErosion')}
+      ${styleFragment({ add: 'vSpriteAddColour', erosion: 'vSpriteErosion' })}
     `,
       );
     injectOceanShading(shader, { kind: 'attributes' });

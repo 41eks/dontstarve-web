@@ -5,7 +5,8 @@ import { InstancedPartMaterial } from './instancedPartMaterial';
 import { isInstancedPartTable, type InstancedPartFrame, type InstancedPartTable } from './instancedPartTable';
 import { createInstancedSpriteMaterial } from './instancedSpriteMaterial';
 import { createSpriteCameraRotation, type SpritePlacement } from './instancedSpritePlacement';
-import { oceanShadingInstanceValues, type SpriteOceanShading } from './oceanShading';
+import { oceanShadingInstanceValues } from './oceanShading';
+import type { SpriteStyle, SpriteStyleValues } from './spriteStyle';
 import type { RgbaSpriteAtlas, RgbaSpriteAtlasFrame } from './rgbaSpriteAtlas';
 import { registerSceneRenderPass, type SceneRenderPass } from './sceneRenderPass';
 import { spritePerf } from './spritePerf';
@@ -27,13 +28,7 @@ export interface BatchedSprite {
     readonly placement: SpritePlacement;
     /** Its version changes whenever the placement or frame rectangle must be rewritten. */
     readonly spatial?: { readonly version: number };
-    readonly styleVersion: number;
-    readonly colour: THREE.Color;
-    /** AnimState:SetAddColour's rgb. */
-    readonly addColour: THREE.Color;
-    readonly opacity: number;
-    readonly erosion: number;
-    readonly ocean: SpriteOceanShading;
+    readonly style: SpriteStyle;
   };
   /** The display's AnimState light override. */
   readonly member: { readonly lightOverride: number };
@@ -57,16 +52,7 @@ interface InstanceState {
   transformVersion: number;
   styleVersion: number;
   frame?: RgbaSpriteAtlasFrame | InstancedPartFrame;
-  r: number;
-  g: number;
-  b: number;
-  addR: number;
-  addG: number;
-  addB: number;
-  opacity: number;
   light: number;
-  erosion: number;
-  ocean?: SpriteOceanShading;
 }
 /**
  * A page batch's quad and its per-instance sprite attributes. A composed page's instances read their frame's UVs; a
@@ -131,6 +117,58 @@ function writeSlots(
   }
 }
 
+type StyleAttribute = 'instanceColor' | 'spriteTint' | 'spriteErosion' | 'spriteOcean';
+type BatchedField<T> =
+  /** The instance attribute that carries the field, and its components there; fields may share one. */
+  | { readonly attribute: StyleAttribute; write(value: T, out: Float32Array): void }
+  /** No attribute carries it: a sprite with such a value draws its own mesh instead. */
+  | { drawable(value: T): boolean };
+
+/** How a batch draws each field of a sprite's style; `SpriteMaterialDresser` has the same table for a mesh. */
+const BATCH_STYLE: { readonly [K in keyof SpriteStyleValues]: BatchedField<SpriteStyleValues[K]> } = {
+  colour: { attribute: 'instanceColor', write: (colour, out) => out.set(colour) },
+  add: { attribute: 'spriteTint', write: (add, out) => out.set(add) },
+  opacity: {
+    attribute: 'spriteTint',
+    write: (opacity, out) => {
+      out[3] = opacity;
+    },
+  },
+  erosion: {
+    attribute: 'spriteErosion',
+    write: (erosion, out) => {
+      out[0] = erosion;
+    },
+  },
+  ocean: { attribute: 'spriteOcean', write: oceanShadingInstanceValues },
+  tint: { drawable: ({ amount }) => amount === 0 },
+};
+
+type StyleWrite = (style: SpriteStyleValues, out: Float32Array) => void;
+const STYLE_ATTRIBUTES = new Map<StyleAttribute, StyleWrite[]>();
+const STYLE_LIMITS: ((style: SpriteStyleValues) => boolean)[] = [];
+function addBatchedField<K extends keyof SpriteStyleValues>(field: K): void {
+  const row: BatchedField<SpriteStyleValues[K]> = BATCH_STYLE[field];
+  if ('drawable' in row) {
+    STYLE_LIMITS.push(style => row.drawable(style[field]));
+    return;
+  }
+  const writes = STYLE_ATTRIBUTES.get(row.attribute) ?? [];
+  writes.push((style, out) => row.write(style[field], out));
+  STYLE_ATTRIBUTES.set(row.attribute, writes);
+}
+(Object.keys(BATCH_STYLE) as (keyof SpriteStyleValues)[]).forEach(field => addBatchedField(field));
+
+/** Whether an instance can carry the whole of `style`. */
+export function batchDrawsStyle(style: SpriteStyleValues): boolean {
+  for (const drawable of STYLE_LIMITS) {
+    if (!drawable(style)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function disposeBatch(batch: PageBatch): void {
   batch.group.removeFromParent();
   batch.colour.dispose();
@@ -156,7 +194,6 @@ export class InstancedSpriteBatches {
    */
   readonly cameraRotation = createSpriteCameraRotation();
   private readonly attributeValues = new Float32Array(4);
-  private readonly oceanValues: number[] = [0, 0, 0, 0];
 
   /** `pass` is registered on each scene's batch group, so it runs while any batch is drawn. */
   private readonly pass: SceneRenderPass;
@@ -352,14 +389,10 @@ export class InstancedSpriteBatches {
     const partFrame = batch.geometry.getAttribute('partFrame');
     const rect = batch.geometry.getAttribute('spriteRect');
     const scale = batch.geometry.getAttribute('spriteScale');
-    const tint = batch.geometry.getAttribute('spriteTint');
     const lightOverride = batch.geometry.getAttribute('spriteLightOverride');
-    const erosion = batch.geometry.getAttribute('spriteErosion');
-    const ocean = batch.geometry.getAttribute('spriteOcean');
     const oceanOrigin = batch.geometry.getAttribute('spriteOceanOrigin');
     const writer = batch.attributes,
-      values = this.attributeValues,
-      oceanValues = this.oceanValues;
+      values = this.attributeValues;
     writer.begin();
     for (let index = 0; index < end - start; index++) {
       const { entry, member, frame } = entries[start + index];
@@ -370,15 +403,7 @@ export class InstancedSpriteBatches {
           id: -1,
           transformVersion: -1,
           styleVersion: -1,
-          r: NaN,
-          g: NaN,
-          b: NaN,
-          addR: NaN,
-          addG: NaN,
-          addB: NaN,
-          opacity: NaN,
           light: NaN,
-          erosion: NaN,
         };
       }
       const first = index * slots;
@@ -422,41 +447,21 @@ export class InstancedSpriteBatches {
         values[0] = previous.light = light;
         writeSlots(writer, lightOverride, first, slots, values);
       }
-      if (replaced || previous.styleVersion !== entry.styleVersion) {
-        if (
-          replaced ||
-          previous.r !== entry.colour.r ||
-          previous.g !== entry.colour.g ||
-          previous.b !== entry.colour.b
-        ) {
-          values[0] = previous.r = entry.colour.r;
-          values[1] = previous.g = entry.colour.g;
-          values[2] = previous.b = entry.colour.b;
-          writeSlots(writer, batch.colour.instanceColor!, first, slots, values);
+      // The attributes only mark the values that are other ones for upload.
+      if (replaced || previous.styleVersion !== entry.style.version) {
+        for (const [attribute, writes] of STYLE_ATTRIBUTES) {
+          for (const write of writes) {
+            write(entry.style, values);
+          }
+          writeSlots(
+            writer,
+            attribute === 'instanceColor' ? batch.colour.instanceColor! : batch.geometry.getAttribute(attribute),
+            first,
+            slots,
+            values,
+          );
         }
-        const add = entry.addColour;
-        if (
-          replaced ||
-          previous.addR !== add.r ||
-          previous.addG !== add.g ||
-          previous.addB !== add.b ||
-          previous.opacity !== entry.opacity
-        ) {
-          values[0] = previous.addR = add.r;
-          values[1] = previous.addG = add.g;
-          values[2] = previous.addB = add.b;
-          values[3] = previous.opacity = entry.opacity;
-          writeSlots(writer, tint, first, slots, values);
-        }
-        if (replaced || previous.erosion !== entry.erosion) {
-          values[0] = previous.erosion = entry.erosion;
-          writeSlots(writer, erosion, first, slots, values);
-        }
-        if (replaced || previous.ocean !== entry.ocean) {
-          previous.ocean = entry.ocean;
-          writeSlots(writer, ocean, first, slots, oceanShadingInstanceValues(entry.ocean, oceanValues));
-        }
-        previous.styleVersion = entry.styleVersion;
+        previous.styleVersion = entry.style.version;
       }
       previous.id = entry.id;
       previous.frame = frame;

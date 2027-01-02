@@ -9,6 +9,7 @@ import {
   type ParsedBuild,
   type ResolvedSprite,
 } from './animationAssets';
+import { SpriteStyle, styleFragment, type SpriteStyleValues } from './spriteStyle';
 import { animStateVisible, drawOrder, resolveAnimStateSymbol, type ResolvedAnimState } from './animState';
 
 /**
@@ -56,8 +57,8 @@ export const inSymbolFrames = (element: AnimElement, frames: SymbolFrames | unde
   !frames || (element.imageIndex >= frames[0] && element.imageIndex < frames[1]);
 
 /**
- * `colour` / `amount` blend the art towards a colour (Wortox's portal tint); `add` is AnimState:SetAddColour's rgb, added to
- * the art in proportion to its alpha.
+ * `colour` / `amount` blend the art towards a colour (Wortox's portal tint); `add` is AnimState:SetAddColour's rgb. They are
+ * the `tint` and `add` of the sprite's style.
  */
 export interface SpriteTint {
   readonly colour: readonly number[];
@@ -104,141 +105,205 @@ export function resolveOverrideArt(
   return undefined;
 }
 
-/** What each bloom halo material blurs. */
-const haloSources = new WeakMap<
-  THREE.MeshBasicMaterial,
-  { readonly base: THREE.MeshBasicMaterial; readonly image: BuildImage }
->();
+/** A private material of one sprite: its source, and the uniforms its program reads the style from. */
+interface StyledMaterial {
+  readonly material: THREE.MeshBasicMaterial;
+  readonly source: THREE.MeshBasicMaterial;
+  /** The alpha that is the material's own, which the style's opacity multiplies: a halo's. */
+  readonly alpha: number;
+}
+
+interface StyleUniforms {
+  readonly spriteAdd: { readonly value: THREE.Color };
+  readonly spriteTintColour: { readonly value: THREE.Color };
+  readonly spriteTintAmount: THREE.IUniform<number>;
+  readonly spriteErosion: THREE.IUniform<number>;
+}
 
 /**
- * Private material copies of one sprite for AnimState:SetMultColour, alpha and SetAddColour-like tint, and the bloom
- * halos of its dressed materials. Source materials are returned unchanged while nothing is applied.
+ * How a sprite's own materials take each field of its style; `InstancedSpriteBatches` has the same table for a batch.
+ * `plain` is the value the source materials already show.
+ */
+const MESH_STYLE: {
+  readonly [K in keyof SpriteStyleValues]: {
+    plain(value: SpriteStyleValues[K]): boolean;
+    uniform?(value: SpriteStyleValues[K], uniforms: StyleUniforms): void;
+    material?(value: SpriteStyleValues[K], styled: StyledMaterial): void;
+  };
+} = {
+  colour: {
+    plain: ([r, g, b]) => r === 1 && g === 1 && b === 1,
+    material: ([r, g, b], { material, source }) => {
+      material.color.setRGB(source.color.r * r, source.color.g * g, source.color.b * b);
+    },
+  },
+  opacity: {
+    // Only a sprite with materials of its own changes it; the source's is the build's.
+    plain: () => true,
+    material: (opacity, { material, alpha }) => {
+      material.opacity = opacity * alpha;
+    },
+  },
+  add: {
+    plain: ([r, g, b]) => r === 0 && g === 0 && b === 0,
+    uniform: (add, { spriteAdd }) => spriteAdd.value.setRGB(...add),
+  },
+  tint: {
+    plain: ({ amount }) => amount === 0,
+    uniform: ({ colour, amount }, { spriteTintColour, spriteTintAmount }) => {
+      spriteTintColour.value.setRGB(...colour);
+      spriteTintAmount.value = amount;
+    },
+  },
+  erosion: {
+    plain: erosion => erosion === 0,
+    uniform: (erosion, { spriteErosion }) => {
+      spriteErosion.value = erosion;
+    },
+  },
+  // Its vertex shader differs, so the frame renderer adds it with the depth offset (`SpriteFrameRenderer.setOceanShading`).
+  ocean: { plain: () => true },
+};
+const STYLE_FIELDS = Object.keys(MESH_STYLE) as (keyof SpriteStyleValues)[];
+const plainField = <K extends keyof SpriteStyleValues>(style: SpriteStyleValues, field: K): boolean =>
+  MESH_STYLE[field].plain(style[field]);
+
+/**
+ * The materials one sprite's own mesh draws with: the shared sources while its style is plain, else private copies that
+ * take the style, whichever build, skin or override a part's art is of. Bloom halos are always the sprite's own.
  */
 export class SpriteMaterialDresser {
-  private readonly colour = new THREE.Color(1, 1, 1);
-  private opacity = 1;
-  private readonly tintAmount = { value: 0 };
-  private readonly tintColour = { value: new THREE.Color() };
-  private readonly addColour = { value: new THREE.Color(0, 0, 0) };
-  private readonly privateMaterials = new Map<THREE.MeshBasicMaterial, THREE.MeshBasicMaterial>();
-  private readonly bloomMaterials = new Map<THREE.MeshBasicMaterial, Map<BuildImage, THREE.MeshBasicMaterial>>();
+  private readonly style: SpriteStyle;
+  private readonly owned: boolean;
+  private readonly uniforms: StyleUniforms = {
+    spriteAdd: { value: new THREE.Color(0, 0, 0) },
+    spriteTintColour: { value: new THREE.Color() },
+    spriteTintAmount: { value: 0 },
+    spriteErosion: { value: 0 },
+  };
+  private readonly copies = new Map<THREE.MeshBasicMaterial, StyledMaterial>();
+  private readonly halos = new Map<THREE.MeshBasicMaterial, Map<BuildImage, StyledMaterial>>();
+  /** The styled list of each source list, so that a frame's parts keep sharing theirs. */
+  private lists = new WeakMap<readonly THREE.MeshBasicMaterial[], THREE.MeshBasicMaterial[]>();
+  private plain = true;
 
-  /** Nothing dresses the source materials, so frames may be shared. */
-  get plain(): boolean {
-    return this.privateMaterials.size === 0 && this.undressed;
-  }
-  /**
-   * Nothing but the added colour applies: a shared batch, which takes the added colour per instance and never reads
-   * these materials, may still draw the sprite.
-   */
-  get batchable(): boolean {
-    return (
-      this.opacity === 1 &&
-      this.tintAmount.value === 0 &&
-      this.colour.r === 1 &&
-      this.colour.g === 1 &&
-      this.colour.b === 1
-    );
-  }
-  /** AnimState:SetAddColour's rgb. */
-  get add(): readonly [number, number, number] {
-    const add = this.addColour.value;
-    return [add.r, add.g, add.b];
-  }
-  private get undressed(): boolean {
-    const add = this.addColour.value;
-    return this.batchable && add.r === 0 && add.g === 0 && add.b === 0;
-  }
-
-  setColour(colour: readonly number[]): void {
-    this.colour.setRGB(colour[0], colour[1], colour[2]);
+  /** `owned`: the sprite draws with materials of its own even while its style is plain. */
+  constructor(style: SpriteStyle = new SpriteStyle(), owned = false) {
+    this.style = style;
+    this.owned = owned;
     this.refresh();
   }
-  setOpacity(opacity: number): void {
-    this.opacity = opacity;
-    this.refresh();
-  }
-  setTint(tint: SpriteTint): void {
-    this.tintAmount.value = tint.amount;
-    this.tintColour.value.setRGB(tint.colour[0], tint.colour[1], tint.colour[2]);
-    const add = tint.add ?? [0, 0, 0];
-    this.addColour.value.setRGB(add[0], add[1], add[2]);
-  }
 
-  private refresh(): void {
-    for (const [source, material] of this.privateMaterials) {
-      material.color.copy(source.color).multiply(this.colour);
-      material.opacity = source.opacity * this.opacity;
+  /** Gives the style's values to the materials; returns whether the sprite now draws with other ones. */
+  refresh(): boolean {
+    for (const field of STYLE_FIELDS) {
+      this.writeUniforms(field);
     }
-    for (const [base, halos] of this.bloomMaterials) {
-      for (const halo of halos.values()) {
-        halo.color.copy(base.color);
+    for (const styled of this.copies.values()) {
+      this.writeMaterial(styled);
+    }
+    for (const halos of this.halos.values()) {
+      for (const styled of halos.values()) {
+        this.writeMaterial(styled);
       }
     }
+    const plain = !this.owned && STYLE_FIELDS.every(field => plainField(this.style, field));
+    if (plain === this.plain) {
+      return false;
+    }
+    this.plain = plain;
+    this.lists = new WeakMap();
+    return true;
   }
 
-  dress(source: THREE.MeshBasicMaterial, halo?: BuildImage): THREE.MeshBasicMaterial {
-    // A layered follower's halo in its owner's frame: cloning it would lose its blur, so it is made again for this sprite.
-    const bloomed = !halo && !this.undressed ? haloSources.get(source) : undefined;
-    if (bloomed) {
-      return this.bloom(this.dress(bloomed.base), bloomed.image);
-    }
-    let material = this.privateMaterials.get(source);
-    if (!material && this.undressed) {
-      material = source;
-    }
-    if (!material) {
-      material = source.clone();
-      material.color.copy(source.color).multiply(this.colour);
-      material.opacity = source.opacity * this.opacity;
-      // clone() keeps the authored material properties, but deliberately omits renderer-installed compile hooks.
-      // Copying the source's lighting hook would install world lighting twice when this private material is drawn.
-      const previousCompile = material.onBeforeCompile.bind(material),
-        previousKey = material.customProgramCacheKey();
-      material.onBeforeCompile = (shader, renderer) => {
-        previousCompile(shader, renderer);
-        shader.uniforms.spriteTintAmount = this.tintAmount;
-        shader.uniforms.spriteTintColour = this.tintColour;
-        shader.uniforms.spriteAddColour = this.addColour;
-        shader.fragmentShader =
-          'uniform float spriteTintAmount;\nuniform vec3 spriteTintColour;\nuniform vec3 spriteAddColour;\n' +
-          shader.fragmentShader.replace(
-            '#include <color_fragment>',
-            '#include <color_fragment>\ndiffuseColor.rgb = diffuseColor.rgb * (1.0 - spriteTintAmount) + spriteTintColour * spriteTintAmount + spriteAddColour * diffuseColor.a;',
-          );
-      };
-      material.customProgramCacheKey = () => previousKey + ':spriteTint';
-      this.privateMaterials.set(source, material);
-    }
-    return halo ? this.bloom(material, halo) : material;
+  private writeUniforms<K extends keyof SpriteStyleValues>(field: K): void {
+    MESH_STYLE[field].uniform?.(this.style[field], this.uniforms);
+  }
+  private writeMaterial(styled: StyledMaterial): void {
+    const write = <K extends keyof SpriteStyleValues>(field: K) =>
+      MESH_STYLE[field].material?.(this.style[field], styled);
+    STYLE_FIELDS.forEach(field => write(field));
   }
 
-  private bloom(base: THREE.MeshBasicMaterial, image: BuildImage): THREE.MeshBasicMaterial {
-    let halos = this.bloomMaterials.get(base);
-    if (!halos) {
-      this.bloomMaterials.set(base, (halos = new Map()));
+  /** What to draw a part's `materials` with. */
+  dress(materials: THREE.MeshBasicMaterial[]): THREE.MeshBasicMaterial[] {
+    if (this.plain) {
+      return materials;
     }
-    let material = halos.get(image);
-    if (!material) {
-      halos.set(image, (material = createBloomMaterial(base, image)));
-      haloSources.set(material, { base, image });
+    let list = this.lists.get(materials);
+    if (!list) {
+      this.lists.set(materials, (list = materials.map(source => this.copy(source))));
     }
-    return material;
+    return list;
+  }
+
+  /** What to draw the bloom halo of a part with `image` with. */
+  bloom(materials: readonly THREE.MeshBasicMaterial[], image: BuildImage): THREE.MeshBasicMaterial[] {
+    return materials.map(source => {
+      let halos = this.halos.get(source);
+      if (!halos) {
+        this.halos.set(source, (halos = new Map()));
+      }
+      let styled = halos.get(image);
+      if (!styled) {
+        const material = createBloomMaterial(source, image);
+        halos.set(image, (styled = this.adopt({ material, source, alpha: material.opacity })));
+      }
+      return styled.material;
+    });
+  }
+
+  private copy(source: THREE.MeshBasicMaterial): THREE.MeshBasicMaterial {
+    let styled = this.copies.get(source);
+    if (!styled) {
+      // clone() keeps the authored material properties and compile method, but omits the hooks a renderer installs on the
+      // source: copying its lighting hook would install world lighting twice when this private material is drawn.
+      this.copies.set(source, (styled = this.adopt({ material: source.clone(), source, alpha: 1 })));
+    }
+    return styled.material;
+  }
+
+  /** Makes the material's program read the style. */
+  private adopt(styled: StyledMaterial): StyledMaterial {
+    const { material } = styled;
+    const compile = material.onBeforeCompile.bind(material),
+      key = material.customProgramCacheKey();
+    material.onBeforeCompile = (shader, renderer) => {
+      compile(shader, renderer);
+      for (const [name, uniform] of Object.entries(this.uniforms)) {
+        shader.uniforms[name] = uniform;
+      }
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform vec3 spriteAdd;\nuniform vec3 spriteTintColour;\nuniform float spriteTintAmount;\nuniform float spriteErosion;',
+        )
+        .replace('#include <color_fragment>', `#include <color_fragment>${STYLE_UNIFORM_FRAGMENT}`);
+    };
+    material.customProgramCacheKey = () => `${key}:sprite-style`;
+    this.writeMaterial(styled);
+    return styled;
   }
 
   dispose(): void {
-    for (const material of this.privateMaterials.values()) {
+    for (const { material } of this.copies.values()) {
       material.dispose();
     }
-    this.privateMaterials.clear();
-    for (const halos of this.bloomMaterials.values()) {
-      for (const material of halos.values()) {
+    this.copies.clear();
+    for (const halos of this.halos.values()) {
+      for (const { material } of halos.values()) {
         material.dispose();
       }
     }
-    this.bloomMaterials.clear();
+    this.halos.clear();
   }
 }
+
+const STYLE_UNIFORM_FRAGMENT = styleFragment({
+  add: 'spriteAdd',
+  erosion: 'spriteErosion',
+  tint: { colour: 'spriteTintColour', amount: 'spriteTintAmount' },
+});
 
 /** What one sprite draws over its frame elements. */
 export interface FrameDressing {
@@ -273,6 +338,8 @@ export function resolveDressedFrame(
   const followers = new Map<number, CompositeSpriteFrame[]>();
   // Each halo part, with the unpadded image its blur is bounded to.
   const halos = new Map<ResolvedSprite, BuildImage>();
+  // The followers' parts: other entities, which come in materials of their own style and take none of this sprite's.
+  const foreign = new Set<ResolvedSprite>();
   for (const fx of composites) {
     const entries = followers.get(fx.symbol) ?? [];
     entries.push(fx);
@@ -306,13 +373,20 @@ export function resolveDressedFrame(
         const bloomed = animState?.blooms.has(element.imageHash)
           ? dressed.flatMap(part => [bloomHalo(part, halos), part])
           : dressed;
+        followed.forEach(part => foreign.add(part));
         return followed.length > 0 ? [...bloomed, ...followed] : bloomed;
       }),
   );
-  return sprites.map(sprite => ({
-    ...sprite,
-    materials: sprite.materials.map(material => dressing.materials.dress(material, halos.get(sprite))),
-  }));
+  return sprites.map(sprite => {
+    if (foreign.has(sprite)) {
+      return sprite;
+    }
+    const halo = halos.get(sprite);
+    return {
+      ...sprite,
+      materials: halo ? dressing.materials.bloom(sprite.materials, halo) : dressing.materials.dress(sprite.materials),
+    };
+  });
 }
 
 const BLOOM_PADDING = 12;

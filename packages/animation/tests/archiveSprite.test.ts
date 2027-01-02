@@ -369,24 +369,53 @@ it('erodes a sprite the batches do not draw through its own materials, in place,
     expect(own).not.toBe(shared);
     expect(own.customProgramCacheKey()).not.toBe(shared.customProgramCacheKey());
     const shader = compile(own);
-    expect(shader.fragmentShader).toContain('if (erosionNoise < spriteErosionAmount) discard;');
+    expect(shader.fragmentShader).toContain('if (erosionNoise < spriteErosion) discard;');
     expect(compile(shared).fragmentShader).not.toContain('erosionNoise');
     // A further amount only moves the uniform; a tinted sprite's private materials keep it.
     eroded.setErosion(0.5);
     expect(materials(eroded)[0]).toBe(own);
-    expect(shader.uniforms.spriteErosionAmount.value).toBe(0.5);
+    expect(shader.uniforms.spriteErosion.value).toBe(0.5);
     eroded.setTint({ colour: [1, 0, 0], amount: 0.5 });
-    expect(eroded.drawing).toEqual({ by: 'own', because: 'materials' });
+    expect(eroded.drawing).toEqual({ by: 'mesh' });
     const tinted = compile(materials(eroded)[0]);
     expect(tinted.fragmentShader).toContain('spriteTintAmount');
-    expect(tinted.uniforms.spriteErosionAmount.value).toBe(0.5);
+    expect(tinted.uniforms.spriteErosion.value).toBe(0.5);
     eroded.setTint({ colour: [1, 1, 1], amount: 0 });
     eroded.setErosion(0);
-    expect(compile(materials(eroded)[0]).fragmentShader).not.toContain('erosionNoise');
+    expect(materials(eroded)[0]).toBe(shared);
     expect(materials(sibling)[0]).toBe(shared);
   } finally {
     eroded.dispose();
     sibling.dispose();
+    assets.dispose();
+  }
+});
+
+it('keeps its colour and opacity on the art of another build, whose shared materials stay as they were', async () => {
+  const assets = new ArchiveSpriteAssets();
+  const definition = {
+    animationArchive: 'hound_basic.zip',
+    buildArchives: ['hound_ocean.zip'],
+    bank: 'hound',
+    animation: 'idle',
+    loop: true,
+  };
+  const sprite = await createSharedArchiveSprite(assets, definition, { colour: [1, 1, 1], opacity: 1 });
+  const materials = () =>
+    (sprite.model.children[0].children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial[]>).material;
+  try {
+    sprite.setColour([0.5, 0.25, 1]);
+    sprite.setOpacity(0.4);
+    const [animations, build] = await Promise.all([
+      assets.loadAnimation('hound_basic.zip'),
+      assets.loadBuild('hound_red_ocean.zip'),
+    ]);
+    sprite.setArtSource({ animations, bank: smallHash('hound'), build } as never);
+    expect(materials()[0].map).toBe(build.materials[0].map);
+    expect(materials()[0]).toMatchObject({ opacity: 0.4, color: { r: 0.5, g: 0.25, b: 1 } });
+    expect(build.materials[0]).toMatchObject({ opacity: 1, color: { r: 1, g: 1, b: 1 } });
+  } finally {
+    sprite.dispose();
     assets.dispose();
   }
 });
