@@ -82,8 +82,7 @@ export class SpriteStyle implements SpriteStyleValues {
 export interface StyleExpressions {
   readonly add: string;
   readonly erosion: string;
-  /** The shared batches draw no tint, which `batchesDraw` keeps out of them. */
-  readonly tint?: { readonly colour: string; readonly amount: string };
+  readonly tint: { readonly colour: string; readonly amount: string };
 }
 
 /**
@@ -91,7 +90,7 @@ export interface StyleExpressions {
  * opacity: blend it to the tint, add the added colour, then cut it away in noise over its atlas texels.
  */
 export const styleFragment = ({ add, erosion, tint }: StyleExpressions): string => `
-      ${tint ? `diffuseColor.rgb = mix(diffuseColor.rgb, ${tint.colour}, ${tint.amount});` : ''}
+      diffuseColor.rgb = mix(diffuseColor.rgb, ${tint.colour}, ${tint.amount});
       diffuseColor.rgb += ${add} * diffuseColor.a;
       if (${erosion} > 0.0) {
         float erosionNoise = fract(sin(dot(vMapUv * 1024.0, vec2(12.9898, 78.233))) * 43758.5453);

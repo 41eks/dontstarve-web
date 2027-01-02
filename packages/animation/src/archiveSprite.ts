@@ -1,4 +1,3 @@
-import { batchDrawsStyle } from './instancedSpriteBatches';
 import { SpriteStyle, type SpriteStyleValues } from './spriteStyle';
 import { spriteDrawing, type SpriteDrawing, type SpriteDrawingInputs } from './spriteDrawing';
 import * as THREE from 'three';
@@ -548,9 +547,6 @@ function constructArchiveSprite(
     get buildOverrides() {
       return buildOverrides.size > 0;
     },
-    get styleInBatch() {
-      return batchDrawsStyle(style);
-    },
   };
   const dressed = () => spriteDrawing(drawingInputs).by === 'own';
   let resolvedFrame: readonly ResolvedSprite[] | undefined;
@@ -721,11 +717,10 @@ function constructArchiveSprite(
     if (disposed) {
       return;
     }
-    const inBatch = batchDrawsStyle(style);
     if (!style.set(field, value)) {
       return;
     }
-    if (dresser.refresh() || batchDrawsStyle(style) !== inBatch) {
+    if (dresser.refresh()) {
       redraw();
     }
     renderer.syncDepthOffset();

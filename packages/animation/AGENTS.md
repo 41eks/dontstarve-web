@@ -9,7 +9,7 @@
 
 ## Sprite style
 
-- 整个 sprite 的颜色类状态只存在 `SpriteStyle` 中，不在材质、实例或 renderer 上另存一份。新增字段时在 `SpriteStyleValues` 声明，并在 `MESH_STYLE`（`spriteDressing.ts`）和 `BATCH_STYLE`（`instancedSpriteBatches.ts`）各加一行；缺一行不能通过类型检查。批次不支持的字段写 `drawable`，不在 setter 里另加判断。
+- 整个 sprite 的颜色类状态只存在 `SpriteStyle` 中，不在材质、实例或 renderer 上另存一份。新增字段时在 `SpriteStyleValues` 声明，并在 `MESH_STYLE`（`spriteDressing.ts`）和 `BATCH_STYLE`（`instancedSpriteBatches.ts`）各加一行；缺一行不能通过类型检查。样式不决定 sprite 是否合批。
 - 两条路径的片元效果写在 `styleFragment()` 一处，只由参数区分 uniform 和 varying。
 
 ## Billboard drawing order and wall facing

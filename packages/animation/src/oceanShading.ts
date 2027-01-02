@@ -108,7 +108,7 @@ export function injectOceanShading(shader: THREE.WebGLProgramParametersWithUnifo
       uniform float dstShaderTime;
       varying vec3 vDstOceanWorld;
       varying vec4 vDstOceanParams;
-      ${attributes ? 'attribute vec4 spriteOcean;\n      attribute vec2 spriteOceanOrigin;' : 'uniform vec3 dstFloatParams;\n      uniform float dstOceanBlend;'}
+      ${attributes ? 'attribute vec4 spriteOcean;' : 'uniform vec3 dstFloatParams;\n      uniform float dstOceanBlend;'}
     `,
     )
     .replace(
@@ -122,8 +122,8 @@ export function injectOceanShading(shader: THREE.WebGLProgramParametersWithUnifo
           dstLocal = instanceMatrix * dstLocal;
         #endif
         vec4 dstWorld = modelMatrix * dstLocal;
-        // MatrixW's translation: the batch carries each entity's, a sprite's own mesh sits at its visual's origin.
-        vec2 dstOrigin = ${attributes ? 'spriteOceanOrigin' : '(modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz'};
+        // MatrixW's translation: each instance's in a batch, a sprite's own mesh sits at its visual's origin.
+        vec2 dstOrigin = ${attributes ? 'instanceMatrix[3].xz' : '(modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz'};
         if (dstParams.z > 0.0) {
           dstWorld.y += sin((dstOrigin.x + dstOrigin.y) / ${SCALE} + dstShaderTime * 3.0) * 0.025 * ${SCALE};
           gl_Position = projectionMatrix * viewMatrix * dstWorld;
