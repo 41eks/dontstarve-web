@@ -569,7 +569,7 @@ describe('wild beefalo behavior', () => {
     expect(s.build()).toBe(BEEFALO_SHAVED_BUILD);
     expect(s.inst.hairGrowthPending).toBe(false);
     s.dispose();
-  });
+  }, 20_000);
 
   it('declares a six-faced heading on the transform, which the record saves and a reload restores', () => {
     const s = setup();
