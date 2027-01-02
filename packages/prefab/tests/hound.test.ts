@@ -1,3 +1,4 @@
+import { GARGOYLE_IDS, gargoylePrefabs } from '../src/gargoyles';
 import { burnFxPrefabs } from '../src/burnFx';
 import { addPlayer } from '../../../tests/fixtures/mockAllPlayers';
 import { mockItemSpawner, mockWorldFx } from '../../../tests/fixtures/mockSpawnPrefab';
@@ -126,6 +127,7 @@ async function setup() {
   TheWorld.AddComponent('hounded', { SummonSpawn } as never);
   prefabs.register(houndPrefabs());
   prefabs.register(wargletPrefabs());
+  prefabs.register(gargoylePrefabs());
   prefabs.register(pigmanPrefabs({ physics } as Parameters<typeof pigmanPrefabs>[0]));
   const registry = new EntityRegistry([], prefabs, () => position);
   registry.registerPrefabs(PREFAB_DEFINITIONS.hounds);
@@ -372,8 +374,11 @@ it('spawns moon beasts at a charging base, morphs hounds and werepigs and petrif
     expect(pack()).toHaveLength(spawner.maxspawns);
 
     vi.spyOn(PrefabInstance.prototype, 'IsAsleep').mockReturnValue(true);
+    const beasts = pack().length;
     spawner.Stop();
     expect(pack()).toHaveLength(0);
+    // Each leaves a statue in its place.
+    expect(GARGOYLE_IDS.flatMap(id => [...context.prefabs.instances(id)])).toHaveLength(beasts);
     scheduler.advance(spawner.period * 2);
     expect(pack()).toHaveLength(0);
   } finally {

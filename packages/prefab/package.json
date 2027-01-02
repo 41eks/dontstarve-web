@@ -96,6 +96,7 @@
     "./statue_marble": "./src/statue_marble.ts",
     "./statuemaxwell": "./src/statuemaxwell.ts",
     "./sculptures": "./src/sculptures.ts",
+    "./gargoyles": "./src/gargoyles.ts",
     "./stalagmite": "./src/stalagmite.ts",
     "./rocks": "./src/rocks.ts",
     "./cavein_boulder": "./src/cavein_boulder.ts",

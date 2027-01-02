@@ -7569,6 +7569,160 @@
       "frames": 12
     }
   ],
+  "sculpture_hound.zip": [
+    {
+      "name": "atk_pre",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "atk",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "atk2",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "death_pre",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 11
+    },
+    {
+      "name": "death",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "death2",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "transform_atk",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_atk2",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_death",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_death2",
+      "bank": 2715070402,
+      "frameRate": 30.0,
+      "frames": 15
+    }
+  ],
+  "sculpture_werepig.zip": [
+    {
+      "name": "atk_pre",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "atk",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "atk2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "death_pre",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "death",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "death2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "howl_pre",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 12
+    },
+    {
+      "name": "howl",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 1
+    },
+    {
+      "name": "howl2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 2
+    },
+    {
+      "name": "transform_atk",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_atk2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_death",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_death2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_howl",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    },
+    {
+      "name": "transform_howl2",
+      "bank": 3398204523,
+      "frameRate": 30.0,
+      "frames": 15
+    }
+  ],
   "punchingbag.zip": [
     {
       "name": "place",

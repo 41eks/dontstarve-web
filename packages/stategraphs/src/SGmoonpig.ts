@@ -328,7 +328,7 @@ const states: StateDefinition<Inst, Name, Spec>[] = [
     ],
   }),
 
-  // Lua 288-326. prefabs/gargoyles.lua enters it as a gargoyle turns back into a moonpig; gargoyles are not ported.
+  // Lua 288-326. prefabs/gargoyles.lua enters it as a gargoyle turns back into a moonpig.
   State<Inst, Name, Spec, 'reanimate'>({
     name: 'reanimate',
     tags: ['busy', 'noelectrocute', 'noknockback'],

@@ -38,6 +38,7 @@ import { StateGraphInstance } from '../../stategraphs/src/stategraph';
 import { addComponent } from '../src/components';
 import { MOONPIG_CONFIG } from '../src/generated/moonpig.schema';
 import { PIGMAN_CONFIG } from '../src/generated/pigman.schema';
+import { gargoylePrefabs } from '../src/gargoyles';
 import { PigmanInstance, pigmanPrefabs, SetWerePig } from '../src/pigman';
 import { createEmptyEntity, PrefabEntityManager, PrefabInstance } from '../src/prefabInstance';
 import { SoundEmitter } from '../src/soundEmitter';
@@ -139,6 +140,7 @@ async function setup() {
     tickingarea: area.query,
     physics,
   });
+  prefabs.register(gargoylePrefabs());
   prefabs.register(
     pigmanPrefabs({
       physics,

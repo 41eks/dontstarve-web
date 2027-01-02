@@ -1113,6 +1113,11 @@ ENTITIES = {
     # sculptures.lua saves only the workable (savestate, maxwork SCULPTURE_COMPLETE_WORK). The two-piece
     # sculpture_knight and the rook and bishop sculptures are not ported.
     'sculpture_knightbody': entity({'workable': work_left(10, maxwork=10, require_maxwork=True, keep='source')}),
+    # gargoyles.lua has no OnSave: the workable has savestate (GARGOYLE_MINE, maxwork never set), and the pigs are named.
+    **{f'gargoyle_{name}': entity({'workable': work_left(4, require_maxwork=True, keep='source'),
+                                   'savedrotation': saved_rotation,
+                                   **({'named': pig_name} if name.startswith('werepig') else {})})
+       for name in ('houndatk', 'hounddeath', 'werepigatk', 'werepigdeath', 'werepighowl')},
     # tentacle_pillar.lua saves overtaken, health and linked teleporters. The project writes maximum health
     # (TENTACLE_PILLAR_HEALTH) and drops teleporter links because it does not restore them.
     'tentacle_pillar': entity({'overtaken': flag('overtaken'),

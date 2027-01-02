@@ -120,6 +120,7 @@ uv run scripts/saveconvert/import-dst-region.py \
 - `statue_marble`、`statue_marble_muse`、`statue_marble_pawn` 保留 `typeid`（1～4）和组件 `workable`（`maxwork` 为未设置的 -1，`workleft` 0～10）。读档按 `typeid` 换 `swap_statue` 外观，按工作量选 `full`／`med`／`low`。源码读档时把 1、4 型改名为 `statue_marble_muse`／`statue_marble_pawn`（`SetPrefabName`），项目保留生成时的 ID。
 - `statuemaxwell` → `statueMaxwell`：`charlies_work`、`charlie_test` 只接受 `true`。`charlies_work` 读档时加藤蔓 build；源码读档会丢弃 `charlie_test`，下一帧重新判定。工作量不入档（`savestate` 未开）。
 - `sculpture_knightbody` 只保留组件 `workable`（`maxwork` 必须为 10，`workleft` 0～10）。读档时工作量高于 6 为修好状态，0 为挖开待修复状态，其余保持覆盖状态。
+- `gargoyle_houndatk`、`gargoyle_hounddeath`、`gargoyle_werepigatk`、`gargoyle_werepigdeath`、`gargoyle_werepighowl` 保留组件 `workable`（`maxwork` 为未设置的 -1，`workleft` 0～4）、`savedrotation`（不为 0 时）和疯猪石像的 `named`，未知字段报错。读档时工作量高于 2 为完整姿态，其余为残破姿态。布局 `moonbaseone` 放有 `werepighowl`、`houndatk` 和 `hounddeath` 三种；`Cluster_1` 的 Master 与 Caves 源与导入均为 0。
 - `atrium_rubble` → `atriumRubble`：保留 `animid`（必有，1 或 2）和 `storyprogress`（1～5 的整数，`getstatus` 检查后才写入）；缺 `animid`、其他字段或值报错。`Cluster_65` 洞穴的 25 条记录都只有 `animid`。
 - `nightmaregrowth` → `nightmareGrowth`：`crack_rotation` 写为 `crackRotation`（度），`storyprogress` 为 1～5 的整数，两者都可缺；其他字段或值报错。`Cluster_65` 最新快照中洞穴有 1 个，地表没有。
 - `campfire` → `building`、`fueled.fuel`（0～270，满燃料时 Lua 不写）、`queued_charcoal`（只接受 `true`）；其他字段或值报错，皮肤按 `definitions.json` 校验。`Cluster_65` 最新快照中地表和洞穴都没有。

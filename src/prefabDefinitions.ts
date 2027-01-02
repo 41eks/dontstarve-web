@@ -27,6 +27,7 @@ import { CHESTER_CONFIG } from '../packages/prefab/src/generated/chester.schema'
 import { statueMarbleRegistration, STATUE_MARBLE_CONFIG } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration, STATUEMAXWELL_CONFIG } from '@dontstarve-web/prefab/statuemaxwell';
 import { sculptureRegistration, SCULPTURE_KNIGHTBODY_CONFIG } from '@dontstarve-web/prefab/sculptures';
+import { GARGOYLE_CONFIGS, gargoyleRegistration, type GargoyleId } from '@dontstarve-web/prefab/gargoyles';
 import { fossilStalkerRegistration, FOSSIL_STALKER_CONFIG } from '@dontstarve-web/prefab/fossil_stalker';
 import { groundItemRegistration } from '@dontstarve-web/prefab/itemPrefabs';
 import type { WorldSettingsTimerSave } from '../packages/componets/src/worldsettingstimer';
@@ -1035,6 +1036,16 @@ const sculpture: PrefabComponentParser = (value, path) => {
   return workable === undefined
     ? {}
     : { workable: statueWorkable(workable, `${path}.workable`, SCULPTURE_KNIGHTBODY_CONFIG.maxWork) };
+};
+/** gargoyles.lua has no OnSave: the workable, whose maxwork is unset (-1), savedrotation, and a pig's name save. */
+const gargoyle: PrefabComponentParser = (value, path, context) => {
+  const { named } = GARGOYLE_CONFIGS[context.prefab as GargoyleId];
+  const { workable, ...rest } = object(value, path, ['workable', 'savedrotation', ...(named ? ['named'] : [])]);
+  const components = componentParser({ keys: ['savedrotation', 'named'] })(rest, path, context);
+  if (workable !== undefined) {
+    components.workable = statueWorkable(workable, `${path}.workable`, -1);
+  }
+  return components;
 };
 /** mast.lua onsave of a mast off any boat (burnt, rotation, is_sail_raised), and upgradeable:OnSave. */
 const mastMalbatross: PrefabComponentParser = (value, path) => {
@@ -2865,6 +2876,16 @@ const WORLD_PREFAB_DEFINITIONS = {
   sculptures: describePrefabs(sculptureRegistration.families.sculptures, sculpture, [
     SCULPTURE_KNIGHTBODY_CONFIG.archive,
   ]),
+  gargoyles: describePrefabs(
+    gargoyleRegistration.families.gargoyles,
+    gargoyle,
+    Object.fromEntries(
+      Object.entries(GARGOYLE_CONFIGS).map(([id, { archives, build }]) => [
+        id,
+        [{ animation: archives[0], build: `${build}.zip` }],
+      ]),
+    ) as never,
+  ),
   chessJunk: describePrefabs(
     chessJunkRegistration.families.chessJunk,
     (value, path) => {

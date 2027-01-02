@@ -15,6 +15,8 @@ const random = (n: number): number => Math.floor(Math.random() * n) + 1;
 interface MoonBeastBrainLike {
   ForcePetrify?(): void;
 }
+/** gargoyles.lua inst.Reanimate. */
+type GargoyleLike = PrefabInstance & { Reanimate(moonbase?: PrefabInstance): void };
 type CrowdControl = Map<PrefabInstance, 'sleeping' | 'frozen'>;
 
 // Lua 19-23
@@ -205,6 +207,7 @@ const DoSpawn = luaFunction('DoSpawn', (inst: PrefabInstance, self: MoonBeastSpa
 });
 
 // Lua 176-177
+const GARGOYLE_TAGS = ['gargoyle'];
 const PETRIFY_MUST_TAGS = ['moonbeast'];
 const PETRIFY_CANT_TAGS = ['INLIMBO'];
 
@@ -253,12 +256,11 @@ export class MoonBeastSpawner {
     if (!this.started) {
       this.started = true;
 
-      // Not ported (Lua 191, 196-200): v:Reanimate(self.inst) on the "gargoyle" entities in range; prefabs/gargoyles.lua
-      // is not ported.
-      //     local ents = TheSim:FindEntities(x, y, z, self.range, GARGOYLE_TAGS)
-      //     for i, v in ipairs(ents) do
-      //         v:Reanimate(self.inst)
-      //     end
+      const { x, y, z } = this.inst.getPosition();
+      const ents = TheSim.FindEntities(x, y, z, this.range, GARGOYLE_TAGS);
+      for (const v of ents) {
+        (v as GargoyleLike).Reanimate(this.inst);
+      }
 
       this.task = this.inst.DoPeriodicTask(this.period, inst => DoSpawn(inst, this));
       this.cc = new Map();

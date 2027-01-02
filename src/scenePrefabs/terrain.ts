@@ -9,6 +9,7 @@ import { fossilStalkerRegistration } from '@dontstarve-web/prefab/fossil_stalker
 import { statueMarbleRegistration } from '@dontstarve-web/prefab/statue_marble';
 import { statueMaxwellRegistration } from '@dontstarve-web/prefab/statuemaxwell';
 import { sculptureRegistration } from '@dontstarve-web/prefab/sculptures';
+import { gargoyleRegistration } from '@dontstarve-web/prefab/gargoyles';
 import { caveHoleRegistration } from '@dontstarve-web/prefab/cave_hole';
 import { moonFissureRegistration } from '@dontstarve-web/prefab/moon_fissure';
 import { moonAltarRegistration } from '@dontstarve-web/prefab/moon_altar';
@@ -51,13 +52,14 @@ export function registerFossilStalkers(target: ScenePrefabTarget) {
 }
 
 /**
- * statue_marble.lua, statuemaxwell.lua and sculptures.lua sculpture_knightbody. SpawnPrefab finds no
+ * statue_marble.lua, statuemaxwell.lua, gargoyles.lua and sculptures.lua sculpture_knightbody. SpawnPrefab finds no
  * sculpture_knighthead, knight or shadow_knight yet.
  */
 export function registerStatues(target: ScenePrefabTarget) {
   registerPrefabFamily(target, statueMarbleRegistration);
   registerPrefabFamily(target, statueMaxwellRegistration);
   registerPrefabFamily(target, sculptureRegistration);
+  registerPrefabFamily(target, gargoyleRegistration);
 }
 
 export function registerRocks(target: ScenePrefabTarget) {

@@ -32,6 +32,7 @@ import { HoundStateGraph, type HoundStateGraph as HoundGraph } from '../../state
 import { FRAMES } from '../../stategraphs/src/stategraph';
 import { WorldContentKey } from '../../signals/src/worldContent';
 import { addComponent, removeComponent } from './components';
+import type { GargoyleInstance } from './gargoyles';
 import { FIREHOUND_CONFIG } from './generated/firehound.schema';
 import { HOUND_CONFIG } from './generated/hound.schema';
 import { ICEHOUND_CONFIG } from './generated/icehound.schema';
@@ -906,12 +907,13 @@ const fncold: Fn = (position, sprites) => {
 // Lua 710-720
 const OnMoonPetrify: Lua.OnMoonPetrify = luaFunction('OnMoonPetrify', (inst: HoundInstance): void => {
   if (!inst.components.health.IsDead() && (!inst.sg.hasStateTag('busy') || inst.IsAsleep())) {
+    const pos = inst.getPosition();
+    const rot = inst.rotation;
     inst.remove();
-    // Not ported (Lua 712-713, 715-718): prefabs/gargoyles.lua, whose statue takes the moonhound's place.
-    //     local gargoyle = SpawnPrefab(gargoyles[math.random(#gargoyles)])
-    //     gargoyle.Transform:SetPosition(x, y, z)
-    //     gargoyle.Transform:SetRotation(rot)
-    //     gargoyle:Petrify()
+    const { gargoyles } = MOONHOUND_CONFIG;
+    const gargoyle = SpawnPrefab(gargoyles[Math.floor(Math.random() * gargoyles.length)], pos) as GargoyleInstance;
+    gargoyle.setRotation(rot);
+    gargoyle.Petrify();
   }
 });
 

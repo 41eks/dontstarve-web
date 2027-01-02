@@ -59,6 +59,7 @@ import { rockIceTemperaturePrefabs } from '../src/rock_ice_temperature';
 import { petrifiedTreePrefabs, rockPrefabs } from '../src/rocks';
 import { ruinsStatuePrefabs } from '../src/ruins_statue_mage';
 import { sculpturePrefabs } from '../src/sculptures';
+import { gargoylePrefabs } from '../src/gargoyles';
 import { sharkboiIceHazardPrefabs } from '../src/sharkboi_ice_hazard';
 import { SpawnPrefab } from '../src/SpawnPrefab';
 import { staffLightPrefabs } from '../src/stafflight';
@@ -256,6 +257,7 @@ function replay(profile: string, { name: scene, entities, steps, operations }: R
     rockIcePrefabs({ secondsUntilNextDay: () => 480 }),
     rockIceTemperaturePrefabs({ getLocalTemperature: () => 0 }),
     sculpturePrefabs(),
+    gargoylePrefabs(),
     sharkboiIceHazardPrefabs(),
     statueMarblePrefabs(),
     statueMaxwellPrefabs(),
@@ -441,6 +443,11 @@ const SCENES: readonly [profile: string, scene: string, entities: readonly strin
   ['rock_ice_temperature', 'standard-blast', ['subject', 'far']],
   ['rock_petrified_tree', 'standard-blast', ['subject', 'far']],
   ['sculpture_knightbody', 'standard-blast', ['subject', 'far']],
+  ['gargoyle_houndatk', 'standard-blast', ['subject', 'far']],
+  ['gargoyle_hounddeath', 'standard-blast', ['subject', 'far']],
+  ['gargoyle_werepigatk', 'standard-blast', ['subject', 'far']],
+  ['gargoyle_werepigdeath', 'standard-blast', ['subject', 'far']],
+  ['gargoyle_werepighowl', 'standard-blast', ['subject', 'far']],
   // The size of the far one is drawn too: it is only checked to be still there.
   ['sharkboi_ice_hazard', 'standard-blast', ['subject']],
   ['statue_marble', 'standard-blast', ['subject', 'far']],

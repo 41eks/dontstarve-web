@@ -1470,6 +1470,19 @@ const sounds = {
       { bank: 'sfx', streams: [442, 443, 444, 445, 446, 447, 448, 449], playMode: 'randomNoRepeat' },
     ],
   },
+  // gargoyles.lua PlayFX → dontstarve.fev sounddefs 2055, 2349 and 2245. The playlist of 2349 also
+  // has together.fsb 201, a seventh take of the same voice, which a one-bank list lacks.
+  'dontstarve/common/together/petrified/post': {
+    bank: 'beefalo',
+    streams: [59],
+    loop: false,
+    volume: 0.3162277638912201,
+    playMode: 'randomNoRepeat',
+    layers: [
+      { bank: 'leif', streams: [29, 28, 30, 31, 32, 33], playMode: 'randomNoRepeat' },
+      { bank: 'together', streams: [845, 847, 848, 849, 850, 851, 846], playMode: 'randomNoRepeat' },
+    ],
+  },
   // carrat.lua carratsounds, turnoftides.fev
   'turnoftides/creatures/together/carrat/idle': {
     bank: 'turnoftides',

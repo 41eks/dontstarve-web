@@ -23,8 +23,7 @@ import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs'
  * What the profiles of prefabs/gargoyles.lua share: the five statues makegargoyle(data) returns, each with the effect
  * makefx(data) returns for it. No stategraph, brain, child entity or skin.
  */
-const instance =
-  '(PrefabInstance & { Petrify(): void; Reanimate(moonbase?: PrefabInstance): void; _petrifytask?: EntityTask; _reanimatetask?: EntityTask })';
+const instance = 'GargoyleInstance';
 const FRAMES = 1 / 30;
 
 /** What a moonhound and a moonpig need in a scene, and where their clips are. */
@@ -253,8 +252,17 @@ function config(snapshot, data) {
     bank: ops(petrified, 'AnimState', 'SetBank')[1].args[0],
     build: ops(petrified, 'AnimState', 'SetBuild')[1].args[0],
     clip: plays(petrified)[1][1],
+    archive: undefined,
     seconds: delays(petrified)[0],
   };
+  // The creature's archive that has the clip: the statue draws nothing else of it.
+  const creatureArchives = creature.animations[pose.bank].filter(archive =>
+    bankClips(`anim/${archive}`, pose.bank).has(pose.clip),
+  );
+  if (creatureArchives.length !== 1) {
+    throw new Error(`${prefab}: ${pose.clip} is in ${creatureArchives.length} archives`);
+  }
+  [pose.archive] = creatureArchives;
   const creatureCatalog = clipCatalog({
     plays: [{ clip: pose.clip, file: snapshot.file, line: 0, within: 'Petrify' }],
     bankClips: creature.clips(),
@@ -422,7 +430,7 @@ const call = (...parameters) => ({ parameters, returnType: 'void' });
 function signatures(snapshot) {
   return emitPrefabSignatures([snapshot], {
     typeImports: [
-      ['EntityTask', '../prefabInstance'],
+      ['GargoyleInstance', '../gargoyles'],
       ['PrefabInstance', '../prefabInstance'],
       ['WorkableOnFinishFn', '../../../componets/src/workable'],
       ['WorkableOnWorkFn', '../../../componets/src/workable'],

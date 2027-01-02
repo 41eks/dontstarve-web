@@ -755,6 +755,11 @@ ID 与来源按项目地面资源目录核对，组件证据来自对应 Lua 文
 | `statue_marble_pawn` | `c_spawn("statue_marble_pawn")`，固定 4 型（卒子） | `c_give` 会被拒绝 | `prefabs/statue_marble.lua` `SpecificFn(4)` |
 | `statuemaxwell` | `c_spawn("statuemaxwell")`，生成后的下一帧做一次藤蔓判定 | `c_give` 会被拒绝 | `prefabs/statuemaxwell.lua`；`c_save()` 保留 `charlies_work`／`charlie_test`，工作量不入档 |
 | `sculpture_knightbody` | `c_spawn("sculpture_knightbody")`，覆盖着大理石（工作量 6） | `c_give` 会被拒绝 | `prefabs/sculptures.lua` `makesculpture("knight")`；挖开、修复、满月／新月挣扎和复活已移植，`c_save()` 保留工作量 |
+| `gargoyle_houndatk` | `c_spawn("gargoyle_houndatk")` | `c_give` 会被拒绝 | `prefabs/gargoyles.lua` `makegargoyle`（月犬，`atk` 姿态）；开采、石化、复活和碎裂已移植，`c_save()` 保留朝向、工作量 |
+| `gargoyle_hounddeath` | `c_spawn("gargoyle_hounddeath")` | `c_give` 会被拒绝 | `prefabs/gargoyles.lua` `makegargoyle`（月犬，`death` 姿态）；开采、石化、复活和碎裂已移植，`c_save()` 保留朝向、工作量 |
+| `gargoyle_werepigatk` | `c_spawn("gargoyle_werepigatk")` | `c_give` 会被拒绝 | `prefabs/gargoyles.lua` `makegargoyle`（月台疯猪，`atk` 姿态）；开采、石化、复活和碎裂已移植，`c_save()` 保留朝向、工作量和名字 |
+| `gargoyle_werepigdeath` | `c_spawn("gargoyle_werepigdeath")` | `c_give` 会被拒绝 | `prefabs/gargoyles.lua` `makegargoyle`（月台疯猪，`death` 姿态）；开采、石化、复活和碎裂已移植，`c_save()` 保留朝向、工作量和名字 |
+| `gargoyle_werepighowl` | `c_spawn("gargoyle_werepighowl")` | `c_give` 会被拒绝 | `prefabs/gargoyles.lua` `makegargoyle`（月台疯猪，`howl` 姿态）；开采、石化、复活和碎裂已移植，`c_save()` 保留朝向、工作量和名字 |
 | `atrium_fence` | 可生成，`c_spawn("atrium_fence")` | 不能入栏，`c_give` 会拒绝 | `prefabs/atrium_fence.lua`，`c_save()` 保留 ID、位置和 `fenceid` |
 | `atrium_gate` | 可生成 | 不能入栏 | `prefabs/atrium_gate.lua` |
 | `atrium_statue` | 可生成 | 不能入栏 | `prefabs/atrium_statue.lua` |

@@ -43,6 +43,7 @@ import { Inventory } from '../../componets/src/inventory';
 import { Eater } from '../../componets/src/eater';
 import type { SpriteResources } from '@dontstarve-web/display';
 import { addComponent } from './components';
+import type { GargoyleInstance } from './gargoyles';
 import { PIGMAN_CONFIG as CONFIG } from './generated/pigman.schema';
 import type * as Lua from './generated/pigman.schema';
 import { MOONPIG_CONFIG } from './generated/moonpig.schema';
@@ -698,14 +699,16 @@ function normal(world: PigmanWorld, position: ReadonlyVector3, sprites: SpriteRe
 // Lua 986-999
 const OnMoonPetrify: MoonLua.OnMoonPetrify = luaFunction('OnMoonPetrify', (inst: PigmanInstance): void => {
   if (!inst.components.health.IsDead() && (!inst.sg.hasStateTag('busy') || inst.IsAsleep())) {
+    const pos = inst.getPosition();
+    const rot = inst.rotation;
+    const name = inst.components.named.name;
     inst.components.inventory.DropEverything();
     inst.remove();
-    // Not ported (Lua 988-990, 993-997): prefabs/gargoyles.lua, whose statue takes the moonpig's place and its name.
-    //     local gargoyle = SpawnPrefab(gargoyles[math.random(#gargoyles)])
-    //     gargoyle.components.named:SetName(name)
-    //     gargoyle.Transform:SetPosition(x, y, z)
-    //     gargoyle.Transform:SetRotation(rot)
-    //     gargoyle:Petrify()
+    const { gargoyles } = MOONPIG_CONFIG;
+    const gargoyle = SpawnPrefab(gargoyles[Math.floor(Math.random() * gargoyles.length)], pos) as GargoyleInstance;
+    gargoyle.components.named!.SetName(name);
+    gargoyle.setRotation(rot);
+    gargoyle.Petrify();
   }
 });
 

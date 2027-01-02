@@ -523,6 +523,11 @@
     "statue_marble_pawn",
     "statuemaxwell",
     "sculpture_knightbody",
+    "gargoyle_houndatk",
+    "gargoyle_hounddeath",
+    "gargoyle_werepigatk",
+    "gargoyle_werepigdeath",
+    "gargoyle_werepighowl",
     "tentacle_pillar",
     "catcoonden",
     "tentacle",
@@ -1033,6 +1038,26 @@
       "imported": 0
     },
     "sculpture_knightbody": {
+      "source": 0,
+      "imported": 0
+    },
+    "gargoyle_houndatk": {
+      "source": 0,
+      "imported": 0
+    },
+    "gargoyle_hounddeath": {
+      "source": 0,
+      "imported": 0
+    },
+    "gargoyle_werepigatk": {
+      "source": 0,
+      "imported": 0
+    },
+    "gargoyle_werepigdeath": {
+      "source": 0,
+      "imported": 0
+    },
+    "gargoyle_werepighowl": {
       "source": 0,
       "imported": 0
     },

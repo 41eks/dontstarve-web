@@ -115,6 +115,8 @@ EVENTS_BY_PREFAB = {
     'bundle': (('dontstarve', ('common/together/packaged',)), ('skin_sfx', ('common/bundle_metal_wrap',))),
     # sculptures.lua DoStruggle and MakeFixed.
     'sculptures': (('dontstarve', ('common/together/sculptures/shake',)),),
+    # gargoyles.lua PlayFX; its other sounds are the sculptures'.
+    'gargoyles': (('dontstarve', ('common/together/petrified/post',)),),
     # magicprototyper.lua onactivate's run loop and doonact's ding.
     'magicprototyper': (('dontstarve', tuple(f'common/researchmachine_lvl{level}_{event}'
                                              for level in (3, 4) for event in ('run', 'ding'))),),
@@ -265,7 +267,8 @@ EVENTS_BY_PREFAB = {
 }
 
 # creatures/merm/mermummy_idle's playlist also names 67 ms of silence, which sound.ts leaves out.
-SILENT = {('bat', 55)}
+# That of common/together/petrified/post mixes one take of together.fsb with six of leif.fsb's, which it leaves out too.
+LEFT_OUT = {('bat', 55), ('together', 201)}
 
 
 def main():
@@ -281,7 +284,7 @@ def main():
         for definitions in (parse(args.source / f'{project}.fev'),)
         for event in events for _, files in definitions[event]
         for _, bank, index, _ in files
-    } - SILENT)
+    } - LEFT_OUT)
     mirror_stream = runpy.run_path(str(SCRIPT.with_name('fsb-streams.py')))['mirror_stream']
     for bank, index in streams:
         mirror_stream(args.source / f'{bank}.fsb', index, DESTINATION, args.check)

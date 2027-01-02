@@ -1,5 +1,10 @@
 import { definePrefabIds } from './prefabRegistration';
 import { FX_LUA_PREFABS } from './generated/fxDefinitions';
+import { GARGOYLE_HOUNDATK_CONFIG } from './generated/gargoyle_houndatk.schema';
+import { GARGOYLE_HOUNDDEATH_CONFIG } from './generated/gargoyle_hounddeath.schema';
+import { GARGOYLE_WEREPIGATK_CONFIG } from './generated/gargoyle_werepigatk.schema';
+import { GARGOYLE_WEREPIGDEATH_CONFIG } from './generated/gargoyle_werepigdeath.schema';
+import { GARGOYLE_WEREPIGHOWL_CONFIG } from './generated/gargoyle_werepighowl.schema';
 import { SpriteState } from '@dontstarve-web/display';
 import { BOMB_LUNARPLANT_EXPLODE_FX_ID, bombLunarplantExplodeFxPrefab } from './bomb_lunarplant';
 import { PUMPKIN_BOMB_EXPLODE_FX_ID, pumpkinBombExplodeFxPrefab } from './pumpkin_bomb';
@@ -112,6 +117,21 @@ const CHESTUPGRADE_STACKSIZE_FX = {
   ownColour: true,
   fn: FadeChestUpgrade,
 } as const;
+
+/**
+ * gargoyles.lua makefx(data): PlayFX's local entity. The networked proxy that makes it a tick later, and is removed after
+ * a second, is not needed: the effect is its own entity here.
+ */
+const gargoyleFx = ({
+  fx,
+}: {
+  readonly fx: {
+    readonly archives: readonly [string, string];
+    readonly bank: string;
+    readonly clip: string;
+    readonly sound: SoundEventPath;
+  };
+}) => ({ archive: fx.archives[1], animArchive: fx.archives[0], bank: fx.bank, anim: fx.clip, sound: fx.sound });
 
 const WEREGOOSE_SPLASH = {
   archive: 'splash_water_drop.zip',
@@ -422,6 +442,12 @@ const FX_PREFABS = {
   // fx.lua chestupgrade_stacksize_fx (treasurechest.lua OnUpgrade), and the taller one of the dragonfly chest.
   chestupgrade_stacksize_fx: CHESTUPGRADE_STACKSIZE_FX,
   chestupgrade_stacksize_taller_fx: { ...CHESTUPGRADE_STACKSIZE_FX, animScale: () => [1, 1.3] },
+  // gargoyles.lua makefx, as OnPetrified spawns it.
+  gargoyle_houndatk_fx: gargoyleFx(GARGOYLE_HOUNDATK_CONFIG),
+  gargoyle_hounddeath_fx: gargoyleFx(GARGOYLE_HOUNDDEATH_CONFIG),
+  gargoyle_werepigatk_fx: gargoyleFx(GARGOYLE_WEREPIGATK_CONFIG),
+  gargoyle_werepigdeath_fx: gargoyleFx(GARGOYLE_WEREPIGDEATH_CONFIG),
+  gargoyle_werepighowl_fx: gargoyleFx(GARGOYLE_WEREPIGHOWL_CONFIG),
 } as const satisfies Record<string, FxDefinition>;
 /**
  * lightning.lua, thunder_close.lua, thunder_far.lua, bomb_lunarplant.lua and pumpkin_bomb.lua have modules of their own

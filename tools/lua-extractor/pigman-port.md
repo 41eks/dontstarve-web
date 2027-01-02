@@ -125,7 +125,9 @@ TS 实现为 `pigman.ts` 的 `common(…, true)` 和 `moon`、`SGmoonpig.ts`、`
 - 录制的替身只记录而不执行 `sleeper:GoToSleep`、`health:Kill`、`knownlocations:RememberLocation` 和 combat 的保持目标检查，测试同样替换。
 - `SetNormalPig` 多一个世界参数，`IsNearMoonBase` 的距离用世界单位。
 
-未移植：`prefabs/gargoyles.lua`（`OnMoonPetrify` 988–990、993–997 及石像复活）；`OnHop`、`OnSink`、`OnFallInVoid`、`OnIpecacPoop` 及对应状态（`SGwerepig.lua:21-24,336-339`、`SGmoonpig.lua:13,340`），缺共用跳跃状态、`drownable` 和 `ipecacsyrup`；`SGwerepig.lua:6` 的 `PICKUP`，该图没有 `pickup` 状态。
+石像（`prefabs/gargoyles.lua`）已另行移植，见 `packages/prefab/src/gargoyles.ts`。
+
+未移植：`OnHop`、`OnSink`、`OnFallInVoid`、`OnIpecacPoop` 及对应状态（`SGwerepig.lua:21-24,336-339`、`SGmoonpig.lua:13,340`），缺共用跳跃状态、`drownable` 和 `ipecacsyrup`；`SGwerepig.lua:6` 的 `PICKUP`，该图没有 `pickup` 状态。
 
 ## 回放缺口：狼人猪和月猪的状态图与大脑
 
