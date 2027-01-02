@@ -16,6 +16,7 @@ import {
 import { assertChecks } from './hound-profile.mjs';
 import { byName, entered } from './spider-profile.mjs';
 import { emitPrefabSignatures } from '../lua-extractor/stickhead-signatures.mjs';
+import { standardScenes } from './standard-scenes.mjs';
 
 const PREFAB = 'lunarthrall_plant';
 const BACK = 'lunarthrall_plant_back';
@@ -106,6 +107,26 @@ const tire = [{ advance: 20 }, killVine(), { advance: 14 }, done, { advance: 2 }
  */
 const profile = {
   file: 'prefabs/lunarthrall_plant.lua',
+  scenes: standardScenes('lunarthrall_plant', {
+    burnFor: 960,
+    chains: ['combat', 'freeze', 'ignite'],
+    prefabFiles: [
+      'prefabs/fx.lua',
+      'prefabs/lunarthrall_plant.lua',
+      'prefabs/lunarplant_husk.lua',
+      'prefabs/meats.lua',
+    ],
+    animations: {
+      plant_meat: ['plant_meat.zip'],
+      planar_resist_fx: ['planar_resist_fx.zip'],
+      lunarplant_husk: ['lunarplant_husk.zip'],
+      lunarthrall_plant: ['lunarthrall_plant_front.zip'],
+      lunarthrall_plant_back: ['lunarthrall_plant_back.zip'],
+      lunarthrall_plant_vine: ['lunarthrall_plant_vine.zip'],
+      lunarthrall_plant_vine_big: ['lunarthrall_plant_vine_big.zip'],
+    },
+    extraModules: ['components/lootdropper'],
+  }),
   requires: ['class', 'util', 'mathutil', 'simutil'],
   replayAnimationSeconds: () => clipSeconds(frontClips(), PREFAB),
   // infest sets targetsize to one of these.

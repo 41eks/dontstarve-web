@@ -12,7 +12,9 @@ import { WORLD_SCALE } from '../../prefab/src/tile';
 import type { EventData } from '../../componets/src/entityEvents';
 import { COLLISION } from '../../componets/src/physicsState';
 import {
+  CommonHandlers,
   CommonStates,
+  type FallMem,
   type ElectrocuteEventData,
   type KnockbackData,
   type KnockbackMem,
@@ -54,24 +56,25 @@ interface Spec {
     devoured: Devoured | undefined;
     electrocute: { duration?: number } | undefined;
   };
-  mem: KnockbackMem & {
-    open: boolean;
-    closing: boolean;
-    swirl: ChesterSwirl;
-    light: ReturnType<ChesterInstance['SpawnTransitionLight']>;
-    morphfn: MorphFn;
-    attacker: PrefabInstance;
-    isphysicstoggle: boolean;
-    not_interrupted: boolean;
-    muffled: boolean;
-    slimein: boolean;
-    slimeout: boolean;
-    /** SGchester's memory shared across states. */
-    pant_ducking: number;
-    isshadow: boolean;
-    recentfx: number[];
-    lastspawnlandingmovefx: number;
-  };
+  mem: KnockbackMem &
+    Required<FallMem> & {
+      open: boolean;
+      closing: boolean;
+      swirl: ChesterSwirl;
+      light: ReturnType<ChesterInstance['SpawnTransitionLight']>;
+      morphfn: MorphFn;
+      attacker: PrefabInstance;
+      isphysicstoggle: boolean;
+      not_interrupted: boolean;
+      muffled: boolean;
+      slimein: boolean;
+      slimeout: boolean;
+      /** SGchester's memory shared across states. */
+      pant_ducking: number;
+      isshadow: boolean;
+      recentfx: number[];
+      lastspawnlandingmovefx: number;
+    };
 }
 
 export class ChesterGraph extends StateGraphInstance<Companion, Name, Spec> {}
@@ -653,6 +656,9 @@ const states: Definition[] = [
   ),
 ];
 
+// Lua 612-613
+CommonStates.AddSinkAndWashAshoreStates<Companion, Name, Spec>(states);
+CommonStates.AddVoidFallStates<Companion, Name, Spec>(states);
 // Lua 637-645
 CommonStates.AddKnockbackStates<Companion, Name, Spec>(states, undefined, undefined, {
   knockback_onenter: _knockbackonenter,
@@ -667,6 +673,12 @@ export function CreateChesterGraph(inst: Companion): ChesterGraph {
   sg.listenForEvent('locomote', inst => OnLocomote(inst));
   sg.listenForEvent('gotosleep', inst => OnSleep(inst));
   sg.listenForEvent('electrocute', (inst, data) => OnElectrocute(inst, data));
+  for (const event of [
+    CommonHandlers.OnSink<Companion, Name, Spec>(),
+    CommonHandlers.OnFallInVoid<Companion, Name, Spec>(),
+  ]) {
+    sg.listenForEvent(event.name, event.fn);
+  }
   sg.listenForEvent('attacked', (inst, data) => OnAttacked(inst, data));
   sg.listenForEvent('morph', (inst, data) => inst.sg.goToState('morph', data.morphfn));
   sg.listenForEvent('knockback', (inst, data) => onknockback(inst, data));
